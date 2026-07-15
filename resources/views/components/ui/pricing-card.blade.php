@@ -23,8 +23,8 @@
 
 <div class="relative flex flex-col rounded-3xl transition-all duration-300 hover:-translate-y-1
     {{ $highlighted
-        ? 'bg-hero-gradient border-2 border-brand-blue shadow-[0_0_40px_rgba(17,88,217,0.25)] text-white scale-[1.02]'
-        : 'bg-white border border-gray-200 shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.12)] hover:border-blue-100 text-gray-900'
+        ? 'bg-hero-gradient border-2 border-brand-blue shadow-[0_0_40px_rgba(46,46,128,0.25)] text-white scale-[1.02]'
+        : 'bg-white border border-gray-200 shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_16px_48px_rgba(0,0,0,0.12)] hover:border-brand-blue/20 text-gray-900'
     }}"
 >
 
@@ -47,7 +47,7 @@
             <h3 class="text-xl font-bold {{ $highlighted ? 'text-white' : 'text-gray-900' }}">
                 {{ $name }}
             </h3>
-            <p class="mt-1 text-sm {{ $highlighted ? 'text-blue-200' : 'text-gray-500' }}">
+            <p class="mt-1 text-sm {{ $highlighted ? 'text-indigo-200' : 'text-gray-500' }}">
                 {{ $description }}
             </p>
         </div>
@@ -56,13 +56,13 @@
         <div class="mb-8">
             <div class="flex items-baseline gap-1">
                 @if(is_numeric($price))
-                    <span class="text-sm font-medium {{ $highlighted ? 'text-blue-200' : 'text-gray-500' }}">$</span>
+                    <span class="text-sm font-medium {{ $highlighted ? 'text-indigo-200' : 'text-gray-500' }}">$</span>
                     <span class="text-5xl font-extrabold tracking-tight {{ $highlighted ? 'text-white' : 'text-gray-900' }}">{{ $price }}</span>
                 @else
                     <span class="text-4xl font-extrabold tracking-tight {{ $highlighted ? 'text-white' : 'text-gray-900' }}">{{ $price }}</span>
                 @endif
                 @if($period)
-                    <span class="text-sm {{ $highlighted ? 'text-blue-200' : 'text-gray-500' }}">{{ $period }}</span>
+                    <span class="text-sm {{ $highlighted ? 'text-indigo-200' : 'text-gray-500' }}">{{ $period }}</span>
                 @endif
             </div>
         </div>
@@ -86,7 +86,7 @@
                              fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                         </svg>
-                        <span class="text-sm {{ $highlighted ? 'text-blue-100' : 'text-gray-600' }}">{{ $feature }}</span>
+                        <span class="text-sm {{ $highlighted ? 'text-indigo-100' : 'text-gray-600' }}">{{ $feature }}</span>
                     </li>
                 @endforeach
             </ul>

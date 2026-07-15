@@ -11,8 +11,8 @@
             <h1 class="text-5xl font-bold mb-4">
                 <span class="text-brand-blue-light">Ledger</span><span class="text-brand-green-light">Genie</span>
             </h1>
-            <p class="text-xl text-blue-200">Intelligent Bookkeeping Automation</p>
-            <p class="mt-4 text-blue-300 text-sm">Phase 2: Home page content coming soon.</p>
+            <p class="text-xl text-indigo-200">Intelligent Bookkeeping Automation</p>
+            <p class="mt-4 text-indigo-300 text-sm">Phase 2: Home page content coming soon.</p>
         </div>
     </div>
 

@@ -11,8 +11,8 @@
 
 @php
 $colorClasses = [
-    'blue'   => 'bg-blue-50 text-blue-700 ring-blue-700/20',
-    'green'  => 'bg-green-50 text-green-700 ring-green-700/20',
+    'blue'   => 'bg-brand-blue/10 text-brand-blue ring-brand-blue/20',
+    'green'  => 'bg-brand-green/10 text-brand-green ring-brand-green/20',
     'purple' => 'bg-purple-50 text-purple-700 ring-purple-700/20',
     'amber'  => 'bg-amber-50 text-amber-700 ring-amber-700/20',
     'gray'   => 'bg-gray-100 text-gray-600 ring-gray-500/20',

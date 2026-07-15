@@ -21,9 +21,9 @@ $sizeClasses = [
 ];
 
 $variantClasses = [
-    'primary' => 'bg-brand-blue text-white hover:bg-brand-blue-dark active:scale-[0.98] shadow-md hover:shadow-lg hover:shadow-blue-500/25',
-    'secondary' => 'bg-brand-green text-white hover:bg-brand-green-dark active:scale-[0.98] shadow-md hover:shadow-lg hover:shadow-green-500/25',
-    'ghost' => 'bg-transparent text-brand-blue hover:bg-blue-50 border-transparent',
+    'primary' => 'bg-brand-blue text-white hover:bg-brand-blue-dark active:scale-[0.98] shadow-md hover:shadow-lg hover:shadow-brand-blue/25',
+    'secondary' => 'bg-brand-green text-white hover:bg-brand-green-dark active:scale-[0.98] shadow-md hover:shadow-lg hover:shadow-brand-green/25',
+    'ghost' => 'bg-transparent text-brand-blue hover:bg-brand-blue/5 border-transparent',
     'outline' => 'bg-transparent text-brand-blue border-brand-blue hover:bg-brand-blue hover:text-white',
     'danger' => 'bg-red-600 text-white hover:bg-red-700 active:scale-[0.98] shadow-md',
 ];

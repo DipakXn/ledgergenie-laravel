@@ -11,7 +11,11 @@ class ContactController extends Controller
 {
     public function index(): View
     {
-        return view('pages.contact');
+        $page = \App\Models\Page::published()
+            ->where('slug', 'contact-us')
+            ->first();
+
+        return view('pages.contact', compact('page'));
     }
 
     public function store(ContactFormRequest $request): RedirectResponse

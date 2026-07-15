@@ -7,26 +7,26 @@
     <meta name="format-detection" content="telephone=no">
 
     {{-- SEO Meta --}}
-    <title>@yield('title', setting('site_name', 'LedgerGenie')) | Intelligent Bookkeeping Automation</title>
-    <meta name="description" content="@yield('description', 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Built for CPA firms and SMBs.')">
-    <meta name="robots" content="index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <title>@yield('title', isset($page) && ($page->meta_title || $page->title) ? ($page->meta_title ?: $page->title) . ' | ' . setting('site_name', 'LedgerGenie') : setting('site_name', 'LedgerGenie') . ' | Intelligent Bookkeeping Automation')</title>
+    <meta name="description" content="@yield('description', isset($page) && $page->meta_description ? $page->meta_description : 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Built for CPA firms and SMBs.')">
+    <meta name="robots" content="@yield('robots', isset($page) && $page->robots_meta ? $page->robots_meta : 'index, follow')">
+    <link rel="canonical" href="@yield('canonical', isset($page) && $page->canonical_url ? $page->canonical_url : url()->current())">
 
     {{-- Open Graph --}}
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ setting('site_name', 'LedgerGenie') }}">
-    <meta property="og:title" content="@yield('og_title', setting('site_name', 'LedgerGenie') . ' | Intelligent Bookkeeping Automation')">
-    <meta property="og:description" content="@yield('og_description', 'AI-powered bookkeeping automation for CPA firms and SMBs.')">
+    <meta property="og:title" content="@yield('og_title', isset($page) && ($page->meta_title || $page->title) ? ($page->meta_title ?: $page->title) : setting('site_name', 'LedgerGenie') . ' | Intelligent Bookkeeping Automation')">
+    <meta property="og:description" content="@yield('og_description', isset($page) && $page->meta_description ? $page->meta_description : 'AI-powered bookkeeping automation for CPA firms and SMBs.')">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="@yield('og_image', asset('images/og-default.webp'))">
+    <meta property="og:image" content="@yield('og_image', isset($page) && $page->og_image ? asset('storage/' . $page->og_image) : asset('images/og-default.webp'))">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
     {{-- Twitter Card --}}
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('og_title', setting('site_name', 'LedgerGenie') . ' | Intelligent Bookkeeping Automation')">
-    <meta name="twitter:description" content="@yield('og_description', 'AI-powered bookkeeping automation for CPA firms and SMBs.')">
-    <meta name="twitter:image" content="@yield('og_image', asset('images/og-default.webp'))">
+    <meta name="twitter:title" content="@yield('og_title', isset($page) && ($page->meta_title || $page->title) ? ($page->meta_title ?: $page->title) : setting('site_name', 'LedgerGenie') . ' | Intelligent Bookkeeping Automation')">
+    <meta name="twitter:description" content="@yield('og_description', isset($page) && $page->meta_description ? $page->meta_description : 'AI-powered bookkeeping automation for CPA firms and SMBs.')">
+    <meta name="twitter:image" content="@yield('og_image', isset($page) && $page->og_image ? asset('storage/' . $page->og_image) : asset('images/og-default.webp'))">
 
     {{-- Favicon --}}
     <link rel="icon" type="image/x-icon" href="{{ setting('favicon_url', asset('favicon.ico')) }}">
@@ -71,6 +71,11 @@
         ]
     }
     </script>
+
+    {{-- Dynamic custom JSON-LD Schema markup --}}
+    @if(isset($page) && $page->schema_markup)
+        {!! $page->schema_markup !!}
+    @endif
 </head>
 <body class="antialiased" x-data>
 

@@ -66,7 +66,7 @@
                         <a
                             href="{{ route($link['route']) }}"
                             @click="$store.nav.close()"
-                            class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-colors {{ Request::routeIs($link['route']) ? 'bg-blue-50 text-brand-blue' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }}"
+                            class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-colors {{ Request::routeIs($link['route']) ? 'bg-brand-blue/5 text-brand-blue' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }}"
                             @if(Request::routeIs($link['route'])) aria-current="page" @endif
                         >
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">

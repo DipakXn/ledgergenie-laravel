@@ -1,10 +1,7 @@
 <?php
 
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\PricingController;
-use App\Http\Controllers\PrivacyController;
-use App\Http\Controllers\WhyUsController;
+use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,9 +10,15 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/pricing', [PricingController::class, 'index'])->name('pricing');
-Route::get('/why-us', [WhyUsController::class, 'index'])->name('why-us');
+// Core public pages routed dynamically but maintaining backwards-compatible route names
+Route::get('/', [PageController::class, 'show'])->name('home');
+Route::get('/pricing', [PageController::class, 'show'])->name('pricing');
+Route::get('/why-us', [PageController::class, 'show'])->name('why-us');
 Route::get('/contact-us', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
-Route::get('/privacy-policy', [PrivacyController::class, 'index'])->name('privacy');
+Route::get('/privacy-policy', [PageController::class, 'show'])->name('privacy');
+
+// Fallback catch-all route for any new CMS pages created via Filament
+Route::get('/{slug}', [PageController::class, 'show'])
+    ->where('slug', '.*')
+    ->name('page.show');

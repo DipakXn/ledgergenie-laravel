@@ -42,5 +42,57 @@ class DatabaseSeeder extends Seeder
                 ['value' => $data['value'], 'group' => $data['group']]
             );
         }
+
+        // Seed default marketing pages
+        $pages = [
+            [
+                'title' => 'Home',
+                'slug' => '/',
+                'status' => 'published',
+                'meta_title' => 'LedgerGenie | AI Bookkeeping Automation',
+                'meta_description' => 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Built for CPA firms and SMBs.',
+            ],
+            [
+                'title' => 'Pricing',
+                'slug' => 'pricing',
+                'status' => 'published',
+                'meta_title' => 'Simple, Transparent Pricing Plans',
+                'meta_description' => 'Simple, transparent pricing for CPA firms and SMBs. Start automating your bookkeeping with LedgerGenie.',
+            ],
+            [
+                'title' => 'Why Us',
+                'slug' => 'why-us',
+                'status' => 'published',
+                'meta_title' => 'Why Choose LedgerGenie for Bookkeeping Automation',
+                'meta_description' => 'Discover why CPA firms and SMBs choose LedgerGenie for intelligent bookkeeping automation, multi-client management, and real-time QuickBooks sync.',
+            ],
+            [
+                'title' => 'Contact Us',
+                'slug' => 'contact-us',
+                'status' => 'published',
+                'meta_title' => 'Get in Touch with Our Team',
+                'meta_description' => 'Get in touch with the LedgerGenie team. Book a free demo, ask a question, or start your bookkeeping automation journey today.',
+            ],
+            [
+                'title' => 'Privacy Policy',
+                'slug' => 'privacy-policy',
+                'status' => 'published',
+                'meta_title' => 'LedgerGenie Privacy Policy',
+                'meta_description' => 'Read the LedgerGenie Privacy Policy to understand how we collect, use, and protect your personal information.',
+            ],
+        ];
+
+        foreach ($pages as $pageData) {
+            \App\Models\Page::updateOrCreate(
+                ['slug' => $pageData['slug']],
+                [
+                    'title' => $pageData['title'],
+                    'status' => $pageData['status'],
+                    'meta_title' => $pageData['meta_title'],
+                    'meta_description' => $pageData['meta_description'],
+                    'published_at' => now(),
+                ]
+            );
+        }
     }
 }
