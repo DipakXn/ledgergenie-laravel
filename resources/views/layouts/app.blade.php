@@ -77,7 +77,7 @@
         {!! $page->schema_markup !!}
     @endif
 </head>
-<body class="antialiased" x-data>
+<body class="antialiased min-h-screen flex flex-col" x-data>
 
     {{-- Skip to main content (accessibility) --}}
     <a href="#main-content"
@@ -92,7 +92,7 @@
     <x-layout.mobile-menu />
 
     {{-- Main Content --}}
-    <main id="main-content">
+    <main id="main-content" class="flex-grow flex flex-col">
         @yield('content')
     </main>
 

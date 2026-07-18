@@ -74,11 +74,18 @@ class DatabaseSeeder extends Seeder
                 'meta_description' => 'Get in touch with the LedgerGenie team. Book a free demo, ask a question, or start your bookkeeping automation journey today.',
             ],
             [
-                'title' => 'Privacy Policy',
-                'slug' => 'privacy-policy',
-                'status' => 'published',
-                'meta_title' => 'LedgerGenie Privacy Policy',
+                'title'            => 'Privacy Policy',
+                'slug'             => 'privacy-policy',
+                'status'           => 'published',
+                'meta_title'       => 'LedgerGenie Privacy Policy',
                 'meta_description' => 'Read the LedgerGenie Privacy Policy to understand how we collect, use, and protect your personal information.',
+            ],
+            [
+                'title'            => 'Terms & Conditions',
+                'slug'             => 'terms-and-conditions',
+                'status'           => 'published',
+                'meta_title'       => 'Terms & Conditions | LedgerGenie',
+                'meta_description' => 'Read the LedgerGenie Terms & Conditions to understand the rules and guidelines governing the use of our platform and services.',
             ],
         ];
 

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "intl-tel-input/styles";
 
 /* ============================================================
    LedgerGenie Design System — Tailwind v4 CSS-first config
@@ -277,3 +278,93 @@ body {
     outline: 2px solid #2e2e80;
     outline-offset: 2px;
 }
+
+/* ============================================================
+   intl-tel-input custom styling
+   ============================================================ */
+
+.iti {
+    display: block !important;
+    width: 100% !important;
+    font-family: var(--font-sans);
+}
+
+/* Override the flag dropdown background, borders, and rounded corners */
+.iti__country-list {
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--shadow-card-hover) !important;
+    background-color: #ffffff !important;
+    max-height: 250px !important;
+    margin-top: 4px !important;
+    z-index: 50 !important;
+}
+
+/* Clean up search input inside dropdown */
+.iti__search-input {
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 0.5rem !important;
+    padding: 0.625rem 0.75rem 0.625rem 2.25rem !important; /* Clear space for search icon */
+    font-size: 0.875rem !important;
+    width: calc(100% - 16px) !important; /* Leave room for margins */
+    margin: 8px 8px 4px 8px !important;
+    box-sizing: border-box !important;
+    outline: none !important;
+    background-position: left 0.75rem center !important;
+}
+
+.iti__search-input:focus {
+    border-color: var(--color-brand-blue) !important;
+    box-shadow: 0 0 0 2px rgba(46, 46, 128, 0.15) !important;
+}
+
+/* Styling for dropdown list items */
+.iti__country {
+    padding: 0.625rem 0.875rem !important;
+    outline: none !important;
+    font-size: 0.875rem !important;
+    transition: background-color 0.15s ease !important;
+}
+
+.iti__country.iti__highlight,
+.iti__country:hover {
+    background-color: var(--color-surface-2) !important;
+    color: var(--color-brand-blue) !important;
+}
+
+/* Dial code alignment & styling */
+.iti__selected-dial-code {
+    font-size: 0.875rem !important;
+    color: #4B5563 !important;
+    font-weight: 500 !important;
+}
+
+/* Arrow dropdown indicator custom styling */
+.iti__arrow {
+    border-top-color: #9CA3AF !important;
+    margin-left: 6px !important;
+}
+
+.iti__arrow--up {
+    border-bottom-color: #9CA3AF !important;
+}
+
+/* Flag button styling */
+.iti__flag-container {
+    padding: 2px !important;
+}
+
+.iti__selected-flag {
+    border-top-left-radius: 0.75rem !important;
+    border-bottom-left-radius: 0.75rem !important;
+    background-color: #F9FAFB !important;
+    border-right: 1px solid #E5E7EB !important;
+    padding-left: 12px !important;
+    padding-right: 10px !important;
+    transition: background-color 0.2s ease !important;
+}
+
+.iti__selected-flag:hover {
+    background-color: #F3F4F6 !important;
+}
+

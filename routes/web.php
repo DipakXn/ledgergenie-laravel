@@ -17,6 +17,7 @@ Route::get('/why-us', [PageController::class, 'show'])->name('why-us');
 Route::get('/contact-us', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
 Route::get('/privacy-policy', [PageController::class, 'show'])->name('privacy');
+Route::get('/terms-and-conditions', [PageController::class, 'show'])->name('terms');
 
 // Fallback catch-all route for any new CMS pages created via Filament
 Route::get('/{slug}', [PageController::class, 'show'])

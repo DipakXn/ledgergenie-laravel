@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactFormRequest;
+use App\Mail\ContactLeadNotification;
 use App\Models\ContactLead;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class ContactController extends Controller
@@ -20,7 +23,7 @@ class ContactController extends Controller
 
     public function store(ContactFormRequest $request): RedirectResponse
     {
-        ContactLead::create([
+        $lead = ContactLead::create([
             'name'        => $request->validated('name'),
             'email'       => $request->validated('email'),
             'company'     => $request->validated('company'),
@@ -29,6 +32,18 @@ class ContactController extends Controller
             'source_page' => 'contact',
             'ip_address'  => $request->ip(),
         ]);
+
+        // Send admin notification — wrapped in try/catch so a mail failure
+        // never disrupts the visitor's successful form submission.
+        try {
+            Mail::to(config('mail.admin_address'))
+                ->send(new ContactLeadNotification($lead));
+        } catch (\Throwable $e) {
+            Log::error('ContactLeadNotification mail failed', [
+                'lead_id' => $lead->id,
+                'error'   => $e->getMessage(),
+            ]);
+        }
 
         return redirect()->route('contact')
             ->with('success', 'Thank you for your message! We\'ll get back to you within 24 hours.');

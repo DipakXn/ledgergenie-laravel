@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import focus from '@alpinejs/focus';
+import intlTelInput from 'intl-tel-input';
 
 // Register plugins
 Alpine.plugin(collapse);
@@ -39,5 +40,73 @@ Alpine.data('stickyHeader', () => ({
     },
 }));
 
+// Initialize international phone inputs
+document.addEventListener('DOMContentLoaded', () => {
+    const phoneInputs = document.querySelectorAll('[data-phone-input]');
+
+    phoneInputs.forEach(input => {
+        const hiddenInputId = input.getAttribute('data-hidden-input-id');
+        const hiddenInput = document.getElementById(hiddenInputId);
+        const container = input.closest('.phone-input-container');
+        const clientError = container ? container.querySelector('.phone-error-msg') : null;
+        const serverError = container ? container.querySelector('[id$="_server_error"]') : null;
+
+        // Initialize intl-tel-input
+        const iti = intlTelInput(input, {
+            separateDialCode: true,
+            countrySearch: true,
+            preferredCountries: ['us', 'in', 'gb'],
+            initialCountry: 'us',
+            loadUtils: () => import('intl-tel-input/utils'),
+        });
+
+        // Sync values to hidden input in E.164 format
+        const updateHiddenValue = () => {
+            if (iti.isValidNumber()) {
+                hiddenInput.value = iti.getNumber();
+                if (clientError) clientError.classList.add('hidden');
+            } else {
+                if (input.value.trim() === '') {
+                    hiddenInput.value = '';
+                    if (clientError) clientError.classList.add('hidden');
+                } else {
+                    hiddenInput.value = iti.getNumber() || '';
+                }
+            }
+        };
+
+        // Event listeners
+        input.addEventListener('input', () => {
+            updateHiddenValue();
+            if (serverError) serverError.classList.add('hidden');
+        });
+
+        input.addEventListener('change', updateHiddenValue);
+        input.addEventListener('countrychange', updateHiddenValue);
+
+        // Prepopulate if there is an existing value
+        if (hiddenInput && hiddenInput.value) {
+            iti.setNumber(hiddenInput.value);
+        }
+
+        // Form submission check
+        const form = input.closest('form');
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                if (input.value.trim() !== '' && !iti.isValidNumber()) {
+                    e.preventDefault();
+                    if (clientError) {
+                        clientError.classList.remove('hidden');
+                    }
+                    input.focus();
+                } else {
+                    updateHiddenValue();
+                }
+            });
+        }
+    });
+});
+
 window.Alpine = Alpine;
 Alpine.start();
+

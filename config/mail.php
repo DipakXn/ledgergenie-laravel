@@ -113,4 +113,17 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Notification Address
+    |--------------------------------------------------------------------------
+    |
+    | The email address that receives internal notifications such as new
+    | contact form submissions. Set MAIL_ADMIN_ADDRESS in your .env file.
+    | Changing the recipient requires no code changes — only a .env update.
+    |
+    */
+
+    'admin_address' => env('MAIL_ADMIN_ADDRESS', 'admin@example.com'),
+
 ];

@@ -25,7 +25,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path('lg-admin')
             ->login()
             ->colors([
                 'primary' => Color::hex('#2e2e80'),

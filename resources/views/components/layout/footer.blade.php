@@ -80,8 +80,9 @@
                 <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Company</h3>
                 <ul class="space-y-3" role="list">
                     @foreach([
-                        ['label' => 'Contact Us',     'route' => 'contact'],
-                        ['label' => 'Privacy Policy', 'route' => 'privacy'],
+                        ['label' => 'Contact Us',          'route' => 'contact'],
+                        ['label' => 'Privacy Policy',      'route' => 'privacy'],
+                        ['label' => 'Terms & Conditions',  'route' => 'terms'],
                     ] as $link)
                         <li>
                             <a href="{{ route($link['route']) }}"
@@ -154,6 +155,9 @@
             <div class="flex items-center gap-6">
                 <a href="{{ route('privacy') }}" class="text-gray-500 hover:text-gray-300 text-sm transition-colors duration-200">
                     Privacy Policy
+                </a>
+                <a href="{{ route('terms') }}" class="text-gray-500 hover:text-gray-300 text-sm transition-colors duration-200">
+                    Terms &amp; Conditions
                 </a>
             </div>
         </div>

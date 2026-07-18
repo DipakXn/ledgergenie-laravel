@@ -50,7 +50,23 @@ class ContactLeadResource extends Resource
                         TextEntry::make('name')->label('Name'),
                         TextEntry::make('email')->label('Email')->copyable(),
                         TextEntry::make('company')->label('Company')->placeholder('—'),
-                        TextEntry::make('phone')->label('Phone')->placeholder('—'),
+                        TextEntry::make('phone')
+                            ->label('Phone')
+                            ->placeholder('—')
+                            ->formatStateUsing(function (?string $state) {
+                                if (blank($state)) {
+                                    return $state;
+                                }
+                                try {
+                                    $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
+                                    $phoneNumberProto = $phoneUtil->parse($state, null);
+                                    $countryCode = $phoneNumberProto->getCountryCode();
+                                    $nationalNumber = $phoneNumberProto->getNationalNumber();
+                                    return '+' . $countryCode . ' ' . $nationalNumber;
+                                } catch (\Throwable $e) {
+                                    return $state;
+                                }
+                            }),
                         TextEntry::make('source_page')->label('Source Page')->badge(),
                         TextEntry::make('created_at')->label('Submitted At')->dateTime(),
                     ]),
