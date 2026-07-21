@@ -2,10 +2,29 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Grid;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\FileUpload;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\PageResource\Pages\ListPages;
+use App\Filament\Resources\PageResource\Pages\CreatePage;
+use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages;
 use App\Models\Page;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -15,36 +34,36 @@ class PageResource extends Resource
 {
     protected static ?string $model = Page::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?string $navigationLabel = 'Pages';
 
-    protected static ?string $navigationGroup = 'CMS';
+    protected static string | \UnitEnum | null $navigationGroup = 'CMS';
 
     protected static ?int $navigationSort = 1;
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Tabs::make('Page Settings')
+        return $schema
+            ->components([
+                Tabs::make('Page Settings')
                     ->columnSpanFull()
                     ->tabs([
                         // GENERAL TAB
-                        Forms\Components\Tabs\Tab::make('General')
+                        Tab::make('General')
                             ->icon('heroicon-o-document-text')
                             ->schema([
-                                Forms\Components\Grid::make(2)
+                                Grid::make(2)
                                     ->schema([
-                                        Forms\Components\TextInput::make('title')
+                                        TextInput::make('title')
                                             ->required()
                                             ->maxLength(255)
                                             ->live(onBlur: true)
-                                            ->afterStateUpdated(fn (string $operation, $state, Forms\Set $set) => 
+                                            ->afterStateUpdated(fn (string $operation, $state, Set $set) => 
                                                 $operation === 'create' ? $set('slug', Str::slug($state)) : null
                                             ),
 
-                                        Forms\Components\TextInput::make('slug')
+                                        TextInput::make('slug')
                                             ->required()
                                             ->maxLength(255)
                                             ->unique(ignoreRecord: true)
@@ -53,12 +72,12 @@ class PageResource extends Resource
                             ]),
 
                         // PUBLISHING TAB
-                        Forms\Components\Tabs\Tab::make('Publishing')
+                        Tab::make('Publishing')
                             ->icon('heroicon-o-arrow-path')
                             ->schema([
-                                Forms\Components\Grid::make(2)
+                                Grid::make(2)
                                     ->schema([
-                                        Forms\Components\Select::make('status')
+                                        Select::make('status')
                                             ->options([
                                                 'draft' => 'Draft',
                                                 'published' => 'Published',
@@ -68,27 +87,27 @@ class PageResource extends Resource
                                             ->live()
                                             ->default('draft'),
 
-                                        Forms\Components\DateTimePicker::make('published_at')
+                                        DateTimePicker::make('published_at')
                                             ->label('Publish Date & Time')
-                                            ->required(fn (Forms\Get $get) => $get('status') === 'scheduled')
-                                            ->disabled(fn (Forms\Get $get) => $get('status') === 'draft')
+                                            ->required(fn (Get $get) => $get('status') === 'scheduled')
+                                            ->disabled(fn (Get $get) => $get('status') === 'draft')
                                             ->dehydrated(fn ($state) => filled($state))
                                             ->helperText('For scheduled status, select when this page should go live.'),
                                     ]),
                             ]),
 
                         // SEO TAB
-                        Forms\Components\Tabs\Tab::make('SEO & Metadata')
+                        Tab::make('SEO & Metadata')
                             ->icon('heroicon-o-globe-alt')
                             ->schema([
-                                Forms\Components\Grid::make(2)
+                                Grid::make(2)
                                     ->schema([
-                                        Forms\Components\TextInput::make('meta_title')
+                                        TextInput::make('meta_title')
                                             ->label('Meta Title')
                                             ->maxLength(255)
                                             ->placeholder('Defaults to page title'),
 
-                                        Forms\Components\Select::make('robots_meta')
+                                        Select::make('robots_meta')
                                             ->label('Robots Meta')
                                             ->options([
                                                 'index, follow' => 'Index, Follow',
@@ -99,26 +118,26 @@ class PageResource extends Resource
                                             ->default('index, follow')
                                             ->required(),
 
-                                        Forms\Components\TextInput::make('canonical_url')
+                                        TextInput::make('canonical_url')
                                             ->label('Canonical URL')
                                             ->url()
                                             ->maxLength(255)
                                             ->placeholder('Defaults to current page URL')
                                             ->columnSpanFull(),
 
-                                        Forms\Components\Textarea::make('meta_description')
+                                        Textarea::make('meta_description')
                                             ->label('Meta Description')
                                             ->maxLength(500)
                                             ->rows(3)
                                             ->columnSpanFull(),
 
-                                        Forms\Components\FileUpload::make('og_image')
+                                        FileUpload::make('og_image')
                                             ->label('Open Graph (Social Share) Image')
                                             ->image()
                                             ->directory('pages/og')
                                             ->columnSpanFull(),
 
-                                        Forms\Components\Textarea::make('schema_markup')
+                                        Textarea::make('schema_markup')
                                             ->label('Custom JSON-LD Schema / Script Markup')
                                             ->placeholder('<script type="application/ld+json">...</script>')
                                             ->rows(5)
@@ -133,17 +152,17 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('title')
+                TextColumn::make('title')
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('slug')
+                TextColumn::make('slug')
                     ->searchable()
                     ->sortable()
                     ->badge()
                     ->color('gray'),
 
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('status')
                     ->badge()
                     ->colors([
                         'danger' => 'draft',
@@ -153,31 +172,31 @@ class PageResource extends Resource
                     ->formatStateUsing(fn (string $state) => ucfirst($state))
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('published_at')
+                TextColumn::make('published_at')
                     ->label('Published At')
                     ->dateTime()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
+                SelectFilter::make('status')
                     ->options([
                         'draft' => 'Draft',
                         'published' => 'Published',
                         'scheduled' => 'Scheduled',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -190,9 +209,9 @@ class PageResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListPages::route('/'),
-            'create' => Pages\CreatePage::route('/create'),
-            'edit' => Pages\EditPage::route('/{record}/edit'),
+            'index' => ListPages::route('/'),
+            'create' => CreatePage::route('/create'),
+            'edit' => EditPage::route('/{record}/edit'),
         ];
     }
 }

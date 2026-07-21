@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Throwable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -29,7 +30,7 @@ class RecaptchaService
             );
 
             return $response->successful() && $response->json('success') === true;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::warning('reCAPTCHA verification failed with an exception.', [
                 'exception' => $e->getMessage(),
             ]);

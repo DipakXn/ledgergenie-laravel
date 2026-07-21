@@ -14,15 +14,15 @@ class LogViewer extends Page
 {
     use WithPagination;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?string $navigationLabel = 'System Logs';
 
-    protected static ?string $navigationGroup = 'Administration';
+    protected static string | \UnitEnum | null $navigationGroup = 'Administration';
 
     protected static ?int $navigationSort = 30;
 
-    protected static string $view = 'filament.pages.log-viewer';
+    protected string $view = 'filament.pages.log-viewer';
 
     public ?string $search = '';
 

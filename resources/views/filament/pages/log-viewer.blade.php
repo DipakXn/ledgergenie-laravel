@@ -65,7 +65,7 @@
                             return this.openRows.includes(index);
                         }
                     }"
-                    class="w-full text-start divide-y divide-gray-200 dark:divide-white/5"
+                    class="w-full table-fixed text-start divide-y divide-gray-200 dark:divide-white/5"
                 >
                     <thead class="bg-gray-50 dark:bg-white/5">
                         <tr>

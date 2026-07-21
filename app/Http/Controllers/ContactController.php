@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Page;
+use Throwable;
 use App\Http\Requests\ContactFormRequest;
 use App\Mail\ContactLeadNotification;
 use App\Models\ContactLead;
@@ -14,7 +16,7 @@ class ContactController extends Controller
 {
     public function index(): View
     {
-        $page = \App\Models\Page::published()
+        $page = Page::published()
             ->where('slug', 'contact-us')
             ->first();
 
@@ -38,7 +40,7 @@ class ContactController extends Controller
         try {
             Mail::to(config('mail.admin_address'))
                 ->send(new ContactLeadNotification($lead));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             Log::error('ContactLeadNotification mail failed', [
                 'lead_id' => $lead->id,
                 'error'   => $e->getMessage(),

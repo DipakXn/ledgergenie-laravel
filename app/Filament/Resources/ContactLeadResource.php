@@ -2,26 +2,36 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use libphonenumber\PhoneNumberUtil;
+use Throwable;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Actions\ViewAction;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteBulkAction;
+use App\Filament\Resources\ContactLeadResource\Pages\ListContactLeads;
+use App\Filament\Resources\ContactLeadResource\Pages\ViewContactLead;
 use App\Filament\Resources\ContactLeadResource\Pages;
 use App\Models\ContactLead;
-use Filament\Forms\Form;
-use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Infolists\Infolist;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
 
 class ContactLeadResource extends Resource
 {
     protected static ?string $model = ContactLead::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-envelope';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-envelope';
 
     protected static ?string $navigationLabel = 'Contact Leads';
 
-    protected static ?string $navigationGroup = 'CRM';
+    protected static string | \UnitEnum | null $navigationGroup = 'CRM';
 
     protected static ?int $navigationSort = 1;
 
@@ -35,15 +45,15 @@ class ContactLeadResource extends Resource
         return 'danger';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form->schema([]);
+        return $schema->components([]);
     }
 
-    public static function infolist(Infolist $infolist): Infolist
+    public static function infolist(Schema $schema): Schema
     {
-        return $infolist
-            ->schema([
+        return $schema
+            ->components([
                 Section::make('Contact Information')
                     ->columns(2)
                     ->schema([
@@ -58,12 +68,12 @@ class ContactLeadResource extends Resource
                                     return $state;
                                 }
                                 try {
-                                    $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
+                                    $phoneUtil = PhoneNumberUtil::getInstance();
                                     $phoneNumberProto = $phoneUtil->parse($state, null);
                                     $countryCode = $phoneNumberProto->getCountryCode();
                                     $nationalNumber = $phoneNumberProto->getNationalNumber();
                                     return '+' . $countryCode . ' ' . $nationalNumber;
-                                } catch (\Throwable $e) {
+                                } catch (Throwable $e) {
                                     return $state;
                                 }
                             }),
@@ -92,27 +102,27 @@ class ContactLeadResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label('Name')
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
                     ->copyable(),
 
-                Tables\Columns\TextColumn::make('company')
+                TextColumn::make('company')
                     ->label('Company')
                     ->placeholder('—')
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('source_page')
+                TextColumn::make('source_page')
                     ->label('Source')
                     ->badge()
                     ->color('gray'),
 
-                Tables\Columns\IconColumn::make('is_read')
+                IconColumn::make('is_read')
                     ->label('Status')
                     ->boolean()
                     ->trueIcon('heroicon-o-check-circle')
@@ -120,20 +130,20 @@ class ContactLeadResource extends Resource
                     ->trueColor('success')
                     ->falseColor('danger'),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->label('Received')
                     ->dateTime()
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\Filter::make('unread')
+                Filter::make('unread')
                     ->label('Unread Only')
                     ->query(fn ($query) => $query->where('is_read', false))
                     ->toggle(),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
+            ->recordActions([
+                ViewAction::make(),
                 Action::make('mark_read')
                     ->label('Mark as Read')
                     ->icon('heroicon-o-check')
@@ -141,14 +151,14 @@ class ContactLeadResource extends Resource
                     ->hidden(fn (ContactLead $record) => $record->is_read)
                     ->action(fn (ContactLead $record) => $record->markAsRead()),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('mark_all_read')
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('mark_all_read')
                         ->label('Mark as Read')
                         ->icon('heroicon-o-check-circle')
                         ->action(fn ($records) => $records->each->markAsRead())
                         ->deselectRecordsAfterCompletion(),
-                    Tables\Actions\DeleteBulkAction::make(),
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
@@ -156,8 +166,8 @@ class ContactLeadResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListContactLeads::route('/'),
-            'view'  => Pages\ViewContactLead::route('/{record}'),
+            'index' => ListContactLeads::route('/'),
+            'view'  => ViewContactLead::route('/{record}'),
         ];
     }
 }

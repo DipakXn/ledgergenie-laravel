@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Modules\Common\Contracts\PublishableInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
-class Page extends Model implements \App\Modules\Common\Contracts\PublishableInterface
+class Page extends Model implements PublishableInterface
 {
     use HasFactory;
 
