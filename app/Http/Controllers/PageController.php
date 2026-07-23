@@ -29,9 +29,12 @@ class PageController extends Controller
             ->firstOrFail();
 
         // Determine hybrid layout template
-        // homepage slug '/' points to pages.home
-        // other slug e.g. 'pricing' points to pages.pricing
-        $viewName = $slug === '/' ? 'pages.home' : 'pages.' . str_replace('/', '.', $slug);
+        $viewMap = [
+            '/' => 'pages.home',
+            'privacy-policy' => 'pages.privacy',
+        ];
+
+        $viewName = $viewMap[$slug] ?? ('pages.' . str_replace('/', '.', $slug));
 
         if (view()->exists($viewName)) {
             return view($viewName, compact('page'));

@@ -11,7 +11,7 @@ class NotFoundTest extends TestCase
      */
     public function test_non_existent_route_returns_404_status(): void
     {
-        $response = $this->get('/non-existent-page-url-path-test');
+        $response = $this->get('/non-existent-page-url-path-test/');
 
         $response->assertStatus(404);
         $response->assertSee('Page Not Found');

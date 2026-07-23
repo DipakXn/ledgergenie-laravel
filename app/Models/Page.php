@@ -3,14 +3,20 @@
 namespace App\Models;
 
 use App\Modules\Common\Contracts\PublishableInterface;
+use App\Traits\HasStandardMediaConversions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Page extends Model implements PublishableInterface
+class Page extends Model implements PublishableInterface, HasMedia
 {
     use HasFactory;
+    use InteractsWithMedia, HasStandardMediaConversions {
+        HasStandardMediaConversions::registerMediaConversions insteadof InteractsWithMedia;
+    }
 
     protected $fillable = [
         'title',
@@ -29,6 +35,48 @@ class Page extends Model implements PublishableInterface
     protected $casts = [
         'published_at' => 'datetime',
     ];
+
+    /**
+     * Register Spatie Media collections for Page.
+     */
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('og_image')
+            ->singleFile()
+            ->useDisk('public');
+
+        $this->addMediaCollection('featured_image')
+            ->singleFile()
+            ->useDisk('public');
+    }
+
+    /**
+     * Get Open Graph Image URL with conversion support and fallback to og_image column.
+     */
+    public function getOgImageUrl(string $conversion = ''): ?string
+    {
+        if ($this->hasMedia('og_image')) {
+            return $this->getFirstMediaUrl('og_image', $conversion);
+        }
+
+        if ($this->og_image) {
+            return asset('storage/' . $this->og_image);
+        }
+
+        return null;
+    }
+
+    /**
+     * Get Featured Image URL with conversion support.
+     */
+    public function getFeaturedImageUrl(string $conversion = ''): ?string
+    {
+        if ($this->hasMedia('featured_image')) {
+            return $this->getFirstMediaUrl('featured_image', $conversion);
+        }
+
+        return null;
+    }
 
     /**
      * Booted method to handle model events.

@@ -12,8 +12,9 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Actions\EditAction;
 use Filament\Actions\DeleteAction;
@@ -68,6 +69,17 @@ class PageResource extends Resource
                                             ->maxLength(255)
                                             ->unique(ignoreRecord: true)
                                             ->helperText('The URL slug (e.g. "pricing" or "why-us"). Use "/" for the homepage.'),
+
+                                        SpatieMediaLibraryFileUpload::make('featured_image')
+                                            ->label('Featured Image')
+                                            ->collection('featured_image')
+                                            ->image()
+                                            ->responsiveImages()
+                                            ->imageEditor()
+                                            ->downloadable()
+                                            ->openable()
+                                            ->columnSpanFull()
+                                            ->helperText('Upload a high-quality featured image for this page.'),
                                     ]),
                             ]),
 
@@ -131,11 +143,16 @@ class PageResource extends Resource
                                             ->rows(3)
                                             ->columnSpanFull(),
 
-                                        FileUpload::make('og_image')
+                                        SpatieMediaLibraryFileUpload::make('og_image')
                                             ->label('Open Graph (Social Share) Image')
+                                            ->collection('og_image')
                                             ->image()
-                                            ->directory('pages/og')
-                                            ->columnSpanFull(),
+                                            ->responsiveImages()
+                                            ->imageEditor()
+                                            ->downloadable()
+                                            ->openable()
+                                            ->columnSpanFull()
+                                            ->helperText('Social share preview image (recommended 1200x630 pixels).'),
 
                                         Textarea::make('schema_markup')
                                             ->label('Custom JSON-LD Schema / Script Markup')
@@ -152,6 +169,12 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
+                SpatieMediaLibraryImageColumn::make('featured_image')
+                    ->label('Thumbnail')
+                    ->collection('featured_image')
+                    ->conversion('thumbnail')
+                    ->circular(),
+
                 TextColumn::make('title')
                     ->searchable()
                     ->sortable(),

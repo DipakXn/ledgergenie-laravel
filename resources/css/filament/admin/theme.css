@@ -2,3 +2,580 @@
 
 @source "../../../../app/Filament/**/*.php";
 @source "../../../../resources/views/filament/**/*.blade.php";
+
+/* ==========================================================================
+   LedgerGenie Design System — SaaS Admin Theme Tokens & Overrides
+   Inspired by Linear, Stripe Dashboard, Vercel & Notion
+   ========================================================================== */
+
+@theme {
+    /* Border Radius System */
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --radius-2xl: 1.5rem;
+
+    /* Custom SaaS Elevation Shadows */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+    --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+    --shadow-xl: 0 20px 32px -8px rgba(0, 0, 0, 0.12), 0 8px 12px -4px rgba(0, 0, 0, 0.04);
+}
+
+/* ==========================================================================
+   Design Tokens (CSS Variables)
+   ========================================================================== */
+
+:root {
+    /* Brand Colors */
+    --lg-primary: #2e2e80;
+    --lg-primary-hover: #232366;
+    --lg-primary-light: rgba(46, 46, 128, 0.08);
+    --lg-primary-glow: rgba(46, 46, 128, 0.18);
+
+    --lg-secondary: #4caf50;
+    --lg-secondary-hover: #3d9741;
+    --lg-secondary-light: rgba(76, 175, 80, 0.12);
+    --lg-secondary-glow: rgba(76, 175, 80, 0.25);
+
+    /* Light Theme Neutral Surface Stack */
+    --lg-bg-app: #f8fafc;
+    --lg-bg-surface: #ffffff;
+    --lg-bg-sidebar: #ffffff;
+    --lg-bg-header: rgba(255, 255, 255, 0.85);
+    --lg-bg-hover: rgba(241, 245, 249, 0.8);
+    --lg-border-subtle: rgba(226, 232, 240, 0.8);
+    --lg-border-medium: #cbd5e1;
+    --lg-text-main: #0f172a;
+    --lg-text-muted: #64748b;
+    --lg-text-inverse: #ffffff;
+
+    /* Functional Palette */
+    --lg-success: #10b981;
+    --lg-warning: #f59e0b;
+    --lg-danger: #ef4444;
+    --lg-info: #3b82f6;
+
+    /* Elevation & Shadows */
+    --lg-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 6px 16px -4px rgba(0, 0, 0, 0.03);
+    --lg-shadow-dropdown: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+
+    /* Radii */
+    --lg-radius-sm: 0.375rem;
+    --lg-radius-md: 0.5rem;
+    --lg-radius-lg: 0.75rem;
+    --lg-radius-xl: 1rem;
+}
+
+.dark {
+    /* Dark Theme Neutral Surface Stack (Linear/Vercel Dark Mode) */
+    --lg-bg-app: #090d16;
+    --lg-bg-surface: #0f172a;
+    --lg-bg-sidebar: #0b1120;
+    --lg-bg-header: rgba(11, 17, 32, 0.85);
+    --lg-bg-hover: rgba(30, 41, 59, 0.7);
+    --lg-border-subtle: rgba(255, 255, 255, 0.07);
+    --lg-border-medium: rgba(255, 255, 255, 0.14);
+    --lg-text-main: #f8fafc;
+    --lg-text-muted: #94a3b8;
+    --lg-text-inverse: #0f172a;
+
+    --lg-shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.4), 0 8px 24px -4px rgba(0, 0, 0, 0.4);
+    --lg-shadow-dropdown: 0 16px 32px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* ==========================================================================
+   Base App Shell & Typography
+   ========================================================================== */
+
+body.fi-body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+    background-color: var(--lg-bg-app) !important;
+    color: var(--lg-text-main) !important;
+    letter-spacing: -0.011em !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Webkit Custom Minimal Scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.45);
+}/* ==========================================================================
+   Sidebar Customization (Compact, High-Density SaaS Layout)
+   ========================================================================== */
+
+/* Outer Sidebar Container */
+.fi-sidebar {
+    --sidebar-width: 15.5rem;
+    background-color: var(--lg-bg-sidebar) !important;
+    border-right: 1px solid var(--lg-border-subtle) !important;
+}
+
+/* Sidebar Header Container */
+.fi-sidebar-header-ctn {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Respect Filament's lg:hidden on desktop when topbar is present to prevent duplicate logo */
+.fi-sidebar-header {
+    border-bottom: 1px solid var(--lg-border-subtle) !important;
+    padding: 0.75rem 0.875rem !important;
+    min-height: 3.5rem !important;
+}
+
+/* Navigation Shell */
+.fi-sidebar-nav {
+    padding: 0.75rem 0.5rem !important; /* 12px 8px outer padding */
+    margin: 0 !important;
+}
+
+/* Groups List Container */
+.fi-sidebar-nav-groups {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.75rem !important; /* 12px gap between groups (e.g. CRM vs CMS) */
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+/* Individual Navigation Group */
+.fi-sidebar-group {
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+/* Group Section Header Button / Container */
+.fi-sidebar-group-btn {
+    padding: 0.25rem 0.5rem 0.25rem 0.5rem !important; /* 4px 8px */
+    margin: 0 !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    cursor: pointer !important;
+}
+
+/* Section Headings (CRM, CMS, Administration) */
+.fi-sidebar-group-label {
+    font-size: 0.65rem !important; /* 10.4px micro uppercase */
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: var(--lg-text-muted) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0.75;
+    line-height: 1 !important;
+}
+
+/* Group Items List (ul) */
+.fi-sidebar-group-items {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important; /* 2px tight margin between menu items */
+    margin: 0 !important;
+    padding-top: 0.25rem !important; /* 4px gap between group label and first item */
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    list-style: none !important;
+}
+
+/* Navigation Item (li) */
+.fi-sidebar-item {
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+/* Navigation Item Link/Button */
+.fi-sidebar-item-btn,
+.fi-sidebar-item-button,
+.fi-sidebar-item > a,
+.fi-sidebar-item > button {
+    height: 2.25rem !important; /* 36px exact uniform height */
+    min-height: 2.25rem !important;
+    max-height: 2.25rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 0.625rem !important; /* 10px horizontal padding */
+    padding-right: 0.625rem !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important; /* 8px 8-px grid system gap */
+    border-radius: var(--lg-radius-md) !important; /* 6px radius */
+    color: var(--lg-text-muted) !important;
+    font-size: 0.8125rem !important; /* 13px crisp text */
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    transition: all 120ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+/* Navigation Item Icon */
+.fi-sidebar-item-icon {
+    width: 1rem !important; /* 16px x 16px icon */
+    height: 1rem !important;
+    flex-shrink: 0 !important;
+    color: var(--lg-text-muted) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: color 120ms ease, transform 120ms ease !important;
+}
+
+/* Navigation Item Text Label */
+.fi-sidebar-item-label {
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    color: var(--lg-text-muted) !important;
+    align-self: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Navigation Item Badge Container */
+.fi-sidebar-item-badge-ctn {
+    margin-left: auto !important;
+    align-items: center;
+}
+
+/* Hover States */
+.fi-sidebar-item-btn:hover,
+.fi-sidebar-item-button:hover,
+.fi-sidebar-item > a:hover,
+.fi-sidebar-item > button:hover {
+    background-color: var(--lg-bg-hover) !important;
+    color: var(--lg-primary) !important;
+}
+
+.fi-sidebar-item-btn:hover .fi-sidebar-item-icon,
+.fi-sidebar-item-button:hover .fi-sidebar-item-icon,
+.fi-sidebar-item > a:hover .fi-sidebar-item-icon,
+.fi-sidebar-item > button:hover .fi-sidebar-item-icon {
+    color: var(--lg-primary) !important;
+}
+
+.dark .fi-sidebar-item-btn:hover,
+.dark .fi-sidebar-item-button:hover,
+.dark .fi-sidebar-item > a:hover,
+.dark .fi-sidebar-item > button:hover {
+    background-color: var(--lg-bg-hover) !important;
+    color: var(--lg-secondary) !important;
+}
+
+.dark .fi-sidebar-item-btn:hover .fi-sidebar-item-icon,
+.dark .fi-sidebar-item-button:hover .fi-sidebar-item-icon,
+.dark .fi-sidebar-item > a:hover .fi-sidebar-item-icon,
+.dark .fi-sidebar-item > button:hover .fi-sidebar-item-icon {
+    color: var(--lg-secondary) !important;
+}
+
+/* Active Sidebar Item Styling (Compact Prominent Pill) */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active > a,
+.fi-sidebar-item.fi-active > button,
+.fi-sidebar-item-active > .fi-sidebar-item-btn,
+.fi-sidebar-item-active > a,
+.fi-sidebar-item-active > button {
+    background-color: rgba(46, 46, 128, 0.08) !important;
+    color: var(--lg-primary) !important;
+    font-weight: 600 !important;
+    border-left: 3px solid var(--lg-primary) !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    box-shadow: inset 0 0 0 1px rgba(46, 46, 128, 0.12) !important;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item-active .fi-sidebar-item-icon,
+.fi-sidebar-item-active .fi-sidebar-item-label {
+    color: var(--lg-primary) !important;
+}
+
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.dark .fi-sidebar-item.fi-active > a,
+.dark .fi-sidebar-item.fi-active > button,
+.dark .fi-sidebar-item-active > .fi-sidebar-item-btn,
+.dark .fi-sidebar-item-active > a,
+.dark .fi-sidebar-item-active > button {
+    background-color: rgba(76, 175, 80, 0.12) !important;
+    color: var(--lg-secondary) !important;
+    font-weight: 600 !important;
+    border-left: 3px solid var(--lg-secondary) !important;
+    box-shadow: inset 0 0 0 1px rgba(76, 175, 80, 0.2) !important;
+}
+
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.dark .fi-sidebar-item-active .fi-sidebar-item-icon,
+.dark .fi-sidebar-item-active .fi-sidebar-item-label {
+    color: var(--lg-secondary) !important;
+}
+
+/* Collapsed Mode Sidebar Rules */
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn,
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-button,
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item > a,
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item > button,
+.fi-sidebar-collapsed .fi-sidebar-item-btn,
+.fi-sidebar-collapsed .fi-sidebar-item-button,
+.fi-sidebar-collapsed .fi-sidebar-item > a,
+.fi-sidebar-collapsed .fi-sidebar-item > button {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-left: none !important;
+    border-radius: var(--lg-radius-md) !important;
+}
+
+/* ==========================================================================
+   Header & Topbar (Glassmorphism)
+   ========================================================================== */
+
+.fi-topbar {
+    background-color: var(--lg-bg-header) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid var(--lg-border-subtle) !important;
+}
+
+.fi-breadcrumbs-item-label {
+    font-weight: 500 !important;
+    letter-spacing: -0.01em !important;
+}
+
+/* ==========================================================================
+   Cards, Sections & Widgets (Vercel & Stripe Inspired)
+   ========================================================================== */
+
+.fi-section, 
+.fi-ta-ctn, 
+.fi-wi-stats-overview-stat,
+.fi-card {
+    background-color: var(--lg-bg-surface) !important;
+    border: 1px solid var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-lg) !important;
+    box-shadow: var(--lg-shadow-card) !important;
+    transition: border-color 200ms ease, box-shadow 200ms ease !important;
+}
+
+.fi-section:hover, 
+.fi-ta-ctn:hover,
+.fi-wi-stats-overview-stat:hover {
+    border-color: var(--lg-border-medium) !important;
+}
+
+.fi-section-header {
+    border-bottom: 1px solid var(--lg-border-subtle) !important;
+    padding: 1.25rem 1.5rem !important;
+}
+
+.fi-section-header-title {
+    font-size: 1.125rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+}
+
+/* ==========================================================================
+   Buttons & Actions (Linear Precision & Tactile Feedback)
+   ========================================================================== */
+
+.fi-btn {
+    border-radius: var(--lg-radius-md) !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.01em !important;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.fi-btn:active {
+    transform: scale(0.98) !important;
+}
+
+/* Primary Button (#2e2e80) */
+.fi-btn-color-primary {
+    background: linear-gradient(180deg, #373796 0%, #2e2e80 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.fi-btn-color-primary:hover {
+    background: linear-gradient(180deg, #2e2e80 0%, #232366 100%) !important;
+    box-shadow: 0 4px 12px rgba(46, 46, 128, 0.28), inset 0 1px 0 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Secondary Button (#4caf50) */
+.fi-btn-color-secondary {
+    background: linear-gradient(180deg, #57b75b 0%, #4caf50 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+.fi-btn-color-secondary:hover {
+    background: linear-gradient(180deg, #4caf50 0%, #3d9741 100%) !important;
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.32), inset 0 1px 0 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Outlined & Gray Buttons */
+.fi-btn-color-gray {
+    background-color: var(--lg-bg-surface) !important;
+    border: 1px solid var(--lg-border-subtle) !important;
+    color: var(--lg-text-main) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+.fi-btn-color-gray:hover {
+    background-color: var(--lg-bg-hover) !important;
+    border-color: var(--lg-border-medium) !important;
+}
+
+/* ==========================================================================
+   Form Controls & Inputs
+   ========================================================================== */
+
+.fi-input-wrp {
+    background-color: var(--lg-bg-surface) !important;
+    border: 1px solid var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-md) !important;
+    box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.02) !important;
+    transition: all 150ms ease-in-out !important;
+}
+
+.fi-input-wrp:focus-within {
+    border-color: var(--lg-primary) !important;
+    box-shadow: 0 0 0 3px var(--lg-primary-glow) !important;
+}
+
+.dark .fi-input-wrp:focus-within {
+    border-color: var(--lg-secondary) !important;
+    box-shadow: 0 0 0 3px var(--lg-secondary-glow) !important;
+}
+
+.fi-fo-field-wrp-label {
+    font-weight: 500 !important;
+    font-size: 0.875rem !important;
+    color: var(--lg-text-main) !important;
+    margin-bottom: 0.375rem !important;
+}
+
+/* Toggle / Switch */
+button[role="switch"][aria-checked="true"] {
+    background-color: var(--lg-secondary) !important;
+}
+
+/* ==========================================================================
+   Data Tables (High Density SaaS Grid)
+   ========================================================================== */
+
+.fi-ta-ctn {
+    overflow: hidden !important;
+}
+
+.fi-ta-header-cell {
+    background-color: var(--lg-bg-hover) !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--lg-text-muted) !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+    border-bottom: 1px solid var(--lg-border-subtle) !important;
+}
+
+.fi-ta-record {
+    transition: background-color 150ms ease !important;
+}
+
+.fi-ta-record:hover {
+    background-color: var(--lg-bg-hover) !important;
+}
+
+.fi-ta-cell {
+    font-size: 0.875rem !important;
+    padding-top: 0.875rem !important;
+    padding-bottom: 0.875rem !important;
+    border-bottom: 1px solid var(--lg-border-subtle) !important;
+}
+
+/* ==========================================================================
+   Badges, Alerts & Notifications
+   ========================================================================== */
+
+.fi-badge {
+    border-radius: 9999px !important;
+    font-weight: 500 !important;
+    font-size: 0.75rem !important;
+    padding: 0.2rem 0.625rem !important;
+    letter-spacing: -0.01em !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.375rem !important;
+}
+
+/* Toast Notifications */
+.fi-no-notification {
+    background-color: var(--lg-bg-surface) !important;
+    border: 1px solid var(--lg-border-subtle) !important;
+    border-left: 4px solid var(--lg-primary) !important;
+    border-radius: var(--lg-radius-md) !important;
+    box-shadow: var(--lg-shadow-dropdown) !important;
+    backdrop-filter: blur(12px) !important;
+}
+
+.dark .fi-no-notification {
+    border-left: 4px solid var(--lg-secondary) !important;
+}
+
+/* ==========================================================================
+   Micro-interactions & Keyframe Animations
+   ========================================================================== */
+
+@keyframes lgScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.fi-dropdown-panel,
+.fi-modal-window {
+    animation: lgScaleIn 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    border-radius: var(--lg-radius-lg) !important;
+    border: 1px solid var(--lg-border-subtle) !important;
+    box-shadow: var(--lg-shadow-dropdown) !important;
+}

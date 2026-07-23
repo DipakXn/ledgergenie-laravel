@@ -21,6 +21,14 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
+use App\Filament\Widgets\AnalyticsOverviewWidget;
+use App\Filament\Widgets\DailyVisitorsChart;
+use App\Filament\Widgets\ContactLeadsTrendChart;
+use App\Filament\Widgets\MonthlyLeadsChart;
+use App\Filament\Widgets\LeadSourcesChart;
+use App\Filament\Widgets\PageStatusChart;
+
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -30,11 +38,23 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('lg-admin')
             ->login()
+            ->brandName('LedgerGenie')
+            ->brandLogo(fn () => view('components.ledgergenie-brand'))
+            ->font('Inter')
             ->colors([
                 'primary' => Color::generateV3Palette('#2e2e80'),
                 'secondary' => Color::generateV3Palette('#4caf50'),
+                'gray' => Color::Slate,
+                'success' => Color::Emerald,
+                'warning' => Color::Amber,
+                'danger' => Color::Rose,
+                'info' => Color::Sky,
             ])
+            ->sidebarCollapsibleOnDesktop()
             ->viteTheme('resources/css/filament/admin/theme.css')
+            ->plugins([
+                FilamentApexChartsPlugin::make(),
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
@@ -42,8 +62,12 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                AnalyticsOverviewWidget::class,
+                DailyVisitorsChart::class,
+                ContactLeadsTrendChart::class,
+                MonthlyLeadsChart::class,
+                LeadSourcesChart::class,
+                PageStatusChart::class,
             ])
             ->middleware([
                 EncryptCookies::class,
