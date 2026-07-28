@@ -40,6 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('LedgerGenie')
             ->brandLogo(fn () => view('components.ledgergenie-brand'))
+            ->brandLogoHeight('2.25rem')
             ->font('Inter')
             ->colors([
                 'primary' => Color::generateV3Palette('#2e2e80'),

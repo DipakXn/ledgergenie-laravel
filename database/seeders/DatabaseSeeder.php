@@ -49,15 +49,42 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Home',
                 'slug' => '/',
                 'status' => 'published',
-                'meta_title' => 'LedgerGenie | AI Bookkeeping Automation',
-                'meta_description' => 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Built for CPA firms and SMBs.',
+                'meta_title' => 'LedgerGenie | AI Bookkeeping Automation & QuickBooks Sync',
+                'meta_description' => 'Transforms your accounting workflow with AI-powered automation, intelligent categorization, and seamless QuickBooks integration. Built for accountants, CPA firms, and SMBs.',
+                'canonical_url' => config('app.url') . '/',
+                'schema_markup' => '<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LedgerGenie",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "Rule-engine driven bookkeeping automation platform built for QuickBooks users.",
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+    }
+}
+</script>',
             ],
             [
                 'title' => 'Pricing',
                 'slug' => 'pricing',
                 'status' => 'published',
-                'meta_title' => 'Simple, Transparent Pricing Plans',
-                'meta_description' => 'Simple, transparent pricing for CPA firms and SMBs. Start automating your bookkeeping with LedgerGenie.',
+                'meta_title' => 'Plans that scale with your business | Pricing | LedgerGenie',
+                'meta_description' => 'Flexible pricing for CPA firms and end clients. Start automating your bookkeeping today with LedgerGenie.',
+                'canonical_url' => config('app.url') . '/pricing/',
+                'schema_markup' => '<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "PriceSpecification",
+    "name": "LedgerGenie Bookkeeping Automation Pricing",
+    "description": "Flexible pricing for CPA firms and SMBs. Automated bookkeeping with QuickBooks integration.",
+    "url": "' . config('app.url') . '/pricing/"
+}
+</script>',
             ],
             [
                 'title' => 'Why Us',
@@ -77,8 +104,18 @@ class DatabaseSeeder extends Seeder
                 'title'            => 'Privacy Policy',
                 'slug'             => 'privacy-policy',
                 'status'           => 'published',
-                'meta_title'       => 'LedgerGenie Privacy Policy',
-                'meta_description' => 'Read the LedgerGenie Privacy Policy to understand how we collect, use, and protect your personal information.',
+                'meta_title'       => 'Privacy Policy | LedgerGenie',
+                'meta_description' => 'Read the LedgerGenie Privacy Policy to understand how we collect, use, process, and protect your personal information.',
+                'canonical_url'    => config('app.url') . '/privacy-policy/',
+                'schema_markup'    => '<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "description": "Read the LedgerGenie Privacy Policy to understand how we collect, use, process, and protect your personal information.",
+    "url": "' . config('app.url') . '/privacy-policy/"
+}
+</script>',
             ],
             [
                 'title'            => 'Terms & Conditions',
@@ -86,6 +123,16 @@ class DatabaseSeeder extends Seeder
                 'status'           => 'published',
                 'meta_title'       => 'Terms & Conditions | LedgerGenie',
                 'meta_description' => 'Read the LedgerGenie Terms & Conditions to understand the rules and guidelines governing the use of our platform and services.',
+                'canonical_url'    => config('app.url') . '/terms-and-conditions/',
+                'schema_markup'    => '<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms & Conditions of Use",
+    "description": "Read the LedgerGenie Terms & Conditions to understand the rules and guidelines governing the use of our platform and services.",
+    "url": "' . config('app.url') . '/terms-and-conditions/"
+}
+</script>',
             ],
         ];
 
@@ -97,6 +144,8 @@ class DatabaseSeeder extends Seeder
                     'status' => $pageData['status'],
                     'meta_title' => $pageData['meta_title'],
                     'meta_description' => $pageData['meta_description'],
+                    'canonical_url' => $pageData['canonical_url'] ?? null,
+                    'schema_markup' => $pageData['schema_markup'] ?? null,
                     'published_at' => now(),
                 ]
             );

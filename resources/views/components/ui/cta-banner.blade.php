@@ -11,7 +11,7 @@
 @props([
     'title'          => 'Ready to automate your bookkeeping?',
     'subtitle'       => null,
-    'primaryLabel'   => 'Book Free Demo',
+    'primaryLabel'   => 'Start Now',
     'primaryHref'    => '/contact-us',
     'secondaryLabel' => null,
     'secondaryHref'  => null,

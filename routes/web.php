@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\BookDemoController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SignInController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,6 +18,8 @@ Route::get('/pricing/', [PageController::class, 'show'])->name('pricing');
 Route::get('/why-us/', [PageController::class, 'show'])->name('why-us');
 Route::get('/contact-us/', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact-us/', [ContactController::class, 'store'])->name('contact.store');
+Route::post('/sign-in/', [SignInController::class, 'store'])->name('sign-in.store');
+Route::post('/book-demo/', [BookDemoController::class, 'store'])->name('book-demo.store');
 Route::get('/privacy-policy/', [PageController::class, 'show'])->name('privacy');
 Route::get('/terms-and-conditions/', [PageController::class, 'show'])->name('terms');
 

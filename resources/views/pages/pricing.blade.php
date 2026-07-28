@@ -1,79 +1,47 @@
 @extends('layouts.app')
 
-@section('title', 'Pricing | LedgerGenie')
-@section('description', 'Simple, transparent pricing for CPA firms and SMBs. Start automating your bookkeeping with LedgerGenie.')
+@section('title', isset($page) && $page->meta_title ? $page->meta_title : 'Plans that scale with your business | Pricing | LedgerGenie')
+@section('description', isset($page) && $page->meta_description ? $page->meta_description : 'Flexible pricing for CPA firms and end clients. Transparent pricing for bookkeeping automation, QuickBooks sync, and multi-client management.')
+@section('canonical', isset($page) && $page->canonical_url ? $page->canonical_url : route('pricing'))
 
 @section('content')
 
-    <section class="py-20 lg:py-28 bg-surface">
-        <x-ui.container>
-            <x-ui.section-heading
-                eyebrow="Pricing"
-                title="Simple, Transparent Pricing"
-                description="Choose the plan that fits your business. No hidden fees."
-                align="center"
-            />
+    {{-- Main Pricing State Container (Alpine.js) --}}
+    <div x-data="{ mainTab: 'cpa', cpaBilling: 'monthly' }" class="flex-grow">
 
-            {{-- Sample pricing cards — Phase 2 will configure actual plans --}}
-            <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        {{-- 1. Hero Section & Main Tab Switcher --}}
+        <x-pricing.hero />
 
-                <x-ui.pricing-card
-                    name="Starter"
-                    price="49"
-                    period="/month"
-                    description="Perfect for solo bookkeepers and small businesses."
-                    :features="[
-                        'Up to 500 transactions/month',
-                        'AI categorization',
-                        'QuickBooks sync',
-                        'Email support',
-                    ]"
-                    ctaLabel="Get Started"
-                    ctaHref="{{ route('contact') }}"
-                />
+        {{-- 2. CPA Partner Plans Section --}}
+        <x-pricing.cpa-section />
 
-                <x-ui.pricing-card
-                    name="Professional"
-                    price="149"
-                    period="/month"
-                    description="Built for growing CPA firms with multiple clients."
-                    :features="[
-                        'Up to 5,000 transactions/month',
-                        'AI categorization + reconciliation',
-                        'Multi-client management',
-                        'Priority support',
-                        'Audit trail & reporting',
-                    ]"
-                    :highlighted="true"
-                    ctaLabel="Start Free Trial"
-                    ctaHref="{{ route('contact') }}"
-                />
+        {{-- 3. Business Plans / End Client Section --}}
+        <x-pricing.business-section />
 
-                <x-ui.pricing-card
-                    name="Enterprise"
-                    price="Custom"
-                    period=""
-                    description="Unlimited scale for large accounting firms."
-                    :features="[
-                        'Unlimited transactions',
-                        'Custom integrations',
-                        'Dedicated account manager',
-                        'SLA guarantee',
-                        'On-premise deployment option',
-                    ]"
-                    ctaLabel="Contact Sales"
-                    ctaHref="{{ route('contact') }}"
-                />
+        {{-- 4. Billing Terms Section --}}
+        <x-pricing.billing-terms />
 
+        {{-- 5. Bottom Call to Action Banner --}}
+        <x-ui.cta-banner
+            title="Ready to automate your bookkeeping?"
+            subtitle="Choose the perfect plan for your needs. Start with a free trial and upgrade as you grow."
+            primaryLabel="Start Free Trial"
+            primaryHref="#sign-in"
+            secondaryLabel="Schedule a Demo"
+            secondaryHref="{{ route('contact') }}"
+        >
+            <div class="mt-4 text-center">
+                <button
+                    type="button"
+                    @click="$dispatch('open-sign-in-modal')"
+                    class="inline-flex items-center gap-2 text-sm text-blue-200 hover:text-white font-medium transition-colors underline decoration-blue-400/50 underline-offset-4"
+                >
+                    <span>Already have an account or looking to request access?</span>
+                    <span class="font-semibold text-brand-green-light">Start Now here &rarr;</span>
+                </button>
             </div>
-        </x-ui.container>
-    </section>
+        </x-ui.cta-banner>
 
-    <x-ui.cta-banner
-        title="Not sure which plan is right for you?"
-        subtitle="Book a free demo and we'll recommend the perfect plan for your needs."
-        primaryLabel="Book Free Demo"
-        primaryHref="{{ route('contact') }}"
-    />
+    </div>
 
 @endsection

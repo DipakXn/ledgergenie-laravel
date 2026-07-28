@@ -80,25 +80,15 @@
         </nav>
 
         {{-- Mobile CTAs --}}
-        <div class="px-6 py-6 border-t border-gray-100 space-y-3">
+        <div class="px-6 py-6 border-t border-gray-100">
             <x-ui.button
-                href="{{ route('contact') }}"
+                type="button"
                 variant="primary"
                 size="md"
                 class="w-full justify-center"
-                @click="$store.nav.close()"
+                @click="$store.nav.close(); $dispatch('open-sign-in-modal')"
             >
-                Book Free Demo
-            </x-ui.button>
-
-            <x-ui.button
-                href="{{ route('contact') }}"
-                variant="outline"
-                size="md"
-                class="w-full justify-center"
-                @click="$store.nav.close()"
-            >
-                Sign In
+                Start Now
             </x-ui.button>
         </div>
 

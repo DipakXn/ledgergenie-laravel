@@ -47,7 +47,8 @@ class ContactController extends Controller
             ]);
         }
 
-        return redirect()->route('contact')
+        return redirect()->back()
+            ->withFragment('contact-lead-section')
             ->with('success', 'Thank you for your message! We\'ll get back to you within 24 hours.');
     }
 }

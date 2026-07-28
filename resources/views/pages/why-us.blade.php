@@ -1,30 +1,46 @@
 @extends('layouts.app')
 
-@section('title', 'Why LedgerGenie | AI Bookkeeping for CPA Firms & SMBs')
-@section('description', 'Discover why CPA firms and SMBs choose LedgerGenie for intelligent bookkeeping automation, multi-client management, and real-time QuickBooks sync.')
+@section('title', isset($page) && $page->meta_title ? $page->meta_title : 'Why Ledger Genie | AI Bookkeeping for CPA Firms & SMBs')
+@section('description', isset($page) && $page->meta_description ? $page->meta_description : 'Your financial records deserve a platform that protects accuracy, consistency, and control. Discover why accountants trust Ledger Genie.')
+@section('canonical', isset($page) && $page->canonical_url ? $page->canonical_url : route('why-us'))
 
 @section('content')
 
-    <section class="py-20 lg:py-28">
-        <x-ui.container>
-            <x-ui.section-heading
-                eyebrow="Why Us"
-                title="Built for Accountants, by Accountants"
-                description="LedgerGenie is purpose-built for the workflows of modern CPA firms and growing SMBs."
-                align="center"
-                :gradient="true"
-            />
-            <div class="mt-12 text-center text-gray-500">
-                <p>Phase 2: Why Us page content coming soon.</p>
-            </div>
-        </x-ui.container>
-    </section>
+    <div class="flex-grow">
 
-    <x-ui.cta-banner
-        title="Ready to See LedgerGenie in Action?"
-        subtitle="Book a free 30-minute demo with our team."
-        primaryLabel="Book Free Demo"
-        primaryHref="{{ route('contact') }}"
-    />
+        {{-- 1. Hero Section --}}
+        <x-why-us.hero />
+
+        {{-- 2. Confidence in Every Calculation (Stats Section) --}}
+        <x-why-us.stats-section />
+
+        {{-- 3. Why Accountants Trust Ledger Genie (5 Feature Cards) --}}
+        <x-why-us.trust-features />
+
+        {{-- 4. Choosing Ledger Genie Means Choosing Confidence (6 Pillars + Dashboard Visual) --}}
+        <x-why-us.confidence-pillars />
+
+        {{-- 5. Bottom Call to Action Banner --}}
+        <x-ui.cta-banner
+            title="Ready to Simplify Your Accounting?"
+            subtitle="Speak with our team and discover how Ledger Genie fits into your operations."
+            primaryLabel="Book Your Free Demo &rarr;"
+            primaryHref="#sign-in"
+            secondaryLabel="Contact Us"
+            secondaryHref="{{ route('contact') }}"
+        >
+            <div class="mt-4 text-center">
+                <button
+                    type="button"
+                    @click="$dispatch('open-sign-in-modal')"
+                    class="inline-flex items-center gap-2 text-sm text-blue-200 hover:text-white font-medium transition-colors underline decoration-blue-400/50 underline-offset-4 cursor-pointer"
+                >
+                    <span>Already have an account or looking to request access?</span>
+                    <span class="font-semibold text-brand-green-light">Start Now here &rarr;</span>
+                </button>
+            </div>
+        </x-ui.cta-banner>
+
+    </div>
 
 @endsection

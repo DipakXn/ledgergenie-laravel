@@ -42,7 +42,7 @@ class MonthlyLeadsChart extends ApexChartWidget
         $monthlyData = ContactLead::query()
             ->whereBetween('created_at', [$startDate, $endDate])
             ->select(
-                DB::raw("{$dateFormatSql} as year_month"),
+                DB::raw("{$dateFormatSql} as `year_month`"),
                 DB::raw('COUNT(*) as total')
             )
             ->groupBy('year_month')

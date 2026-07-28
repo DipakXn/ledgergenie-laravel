@@ -32,6 +32,7 @@ class PageController extends Controller
         $viewMap = [
             '/' => 'pages.home',
             'privacy-policy' => 'pages.privacy',
+            'terms-and-conditions' => 'pages.terms-and-conditions',
         ];
 
         $viewName = $viewMap[$slug] ?? ('pages.' . str_replace('/', '.', $slug));

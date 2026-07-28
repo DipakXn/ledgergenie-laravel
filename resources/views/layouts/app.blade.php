@@ -38,6 +38,9 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
 
+    {{-- Google reCAPTCHA API --}}
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
     {{-- Page-specific head content --}}
     @stack('head')
 
@@ -90,6 +93,12 @@
 
     {{-- Mobile Menu --}}
     <x-layout.mobile-menu />
+
+    {{-- Sign In / Onboarding Modal --}}
+    <x-layout.sign-in-modal />
+
+    {{-- Book a Demo Modal --}}
+    <x-layout.book-demo-modal />
 
     {{-- Main Content --}}
     <main id="main-content" class="flex-grow flex flex-col">

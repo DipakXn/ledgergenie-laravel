@@ -4,19 +4,19 @@
      ============================================================ --}}
 <header
     x-data="stickyHeader"
-    :class="scrolled ? 'glassmorphism shadow-md' : 'bg-transparent'"
-    class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 ease-in-out"
+    :class="scrolled ? 'bg-white shadow-md border-gray-100' : 'bg-white shadow-sm border-gray-100/80'"
+    class="fixed top-0 left-0 right-0 z-40 border-b transition-shadow duration-200 ease-in-out"
     role="banner"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 lg:h-20">
 
             {{-- Logo --}}
-            <div class="flex-shrink-0">
-                <a href="{{ route('home') }}" class="flex items-center gap-2" aria-label="LedgerGenie Home">
+            <div class="flex-shrink-0 w-44 sm:w-52 lg:w-60 flex items-center">
+                <a href="{{ route('home') }}" class="inline-flex items-center min-w-[150px] sm:min-w-[180px] lg:min-w-[200px] h-10 sm:h-12 lg:h-14" aria-label="LedgerGenie Home">
                     @php $logoUrl = setting('logo_url', ''); @endphp
                     @if($logoUrl)
-                        <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'LedgerGenie') }}" class="h-8 w-auto">
+                        <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'LedgerGenie') }}" class="h-10 sm:h-12 lg:h-14 w-auto object-contain" fetchpriority="high">
                     @else
                         {{-- Inline SVG wordmark fallback --}}
                         <div class="flex items-center gap-1 font-display font-bold text-xl tracking-tight select-none">
@@ -27,26 +27,19 @@
             </div>
 
             {{-- Desktop Navigation --}}
-            <div class="hidden lg:flex lg:items-center lg:gap-1">
+            <div class="hidden lg:flex lg:items-center lg:justify-center flex-1">
                 <x-layout.navigation />
             </div>
 
             {{-- Desktop CTAs --}}
-            <div class="hidden lg:flex items-center gap-3">
+            <div class="hidden lg:flex items-center justify-end w-44 sm:w-52 lg:w-60">
                 <x-ui.button
-                    href="{{ route('contact') }}"
-                    variant="ghost"
-                    size="sm"
-                >
-                    Sign In
-                </x-ui.button>
-
-                <x-ui.button
-                    href="{{ route('contact') }}"
+                    type="button"
                     variant="primary"
                     size="sm"
+                    @click="$dispatch('open-sign-in-modal')"
                 >
-                    Book Free Demo
+                    Start Now
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M5 15L15 5M6.875 5H15V13.125" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>

@@ -8,7 +8,7 @@
 ])
 
 <div class="phone-input-container w-full">
-    @if($label)
+    @if(!empty($label) && $label !== 'false')
         <label for="{{ $id }}_display" class="block text-sm font-medium text-gray-700 mb-1.5">
             {{ $label }} @if($required)<span class="text-red-500">*</span>@endif
         </label>

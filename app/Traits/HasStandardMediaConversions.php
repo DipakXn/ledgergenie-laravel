@@ -13,6 +13,11 @@ trait HasStandardMediaConversions
      */
     public function registerMediaConversions(?Media $media = null): void
     {
+        // Skip image conversions if neither GD nor Imagick PHP driver extensions are loaded
+        if (! function_exists('imagecreatefromstring') && ! (extension_loaded('imagick') && class_exists('\Imagick'))) {
+            return;
+        }
+
         if ($media) {
             $extension = strtolower(pathinfo($media->file_name, PATHINFO_EXTENSION));
             $mimeType = strtolower($media->mime_type ?? '');
