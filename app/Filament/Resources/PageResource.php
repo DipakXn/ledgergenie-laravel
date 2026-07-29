@@ -108,43 +108,48 @@ class PageResource extends Resource
                                     ]),
                             ]),
 
-                        // SEO TAB
-                        Tab::make('SEO & Metadata')
+                        // SEO TAB (Page-Specific Overrides)
+                        Tab::make('SEO & Metadata (Overrides)')
                             ->icon('heroicon-o-globe-alt')
                             ->schema([
                                 Grid::make(2)
                                     ->schema([
                                         TextInput::make('meta_title')
-                                            ->label('Meta Title')
+                                            ->label('Meta Title (Override)')
                                             ->maxLength(255)
-                                            ->placeholder('Defaults to page title'),
+                                            ->placeholder('Inherits from page title / Website Settings')
+                                            ->helperText('Leave empty to inherit default title from Website Settings.'),
 
                                         Select::make('robots_meta')
-                                            ->label('Robots Meta')
+                                            ->label('Robots Meta (Override)')
                                             ->options([
                                                 'index, follow' => 'Index, Follow',
                                                 'noindex, nofollow' => 'No Index, No Follow',
                                                 'index, nofollow' => 'Index, No Follow',
                                                 'noindex, follow' => 'No Index, Follow',
                                             ])
-                                            ->default('index, follow')
-                                            ->required(),
+                                            ->placeholder('Inherits global robots settings')
+                                            ->nullable()
+                                            ->helperText('Leave empty to inherit global directives from Website Settings.'),
 
                                         TextInput::make('canonical_url')
-                                            ->label('Canonical URL')
+                                            ->label('Canonical URL (Override)')
                                             ->url()
                                             ->maxLength(255)
-                                            ->placeholder('Defaults to current page URL')
-                                            ->columnSpanFull(),
+                                            ->placeholder('Defaults to current request URL')
+                                            ->columnSpanFull()
+                                            ->helperText('Specify only if canonical URL differs from the actual page URL.'),
 
                                         Textarea::make('meta_description')
-                                            ->label('Meta Description')
+                                            ->label('Meta Description (Override)')
                                             ->maxLength(500)
                                             ->rows(3)
-                                            ->columnSpanFull(),
+                                            ->placeholder('Inherits default description from Website Settings')
+                                            ->columnSpanFull()
+                                            ->helperText('Leave empty to inherit default meta description from Website Settings.'),
 
                                         SpatieMediaLibraryFileUpload::make('og_image')
-                                            ->label('Open Graph (Social Share) Image')
+                                            ->label('Open Graph (Social Share) Image Override')
                                             ->collection('og_image')
                                             ->image()
                                             ->responsiveImages()
@@ -152,13 +157,14 @@ class PageResource extends Resource
                                             ->downloadable()
                                             ->openable()
                                             ->columnSpanFull()
-                                            ->helperText('Social share preview image (recommended 1200x630 pixels).'),
+                                            ->helperText('Custom social share image (recommended 1200x630px). Inherits global OG image if empty.'),
 
                                         Textarea::make('schema_markup')
                                             ->label('Custom JSON-LD Schema / Script Markup')
                                             ->placeholder('<script type="application/ld+json">...</script>')
                                             ->rows(5)
-                                            ->columnSpanFull(),
+                                            ->columnSpanFull()
+                                            ->helperText('Page-specific JSON-LD structured data. Appended alongside global Organization schema.'),
                                     ]),
                             ]),
                     ]),

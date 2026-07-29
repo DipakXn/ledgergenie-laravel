@@ -11,8 +11,8 @@
         <div class="absolute top-0 right-1/4 w-96 h-96 bg-brand-blue-light/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-brand-green/10 rounded-full blur-3xl pointer-events-none"></div>
 
-        <x-ui.container size="lg" class="relative z-10">
-            <div class="max-w-3xl">
+        <x-ui.container size="xl" class="relative z-10">
+            <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white text-xs font-semibold uppercase tracking-wider mb-4 border border-white/15">
                     <span class="w-2 h-2 rounded-full bg-brand-green"></span>
                     Legal Policy
@@ -29,8 +29,8 @@
 
     {{-- Main Content Section --}}
     <section class="py-16 lg:py-24 bg-white">
-        <x-ui.container size="lg">
-            <div class="max-w-4xl mx-auto space-y-12">
+        <x-ui.container size="xl">
+            <div class="space-y-12">
 
                 {{-- Policy Intro Callout Box --}}
                 <div class="p-6 sm:p-8 rounded-2xl bg-surface border border-gray-200/80 shadow-xs leading-relaxed text-gray-700 space-y-4">

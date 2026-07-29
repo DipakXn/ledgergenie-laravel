@@ -2,7 +2,7 @@
      Product Overview Section Component
      Reference: Section 2 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-28 bg-white border-b border-gray-100">
+<section class="pt-32 sm:pt-40 lg:pt-48 pb-20 lg:pb-28 bg-white border-b border-gray-100 relative z-10">
     <x-ui.container size="xl">
         
         {{-- Section Heading --}}

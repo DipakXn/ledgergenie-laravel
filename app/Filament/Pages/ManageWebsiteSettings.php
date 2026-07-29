@@ -4,9 +4,13 @@ namespace App\Filament\Pages;
 
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use App\Models\WebsiteSetting;
 use App\Services\MediaHelper;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Notifications\Notification;
@@ -34,29 +38,62 @@ class ManageWebsiteSettings extends Page
     {
         $settings = WebsiteSetting::all()->pluck('value', 'key')->toArray();
 
-        $logoSetting = WebsiteSetting::where('key', 'logo')->first();
-        $faviconSetting = WebsiteSetting::where('key', 'favicon')->first();
-
-        $logoPath = $logoSetting?->hasMedia('logo')
-            ? $logoSetting->getFirstMedia('logo')->getPathRelativeToRoot()
-            : ($settings['logo_url'] ?? '');
-
-        $faviconPath = $faviconSetting?->hasMedia('favicon')
-            ? $faviconSetting->getFirstMedia('favicon')->getPathRelativeToRoot()
-            : ($settings['favicon_url'] ?? '');
+        // Helper to retrieve Spatie Media relative paths if present
+        $getMediaRelPath = function (string $key) use ($settings) {
+            $record = WebsiteSetting::where('key', $key)->first();
+            if ($record && $record->hasMedia($key)) {
+                return $record->getFirstMedia($key)->getPathRelativeToRoot();
+            }
+            return $settings["{$key}_url"] ?? '';
+        };
 
         $this->form->fill([
-            'site_name'       => $settings['site_name']       ?? 'LedgerGenie',
-            'logo'            => $logoPath,
-            'favicon'         => $faviconPath,
-            'logo_url'        => $settings['logo_url']        ?? '',
-            'favicon_url'     => $settings['favicon_url']     ?? '',
-            'contact_email'   => $settings['contact_email']   ?? '',
-            'contact_phone'   => $settings['contact_phone']   ?? '',
-            'contact_address' => $settings['contact_address'] ?? '',
-            'social_linkedin' => $settings['social_linkedin'] ?? '',
-            'social_twitter'  => $settings['social_twitter']  ?? '',
-            'social_youtube'  => $settings['social_youtube']  ?? '',
+            // General Branding & Contact
+            'site_name'                 => $settings['site_name']                 ?? 'LedgerGenie',
+            'logo'                      => $getMediaRelPath('logo'),
+            'favicon'                   => $getMediaRelPath('favicon'),
+            'apple_touch_icon'          => $getMediaRelPath('apple_touch_icon'),
+            'logo_url'                  => $settings['logo_url']                  ?? '',
+            'favicon_url'               => $settings['favicon_url']               ?? '',
+            'apple_touch_icon_url'      => $settings['apple_touch_icon_url']      ?? '',
+            'contact_email'             => $settings['contact_email']             ?? '',
+            'contact_phone'             => $settings['contact_phone']             ?? '',
+            'contact_address'           => $settings['contact_address']           ?? '',
+            'social_linkedin'           => $settings['social_linkedin']           ?? '',
+            'social_twitter'            => $settings['social_twitter']            ?? '',
+            'social_youtube'            => $settings['social_youtube']            ?? '',
+
+            // General SEO Defaults
+            'seo_default_title'         => $settings['seo_default_title']         ?? 'LedgerGenie | Intelligent Bookkeeping Automation',
+            'seo_default_description'   => $settings['seo_default_description']   ?? 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync.',
+            'seo_default_author'        => $settings['seo_default_author']        ?? 'LedgerGenie Team',
+            'seo_default_publisher'     => $settings['seo_default_publisher']     ?? 'LedgerGenie',
+            'seo_default_language'      => $settings['seo_default_language']      ?? 'en-US',
+            'seo_default_charset'       => $settings['seo_default_charset']       ?? 'UTF-8',
+            'seo_default_viewport'      => $settings['seo_default_viewport']      ?? 'width=device-width, initial-scale=1',
+            'seo_theme_color'           => $settings['seo_theme_color']           ?? '#2e2e80',
+
+            // Open Graph Defaults
+            'og_site_name'              => $settings['og_site_name']              ?? 'LedgerGenie',
+            'og_locale'                 => $settings['og_locale']                 ?? 'en_US',
+            'og_type'                   => $settings['og_type']                   ?? 'website',
+            'og_image'                  => $getMediaRelPath('og_image'),
+            'og_default_image_url'      => $settings['og_default_image_url']      ?? '',
+            'og_default_image_alt'      => $settings['og_default_image_alt']      ?? 'LedgerGenie - Intelligent Bookkeeping Automation',
+
+            // Twitter Defaults
+            'twitter_card_type'         => $settings['twitter_card_type']         ?? 'summary_large_image',
+            'twitter_site'              => $settings['twitter_site']              ?? '@ledgergenie',
+            'twitter_creator'           => $settings['twitter_creator']           ?? '@ledgergenie',
+            'twitter_image'             => $getMediaRelPath('twitter_image'),
+            'twitter_default_image_url' => $settings['twitter_default_image_url'] ?? '',
+
+            // Robots Directives
+            'robots_default_index'      => $settings['robots_default_index']      ?? 'index',
+            'robots_default_follow'     => $settings['robots_default_follow']     ?? 'follow',
+            'robots_max_snippet'        => $settings['robots_max_snippet']        ?? '-1',
+            'robots_max_video_preview'  => $settings['robots_max_video_preview']  ?? '-1',
+            'robots_max_image_preview'  => $settings['robots_max_image_preview']  ?? 'large',
         ]);
     }
 
@@ -64,95 +101,280 @@ class ManageWebsiteSettings extends Page
     {
         return $schema
             ->components([
-                Section::make('General Branding & Media')
-                    ->description('Core website name, logo, and favicon assets managed via Spatie Media Library')
-                    ->icon('heroicon-o-building-office')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('site_name')
-                            ->label('Site Name')
-                            ->required()
-                            ->maxLength(100)
-                            ->columnSpanFull(),
+                Tabs::make('Settings Group')
+                    ->columnSpanFull()
+                    ->tabs([
+                        // TAB 1: GENERAL BRANDING & MEDIA
+                        Tab::make('General & Branding')
+                            ->icon('heroicon-o-building-office')
+                            ->schema([
+                                Section::make('Brand & Logo Assets')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('site_name')
+                                            ->label('Site Name')
+                                            ->required()
+                                            ->maxLength(100)
+                                            ->columnSpanFull(),
 
-                        FileUpload::make('logo')
-                            ->label('Website Logo (Spatie Media Library)')
-                            ->image()
-                            ->disk('public')
-                            ->directory('settings/logo')
-                            ->preserveFilenames()
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
-                            ->maxSize(5120)
-                            ->imageEditor()
-                            ->downloadable()
-                            ->openable()
-                            ->helperText('Upload official website logo (PNG, SVG, WebP, JPG)'),
+                                        FileUpload::make('logo')
+                                            ->label('Website Logo (Spatie Media Library)')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('settings/logo')
+                                            ->preserveFilenames()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+                                            ->maxSize(5120)
+                                            ->imageEditor()
+                                            ->downloadable()
+                                            ->openable(),
 
-                        FileUpload::make('favicon')
-                            ->label('Favicon (Spatie Media Library)')
-                            ->image()
-                            ->disk('public')
-                            ->directory('settings/favicon')
-                            ->preserveFilenames()
-                            ->acceptedFileTypes(['image/x-icon', 'image/vnd.microsoft.icon', 'image/png', 'image/svg+xml'])
-                            ->maxSize(2048)
-                            ->downloadable()
-                            ->openable()
-                            ->helperText('Upload website favicon (.ico, .png, .svg)'),
+                                        TextInput::make('logo_url')
+                                            ->label('Direct Logo URL (Fallback)')
+                                            ->url()
+                                            ->placeholder('https://...'),
+                                    ]),
 
-                        TextInput::make('logo_url')
-                            ->label('Direct Logo URL (Fallback)')
-                            ->url()
-                            ->placeholder('https://...')
-                            ->helperText('Fallback direct URL if no file is uploaded'),
+                                Section::make('Favicon & App Icons')
+                                    ->columns(2)
+                                    ->schema([
+                                        FileUpload::make('favicon')
+                                            ->label('Favicon (.ico, .png, .svg)')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('settings/favicon')
+                                            ->preserveFilenames()
+                                            ->acceptedFileTypes(['image/x-icon', 'image/vnd.microsoft.icon', 'image/png', 'image/svg+xml'])
+                                            ->maxSize(2048),
 
-                        TextInput::make('favicon_url')
-                            ->label('Direct Favicon URL (Fallback)')
-                            ->url()
-                            ->placeholder('https://...')
-                            ->helperText('Fallback direct URL if no file is uploaded'),
-                    ]),
+                                        FileUpload::make('apple_touch_icon')
+                                            ->label('Apple Touch Icon (180x180 PNG)')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('settings/apple_touch_icon')
+                                            ->preserveFilenames()
+                                            ->acceptedFileTypes(['image/png', 'image/webp', 'image/svg+xml'])
+                                            ->maxSize(2048),
 
-                Section::make('Contact Details')
-                    ->description('Contact information displayed in the footer and contact page')
-                    ->icon('heroicon-o-envelope')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('contact_email')
-                            ->label('Contact Email')
-                            ->email()
-                            ->maxLength(150),
+                                        TextInput::make('favicon_url')
+                                            ->label('Direct Favicon URL (Fallback)')
+                                            ->url(),
 
-                        TextInput::make('contact_phone')
-                            ->label('Phone Number')
-                            ->tel()
-                            ->maxLength(50),
+                                        TextInput::make('apple_touch_icon_url')
+                                            ->label('Direct Apple Touch Icon URL (Fallback)')
+                                            ->url(),
+                                    ]),
 
-                        TextInput::make('contact_address')
-                            ->label('Address')
-                            ->maxLength(255)
-                            ->columnSpanFull(),
-                    ]),
+                                Section::make('Contact Details & Social Links')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('contact_email')
+                                            ->label('Contact Email')
+                                            ->email(),
 
-                Section::make('Social Links')
-                    ->description('Social media profile URLs')
-                    ->icon('heroicon-o-share')
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('social_linkedin')
-                            ->label('LinkedIn URL')
-                            ->url()
-                            ->placeholder('https://linkedin.com/company/...'),
+                                        TextInput::make('contact_phone')
+                                            ->label('Phone Number')
+                                            ->tel(),
 
-                        TextInput::make('social_twitter')
-                            ->label('Twitter / X URL')
-                            ->url()
-                            ->placeholder('https://x.com/...'),
+                                        TextInput::make('contact_address')
+                                            ->label('Address')
+                                            ->columnSpanFull(),
 
-                        TextInput::make('social_youtube')
-                            ->label('YouTube URL')
-                            ->url()
-                            ->placeholder('https://youtube.com/@...'),
+                                        TextInput::make('social_linkedin')
+                                            ->label('LinkedIn URL')
+                                            ->url(),
+
+                                        TextInput::make('social_twitter')
+                                            ->label('Twitter / X URL')
+                                            ->url(),
+
+                                        TextInput::make('social_youtube')
+                                            ->label('YouTube URL')
+                                            ->url()
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+
+                        // TAB 2: GLOBAL SEO DEFAULTS
+                        Tab::make('Global SEO Defaults')
+                            ->icon('heroicon-o-globe-alt')
+                            ->schema([
+                                Section::make('General Metadata Defaults')
+                                    ->description('Default meta values automatically used when specific page SEO fields are empty')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('seo_default_title')
+                                            ->label('Default SEO Title')
+                                            ->required()
+                                            ->maxLength(255)
+                                            ->columnSpanFull(),
+
+                                        Textarea::make('seo_default_description')
+                                            ->label('Default Meta Description')
+                                            ->required()
+                                            ->rows(3)
+                                            ->maxLength(500)
+                                            ->columnSpanFull(),
+
+                                        TextInput::make('seo_default_author')
+                                            ->label('Default Author')
+                                            ->maxLength(100),
+
+                                        TextInput::make('seo_default_publisher')
+                                            ->label('Default Publisher')
+                                            ->maxLength(100),
+
+                                        TextInput::make('seo_default_language')
+                                            ->label('Default Language')
+                                            ->default('en-US')
+                                            ->required(),
+
+                                        TextInput::make('seo_default_charset')
+                                            ->label('Default Charset')
+                                            ->default('UTF-8')
+                                            ->required(),
+
+                                        TextInput::make('seo_default_viewport')
+                                            ->label('Default Viewport')
+                                            ->default('width=device-width, initial-scale=1')
+                                            ->required(),
+
+                                        TextInput::make('seo_theme_color')
+                                            ->label('Theme Color')
+                                            ->default('#2e2e80')
+                                            ->placeholder('#2e2e80'),
+                                    ]),
+                            ]),
+
+                        // TAB 3: OPEN GRAPH & TWITTER DEFAULTS
+                        Tab::make('Open Graph & Social')
+                            ->icon('heroicon-o-share')
+                            ->schema([
+                                Section::make('Open Graph Defaults')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('og_site_name')
+                                            ->label('OG Site Name')
+                                            ->default('LedgerGenie')
+                                            ->required(),
+
+                                        TextInput::make('og_locale')
+                                            ->label('OG Locale')
+                                            ->default('en_US')
+                                            ->required(),
+
+                                        Select::make('og_type')
+                                            ->label('Default OG Type')
+                                            ->options([
+                                                'website' => 'Website',
+                                                'article' => 'Article',
+                                                'business.business' => 'Business',
+                                            ])
+                                            ->default('website')
+                                            ->required(),
+
+                                        TextInput::make('og_default_image_alt')
+                                            ->label('Default OG Image Alt Text')
+                                            ->maxLength(255),
+
+                                        FileUpload::make('og_image')
+                                            ->label('Default Open Graph Image (1200x630)')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('settings/og_image')
+                                            ->preserveFilenames()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->maxSize(5120)
+                                            ->imageEditor(),
+
+                                        TextInput::make('og_default_image_url')
+                                            ->label('Direct OG Image URL (Fallback)')
+                                            ->url(),
+                                    ]),
+
+                                Section::make('Twitter Card Defaults')
+                                    ->columns(2)
+                                    ->schema([
+                                        Select::make('twitter_card_type')
+                                            ->label('Twitter Card Type')
+                                            ->options([
+                                                'summary_large_image' => 'Summary Large Image',
+                                                'summary' => 'Summary',
+                                            ])
+                                            ->default('summary_large_image')
+                                            ->required(),
+
+                                        TextInput::make('twitter_site')
+                                            ->label('Twitter Site Handle')
+                                            ->placeholder('@ledgergenie'),
+
+                                        TextInput::make('twitter_creator')
+                                            ->label('Twitter Creator Handle')
+                                            ->placeholder('@ledgergenie'),
+
+                                        FileUpload::make('twitter_image')
+                                            ->label('Default Twitter Share Image')
+                                            ->image()
+                                            ->disk('public')
+                                            ->directory('settings/twitter_image')
+                                            ->preserveFilenames()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->maxSize(5120),
+
+                                        TextInput::make('twitter_default_image_url')
+                                            ->label('Direct Twitter Image URL (Fallback)')
+                                            ->url()
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+
+                        // TAB 4: ROBOTS & INDEXING
+                        Tab::make('Robots & Indexing')
+                            ->icon('heroicon-o-shield-check')
+                            ->schema([
+                                Section::make('Robots Meta Defaults')
+                                    ->description('Default crawler indexing directives across the application')
+                                    ->columns(2)
+                                    ->schema([
+                                        Select::make('robots_default_index')
+                                            ->label('Default Indexing')
+                                            ->options([
+                                                'index' => 'Index',
+                                                'noindex' => 'No Index',
+                                            ])
+                                            ->default('index')
+                                            ->required(),
+
+                                        Select::make('robots_default_follow')
+                                            ->label('Default Following')
+                                            ->options([
+                                                'follow' => 'Follow',
+                                                'nofollow' => 'No Follow',
+                                            ])
+                                            ->default('follow')
+                                            ->required(),
+
+                                        TextInput::make('robots_max_snippet')
+                                            ->label('Max Snippet Length')
+                                            ->default('-1')
+                                            ->helperText('-1 for unlimited snippet length'),
+
+                                        TextInput::make('robots_max_video_preview')
+                                            ->label('Max Video Preview Duration')
+                                            ->default('-1')
+                                            ->helperText('-1 for unlimited video preview'),
+
+                                        Select::make('robots_max_image_preview')
+                                            ->label('Max Image Preview Size')
+                                            ->options([
+                                                'large' => 'Large',
+                                                'standard' => 'Standard',
+                                                'none' => 'None',
+                                            ])
+                                            ->default('large')
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
                     ]),
             ])
             ->statePath('data');
@@ -162,76 +384,87 @@ class ManageWebsiteSettings extends Page
     {
         $data = $this->form->getState();
 
-        $logoRecord = WebsiteSetting::firstOrCreate(['key' => 'logo'], ['group' => 'general']);
-        $faviconRecord = WebsiteSetting::firstOrCreate(['key' => 'favicon'], ['group' => 'general']);
+        // Process Spatie Media ingestion for settings media keys
+        $mediaKeys = ['logo', 'favicon', 'apple_touch_icon', 'og_image', 'twitter_image'];
 
-        // Process Logo file ingestion preserving original filename with numeric suffix if needed
-        $logoInput = $data['logo'] ?? null;
-        if (is_array($logoInput)) {
-            $logoInput = array_values($logoInput)[0] ?? null;
-        }
+        foreach ($mediaKeys as $key) {
+            $record = WebsiteSetting::firstOrCreate(['key' => $key], ['group' => 'media']);
+            $input = $data[$key] ?? null;
 
-        if (empty($logoInput)) {
-            $logoRecord->clearMediaCollection('logo');
-        } elseif ($logoInput instanceof \Illuminate\Http\UploadedFile) {
-            $uniqueName = MediaHelper::getUniqueFileName($logoInput->getClientOriginalName(), 'logo');
-            $logoRecord->clearMediaCollection('logo');
-            $logoRecord->addMedia($logoInput)->usingFileName($uniqueName)->toMediaCollection('logo');
-        } elseif (is_string($logoInput)) {
-            $existingMediaRelPath = $logoRecord->getFirstMedia('logo')?->getPathRelativeToRoot();
-            if ($logoInput !== $existingMediaRelPath && (Storage::disk('public')->exists($logoInput) || file_exists(storage_path('app/public/' . $logoInput)))) {
-                $uniqueName = MediaHelper::getUniqueFileName($logoInput, 'logo');
-                $logoRecord->clearMediaCollection('logo');
-                $logoRecord->addMediaFromDisk($logoInput, 'public')->usingFileName($uniqueName)->toMediaCollection('logo');
+            if (is_array($input)) {
+                $input = array_values($input)[0] ?? null;
+            }
+
+            if (empty($input)) {
+                $record->clearMediaCollection($key);
+            } elseif ($input instanceof \Illuminate\Http\UploadedFile) {
+                $uniqueName = MediaHelper::getUniqueFileName($input->getClientOriginalName(), $key);
+                $record->clearMediaCollection($key);
+                $record->addMedia($input)->usingFileName($uniqueName)->toMediaCollection($key);
+            } elseif (is_string($input)) {
+                $existingPath = $record->getFirstMedia($key)?->getPathRelativeToRoot();
+                if ($input !== $existingPath && (Storage::disk('public')->exists($input) || file_exists(storage_path('app/public/' . $input)))) {
+                    $uniqueName = MediaHelper::getUniqueFileName($input, $key);
+                    $record->clearMediaCollection($key);
+                    $record->addMediaFromDisk($input, 'public')->usingFileName($uniqueName)->toMediaCollection($key);
+                }
             }
         }
 
-        // Process Favicon file ingestion preserving original filename with numeric suffix if needed
-        $faviconInput = $data['favicon'] ?? null;
-        if (is_array($faviconInput)) {
-            $faviconInput = array_values($faviconInput)[0] ?? null;
-        }
-
-        if (empty($faviconInput)) {
-            $faviconRecord->clearMediaCollection('favicon');
-        } elseif ($faviconInput instanceof \Illuminate\Http\UploadedFile) {
-            $uniqueName = MediaHelper::getUniqueFileName($faviconInput->getClientOriginalName(), 'favicon');
-            $faviconRecord->clearMediaCollection('favicon');
-            $faviconRecord->addMedia($faviconInput)->usingFileName($uniqueName)->toMediaCollection('favicon');
-        } elseif (is_string($faviconInput)) {
-            $existingFaviconRelPath = $faviconRecord->getFirstMedia('favicon')?->getPathRelativeToRoot();
-            if ($faviconInput !== $existingFaviconRelPath && (Storage::disk('public')->exists($faviconInput) || file_exists(storage_path('app/public/' . $faviconInput)))) {
-                $uniqueName = MediaHelper::getUniqueFileName($faviconInput, 'favicon');
-                $faviconRecord->clearMediaCollection('favicon');
-                $faviconRecord->addMediaFromDisk($faviconInput, 'public')->usingFileName($uniqueName)->toMediaCollection('favicon');
-            }
-        }
-
+        // Key to Group mapping
         $settingsMap = [
-            'site_name'       => 'general',
-            'logo_url'        => 'general',
-            'favicon_url'     => 'general',
-            'contact_email'   => 'contact',
-            'contact_phone'   => 'contact',
-            'contact_address' => 'contact',
-            'social_linkedin' => 'social',
-            'social_twitter'  => 'social',
-            'social_youtube'  => 'social',
+            'site_name'                 => 'general',
+            'logo_url'                  => 'general',
+            'favicon_url'               => 'general',
+            'apple_touch_icon_url'      => 'general',
+            'contact_email'             => 'contact',
+            'contact_phone'             => 'contact',
+            'contact_address'           => 'contact',
+            'social_linkedin'           => 'social',
+            'social_twitter'            => 'social',
+            'social_youtube'            => 'social',
+
+            'seo_default_title'         => 'seo',
+            'seo_default_description'   => 'seo',
+            'seo_default_author'        => 'seo',
+            'seo_default_publisher'     => 'seo',
+            'seo_default_language'      => 'seo',
+            'seo_default_charset'       => 'seo',
+            'seo_default_viewport'      => 'seo',
+            'seo_theme_color'           => 'seo',
+
+            'og_site_name'              => 'seo',
+            'og_locale'                 => 'seo',
+            'og_type'                   => 'seo',
+            'og_default_image_url'      => 'seo',
+            'og_default_image_alt'      => 'seo',
+
+            'twitter_card_type'         => 'seo',
+            'twitter_site'              => 'seo',
+            'twitter_creator'           => 'seo',
+            'twitter_default_image_url' => 'seo',
+
+            'robots_default_index'      => 'seo',
+            'robots_default_follow'     => 'seo',
+            'robots_max_snippet'        => 'seo',
+            'robots_max_video_preview'  => 'seo',
+            'robots_max_image_preview'  => 'seo',
         ];
 
         foreach ($settingsMap as $key => $group) {
             WebsiteSetting::set($key, $data[$key] ?? null, $group);
         }
 
-        // Clear setting caches
+        // Flush all setting caches
         foreach (array_keys($settingsMap) as $key) {
             Cache::forget("setting:{$key}");
         }
-        Cache::forget('setting:logo');
-        Cache::forget('setting:favicon');
+        foreach ($mediaKeys as $key) {
+            Cache::forget("setting:{$key}");
+        }
 
         Notification::make()
-            ->title('Settings saved successfully')
+            ->title('Website & SEO settings saved successfully')
             ->success()
             ->send();
     }

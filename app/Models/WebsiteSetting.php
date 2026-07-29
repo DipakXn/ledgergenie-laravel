@@ -34,6 +34,18 @@ class WebsiteSetting extends Model implements HasMedia
         $this->addMediaCollection('favicon')
             ->singleFile()
             ->useDisk('public');
+
+        $this->addMediaCollection('og_image')
+            ->singleFile()
+            ->useDisk('public');
+
+        $this->addMediaCollection('twitter_image')
+            ->singleFile()
+            ->useDisk('public');
+
+        $this->addMediaCollection('apple_touch_icon')
+            ->singleFile()
+            ->useDisk('public');
     }
 
     /**

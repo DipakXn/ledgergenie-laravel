@@ -25,15 +25,44 @@ class DatabaseSeeder extends Seeder
 
         // Seed default website settings
         $settings = [
-            'site_name' => ['value' => 'LedgerGenie', 'group' => 'general'],
-            'logo_url' => ['value' => '', 'group' => 'general'],
-            'favicon_url' => ['value' => '', 'group' => 'general'],
-            'contact_email' => ['value' => 'contact@ledgergenie.ai', 'group' => 'contact'],
-            'contact_phone' => ['value' => '+1 (800) 555-GENIE', 'group' => 'contact'],
-            'contact_address' => ['value' => '123 AI Boulevard, Suite 100, San Francisco, CA 94107', 'group' => 'contact'],
-            'social_linkedin' => ['value' => 'https://linkedin.com/company/ledgergenie', 'group' => 'social'],
-            'social_twitter' => ['value' => 'https://x.com/ledgergenie', 'group' => 'social'],
-            'social_youtube' => ['value' => 'https://youtube.com/@ledgergenie', 'group' => 'social'],
+            'site_name'                 => ['value' => 'LedgerGenie', 'group' => 'general'],
+            'logo_url'                  => ['value' => '', 'group' => 'general'],
+            'favicon_url'               => ['value' => '', 'group' => 'general'],
+            'apple_touch_icon_url'      => ['value' => '', 'group' => 'general'],
+            'contact_email'             => ['value' => 'contact@ledgergenie.ai', 'group' => 'contact'],
+            'contact_phone'             => ['value' => '+1 (800) 555-GENIE', 'group' => 'contact'],
+            'contact_address'           => ['value' => '123 AI Boulevard, Suite 100, San Francisco, CA 94107', 'group' => 'contact'],
+            'social_linkedin'           => ['value' => 'https://linkedin.com/company/ledgergenie', 'group' => 'social'],
+            'social_twitter'            => ['value' => 'https://x.com/ledgergenie', 'group' => 'social'],
+            'social_youtube'            => ['value' => 'https://youtube.com/@ledgergenie', 'group' => 'social'],
+
+            // Global SEO Defaults
+            'seo_default_title'         => ['value' => 'LedgerGenie | Intelligent Bookkeeping Automation', 'group' => 'seo'],
+            'seo_default_description'   => ['value' => 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync.', 'group' => 'seo'],
+            'seo_default_author'        => ['value' => 'LedgerGenie Team', 'group' => 'seo'],
+            'seo_default_publisher'     => ['value' => 'LedgerGenie', 'group' => 'seo'],
+            'seo_default_language'      => ['value' => 'en-US', 'group' => 'seo'],
+            'seo_default_charset'       => ['value' => 'UTF-8', 'group' => 'seo'],
+            'seo_default_viewport'      => ['value' => 'width=device-width, initial-scale=1', 'group' => 'seo'],
+            'seo_theme_color'           => ['value' => '#2e2e80', 'group' => 'seo'],
+
+            // Open Graph Defaults
+            'og_site_name'              => ['value' => 'LedgerGenie', 'group' => 'seo'],
+            'og_locale'                 => ['value' => 'en_US', 'group' => 'seo'],
+            'og_type'                   => ['value' => 'website', 'group' => 'seo'],
+            'og_default_image_alt'      => ['value' => 'LedgerGenie - Intelligent Bookkeeping Automation', 'group' => 'seo'],
+
+            // Twitter Defaults
+            'twitter_card_type'         => ['value' => 'summary_large_image', 'group' => 'seo'],
+            'twitter_site'              => ['value' => '@ledgergenie', 'group' => 'seo'],
+            'twitter_creator'           => ['value' => '@ledgergenie', 'group' => 'seo'],
+
+            // Robots Directives Defaults
+            'robots_default_index'      => ['value' => 'index', 'group' => 'seo'],
+            'robots_default_follow'     => ['value' => 'follow', 'group' => 'seo'],
+            'robots_max_snippet'        => ['value' => '-1', 'group' => 'seo'],
+            'robots_max_video_preview'  => ['value' => '-1', 'group' => 'seo'],
+            'robots_max_image_preview'  => ['value' => 'large', 'group' => 'seo'],
         ];
 
         foreach ($settings as $key => $data) {

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('key', 100)->unique();
             $table->text('value')->nullable();
-            $table->enum('group', ['general', 'contact', 'social'])->default('general');
+            $table->string('group', 50)->default('general');
             $table->timestamps();
 
             $table->index('group');

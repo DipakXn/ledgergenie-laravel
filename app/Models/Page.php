@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Modules\Common\Contracts\PublishableInterface;
+use App\Services\Seo\Contracts\SeoableInterface;
+use App\Services\Seo\Traits\HasSeo;
 use App\Traits\HasStandardMediaConversions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,9 +13,9 @@ use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Page extends Model implements PublishableInterface, HasMedia
+class Page extends Model implements PublishableInterface, HasMedia, SeoableInterface
 {
-    use HasFactory;
+    use HasFactory, HasSeo;
     use InteractsWithMedia, HasStandardMediaConversions {
         HasStandardMediaConversions::registerMediaConversions insteadof InteractsWithMedia;
     }
