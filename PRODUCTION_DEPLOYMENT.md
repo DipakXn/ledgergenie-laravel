@@ -1,0 +1,663 @@
+# LedgerGenie — Production & Staging Deployment Guide (cPanel)
+
+Comprehensive, step-by-step production deployment documentation for the **LedgerGenie Laravel Marketing & CMS Platform**. This guide details how to deploy, configure, secure, and maintain the application in a cPanel hosting environment for both **Main Domain** (`production`) and **Staging Subdomain** (`staging`).
+
+---
+
+## Table of Contents
+
+1. [System Requirements & Architecture Overview](#1-system-requirements--architecture-overview)
+2. [cPanel Deployment Architecture Options](#2-cpanel-deployment-architecture-options)
+3. [Environment Configuration (`.env`)](#3-environment-configuration-env)
+4. [Pre-Deployment Local Preparation](#4-pre-deployment-local-preparation)
+5. [Step-by-Step Deployment Instructions](#5-step-by-step-deployment-instructions)
+   - [Step 1: Database Setup in cPanel](#step-1-database-setup-in-cpanel)
+   - [Step 2: File Upload & Directory Placement](#step-2-file-upload--directory-placement)
+   - [Step 3: Environment Setup & Encryption Key](#step-3-environment-setup--encryption-key)
+   - [Step 4: Database Migrations & Initial Seeding](#step-4-database-migrations--initial-seeding)
+   - [Step 5: Storage Symlink Creation](#step-5-storage-symlink-creation)
+   - [Step 6: File & Directory Permissions](#step-6-file--directory-permissions)
+   - [Step 7: Framework Cache & Asset Optimization](#step-7-framework-cache--asset-optimization)
+6. [Staging Environment Setup](#6-staging-environment-setup)
+7. [Automating Background Tasks & Queues in cPanel](#7-automating-background-tasks--queues-in-cpanel)
+   - [Laravel Scheduler (Cron Job)](#laravel-scheduler-cron-job)
+   - [Queue Worker Management](#queue-worker-management)
+8. [Post-Deployment Verification Protocol](#8-post-deployment-verification-protocol)
+9. [Troubleshooting & Common Deployment Issues](#9-troubleshooting--common-deployment-issues)
+10. [Production Deployment Checklist](#10-production-deployment-checklist)
+11. [Future Updates, Maintenance & Backups](#11-future-updates-maintenance--backups)
+
+---
+
+## 1. System Requirements & Architecture Overview
+
+Before deploying, ensure the target cPanel server meets the following software requirements:
+
+### Server Requirements
+
+| Component | Minimum Version | Recommended Version | Notes |
+|---|---|---|---|
+| **PHP** | `8.2.0` | `8.3.x` | Required for Laravel 12 & Filament v5 |
+| **MySQL / MariaDB** | `8.0+` / `10.6+` | MySQL `8.0+` | InnoDB engine with `utf8mb4` support |
+| **Web Server** | Apache `2.4+` / Nginx | Apache with `mod_rewrite` | Enabled `mod_deflate`, `mod_expires`, `mod_headers` |
+| **SSL Certificate** | TLS 1.2+ | AutoSSL / Let's Encrypt | HTTPS mandatory for form security & canonical URLs |
+| **Node.js** *(Local Build)* | `18.x` | `20.x+` | Assets are pre-compiled locally via Vite |
+| **Composer** | `2.6+` | `2.7+` | Production dependencies installed via `--no-dev` |
+
+### Required PHP Extensions
+
+Ensure the following PHP extensions are enabled in cPanel (**PHP Select** or **MultiPHP Manager**):
+
+- `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd` or `imagick` (required for Spatie Media Library image conversions), `intl` (required for phone number validation), `json`, `libxml`, `mbstring`, `openssl`, `pdo`, `pdo_mysql`, `tokenizer`, `xml`, `zip`.
+
+### Core Application Characteristics
+
+- **Framework**: Laravel 12.x
+- **Admin Panel**: Filament v5 served at custom secure URL path: `/lg-admin`
+- **Frontend Stack**: Vite, Tailwind CSS v4, Alpine.js, `intl-tel-input`
+- **Media Management**: Spatie Media Library storing files in `storage/app/public`
+- **SEO & Canonical URLs**: Trailing slash enforcement (`EnsureTrailingSlash` middleware) on all public routes
+- **Asynchronous Mail**: Database queue (`QUEUE_CONNECTION=database`) for form notifications
+- **Database Caching & Sessions**: `CACHE_STORE=database` and `SESSION_DRIVER=database`
+
+---
+
+## 2. cPanel Deployment Architecture Options
+
+By default, cPanel assigns `public_html` as the web root for the primary domain. Hosting a Laravel application directly inside `public_html` without separating sensitive core files creates security risks (exposing `.env`, `storage/logs`, and source code).
+
+Choose one of the two recommended architecture options below:
+
+### Architecture A: Secure Core Separation (RECOMMENDED)
+
+Core application files are placed **above** `public_html` in a private directory, and only the contents of Laravel's `public/` folder are placed inside `public_html`.
+
+```
+/home/username/
+├── ledgergenie-core/             <-- Core Laravel Files (NOT web-accessible)
+│   ├── app/
+│   ├── bootstrap/
+│   ├── config/
+│   ├── database/
+│   ├── resources/
+│   ├── routes/
+│   ├── storage/
+│   ├── vendor/
+│   └── .env
+│
+└── public_html/                  <-- Only contents of Laravel's public/ folder
+    ├── build/                    <-- Vite output assets (manifest.json, CSS, JS)
+    ├── fonts/                    <-- Inter WOFF2 fonts
+    ├── storage -> ...            <-- Symlink to /home/username/ledgergenie-core/storage/app/public
+    ├── .htaccess                 <-- Production rewrite & cache control
+    ├── favicon.ico
+    └── index.php                 <-- Updated paths pointing to ledgergenie-core
+```
+
+> [!TIP]
+> This structure guarantees that sensitive configuration files (including `.env`) are physically located outside the web root and cannot be accessed via a web browser under any condition.
+
+### Architecture B: Custom Document Root (cPanel Addon / Subdomain or Domain Manager)
+
+If your cPanel account permits changing the Document Root for the main domain or subdomain (available under **Domains** in modern cPanel installations):
+
+1. Upload the entire Laravel codebase to `/home/username/ledgergenie-core`.
+2. Change the Document Root of the domain to `/home/username/ledgergenie-core/public`.
+
+---
+
+## 3. Environment Configuration (`.env`)
+
+Create a production `.env` file based on `.env.example`. Replace placeholders with actual production credentials.
+
+### Production `.env` Template
+
+```env
+APP_NAME="LedgerGenie"
+APP_ENV=production
+APP_KEY=base64:YOUR_GENERATED_APP_KEY_HERE
+APP_DEBUG=false
+APP_URL=https://ledgergenie.ai
+
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=en_US
+
+LOG_CHANNEL=stack
+LOG_STACK=single
+LOG_LEVEL=error
+
+# Database Configuration (cPanel MySQL)
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=cpaneluser_ledgergenie
+DB_USERNAME=cpaneluser_lguser
+DB_PASSWORD=SecureProductionPassword123!
+
+# Session & Cache (Database-backed for stability)
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=true
+SESSION_PATH=/
+SESSION_DOMAIN=ledgergenie.ai
+
+FILESYSTEM_DISK=public
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+
+# SMTP Email Configuration
+MAIL_MAILER=smtp
+MAIL_HOST=mail.ledgergenie.ai
+MAIL_PORT=465
+MAIL_USERNAME=notifications@ledgergenie.ai
+MAIL_PASSWORD=YourMailPasswordHere
+MAIL_ENCRYPTION=ssl
+MAIL_FROM_ADDRESS="notifications@ledgergenie.ai"
+MAIL_FROM_NAME="LedgerGenie"
+
+# CUSTOM REQUIREMENT: Form notification destination email
+MAIL_ADMIN_ADDRESS="admin@ledgergenie.ai"
+
+# Google reCAPTCHA v2 (Production Keys)
+RECAPTCHA_SITE_KEY=6Lxxxxxx_YOUR_PRODUCTION_SITE_KEY
+RECAPTCHA_SECRET_KEY=6Lxxxxxx_YOUR_PRODUCTION_SECRET_KEY
+
+# Vite App Name
+VITE_APP_NAME="${APP_NAME}"
+```
+
+> [!IMPORTANT]
+> `MAIL_ADMIN_ADDRESS` is a mandatory custom environment variable required by form submission controllers (`ContactController`, `SignInController`, `BookDemoController`). Notification emails for all inbound leads will fail if this is missing.
+
+> [!WARNING]
+> Never set `APP_DEBUG=true` in production. Enabling debug mode exposes database passwords, API keys, and stack traces to visitors during errors.
+
+---
+
+## 4. Pre-Deployment Local Preparation
+
+Compile frontend assets and prepare vendor dependencies on your local development machine or CI/CD runner before uploading.
+
+### 1. Execute Fresh Asset Build
+```bash
+# Clean previous build artifacts
+rm -rf public/build
+
+# Install Node dependencies
+npm ci
+
+# Build optimized production assets
+npm run build
+```
+*Verify that `public/build/manifest.json` and compiled assets in `public/build/assets/` are created successfully.*
+
+### 2. Install Production PHP Dependencies
+```bash
+# Install PHP packages without development tools
+composer install --no-dev --optimize-autoloader
+```
+
+### 3. Create Deployment Archive
+Compress the project into a `.zip` archive for upload.
+
+**Exclude the following directories from the zip:**
+- `node_modules/`
+- `.git/`
+- `.github/`
+- `tests/`
+- `.env` *(create on target server)*
+- `storage/logs/*.log`
+
+---
+
+## 5. Step-by-Step Deployment Instructions
+
+### Step 1: Database Setup in cPanel
+
+1. Log into your cPanel account.
+2. Navigate to **MySQL® Databases** (or **MySQL® Database Wizard**).
+3. Create a new database (e.g., `cpaneluser_ledgergenie`).
+4. Create a new database user (e.g., `cpaneluser_lguser`) with a strong, random password.
+5. Add the user to the database and grant **ALL PRIVILEGES**.
+6. Ensure the database collation is set to `utf8mb4_unicode_ci` or `utf8mb4_0900_ai_ci`.
+
+---
+
+### Step 2: File Upload & Directory Placement
+
+#### 1. Upload & Extract Core Code
+- Open cPanel **File Manager**.
+- Navigate to your home directory (`/home/username/`).
+- Upload the `ledgergenie-core.zip` archive.
+- Extract the archive to `/home/username/ledgergenie-core/`.
+
+#### 2. Move Public Assets to `public_html`
+- Go inside `/home/username/ledgergenie-core/public/`.
+- Select **ALL** files and folders (including hidden files like `.htaccess`).
+- Move them into `/home/username/public_html/`.
+
+#### 3. Update `public_html/index.php` Path Pointers
+Edit `/home/username/public_html/index.php` in File Manager to point to the `ledgergenie-core` folder:
+
+```php
+<?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+
+// Determine if the application is in maintenance mode...
+if (file_exists($maintenance = __DIR__.'/../ledgergenie-core/storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+
+// Register the Composer autoloader...
+require __DIR__.'/../ledgergenie-core/vendor/autoload.php';
+
+// Bootstrap Laravel and handle the request...
+/** @var Application $app */
+$app = require_once __DIR__.'/../ledgergenie-core/bootstrap/app.php';
+
+$app->handleRequest(Request::capture());
+```
+
+---
+
+### Step 3: Environment Setup & Encryption Key
+
+1. Inside `/home/username/ledgergenie-core/`, create a `.env` file.
+2. Paste the production configuration from [Section 3](#3-environment-configuration-env).
+3. Open cPanel **Terminal** (or connect via SSH) and generate a secure `APP_KEY`:
+   ```bash
+   cd /home/username/ledgergenie-core
+   php artisan key:generate
+   ```
+
+---
+
+### Step 4: Database Migrations & Initial Seeding
+
+Run database migrations and seed the default admin user, settings, and CMS pages:
+
+```bash
+cd /home/username/ledgergenie-core
+
+# Run migrations in production mode
+php artisan migrate --force
+
+# Seed initial admin user, default settings, and static CMS pages
+php artisan db:seed --force
+```
+
+> [!NOTE]
+> Default super admin login created by seeder:
+> - **Email**: `admin@ledgergenie.ai`
+> - **Password**: `password` *(MUST be changed immediately upon first login at `/lg-admin`)*
+
+---
+
+### Step 5: Storage Symlink Creation
+
+Spatie Media Library uploads (logos, favicons, page featured images) are stored in `storage/app/public/`. A symbolic link is required from `public_html/storage` to `storage/app/public`.
+
+#### Option A: Terminal / SSH Command (Recommended)
+```bash
+# Remove existing storage link if present in public_html
+rm -f /home/username/public_html/storage
+
+# Create symbolic link manually for separated structure
+ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_html/storage
+```
+
+#### Option B: Cron Job Symlink (If Terminal access is restricted)
+If Terminal/SSH is disabled on your cPanel account, add a one-time Cron Job:
+```bash
+ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_html/storage
+```
+*Run once, then delete the cron job.*
+
+---
+
+### Step 6: File & Directory Permissions
+
+Incorrect file permissions will trigger `500 Internal Server Error` or prevent file uploads. Set permissions as follows:
+
+```bash
+# Directories set to 755
+find /home/username/ledgergenie-core -type d -exec chmod 755 {} \;
+find /home/username/public_html -type d -exec chmod 755 {} \;
+
+# Files set to 644
+find /home/username/ledgergenie-core -type f -exec chmod 644 {} \;
+find /home/username/public_html -type f -exec chmod 644 {} \;
+
+# Storage and Bootstrap Cache must be writable by web server (775 or 777 depending on hosting)
+chmod -R 775 /home/username/ledgergenie-core/storage
+chmod -R 775 /home/username/ledgergenie-core/bootstrap/cache
+```
+
+---
+
+### Step 7: Framework Cache & Asset Optimization
+
+Compile all framework configurations, routes, and Blade components into production cache files for maximum performance:
+
+```bash
+cd /home/username/ledgergenie-core
+
+# Clear any stale development cache
+php artisan optimize:clear
+
+# Rebuild production caches
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache
+
+# Upgrade / optimize Filament v5 admin assets
+php artisan filament:upgrade
+php artisan filament:optimize
+```
+
+---
+
+## 6. Staging Environment Setup
+
+Deploying a staging subdomain (e.g., `staging.ledgergenie.ai`) allows safe testing of code updates before releasing to production.
+
+### Directory Layout for Staging
+
+```
+/home/username/
+├── ledgergenie-core/             <-- Production Core
+├── ledgergenie-staging/          <-- Staging Core
+│
+└── public_html/
+    ├── storage/                  <-- Production Public Assets
+    └── staging/                  <-- Staging Document Root (public_html/staging)
+        ├── build/                <-- Staging Vite Assets
+        ├── storage -> ...        <-- Symlink to /home/username/ledgergenie-staging/storage/app/public
+        └── index.php             <-- Points to ledgergenie-staging
+```
+
+### Staging Configuration Checklist
+
+1. **Subdomain Creation**: In cPanel, navigate to **Domains** -> **Create A New Domain**. Set domain to `staging.ledgergenie.ai` and Document Root to `public_html/staging`.
+2. **Dedicated Staging Database**: Create a separate MySQL database (`cpaneluser_lg_staging`) and database user. Never share the production database with staging.
+3. **Staging `.env` Configuration**:
+   ```env
+   APP_ENV=staging
+   APP_DEBUG=false
+   APP_URL=https://staging.ledgergenie.ai
+   DB_DATABASE=cpaneluser_lg_staging
+   ```
+4. **Prevent Search Engine Indexing**:
+   Ensure `robots_default_index` is set to `noindex` and `robots_default_follow` is set to `nofollow` in staging to prevent duplicate content penalties on Google.
+5. **Update `public_html/staging/index.php`**:
+   ```php
+   require __DIR__.'/../../ledgergenie-staging/vendor/autoload.php';
+   $app = require_once __DIR__.'/../../ledgergenie-staging/bootstrap/app.php';
+   ```
+
+---
+
+## 7. Automating Background Tasks & Queues in cPanel
+
+LedgerGenie relies on background processes for two critical systems:
+1. **Scheduled Tasks**: Sitemap updates, cache pruning, scheduled post publications (`status = scheduled`).
+2. **Database Queue**: Asynchronous dispatch of lead notification emails for Contact Us, Sign In, and Book Demo submissions.
+
+### Laravel Scheduler (Cron Job)
+
+Set up a system Cron Job in cPanel to invoke Laravel's schedule runner every minute.
+
+1. Log into cPanel and click **Cron Jobs**.
+2. Under **Common Settings**, select **Once Per Minute (`* * * * *`)**.
+3. Set the command to:
+
+```bash
+/usr/local/bin/php /home/username/ledgergenie-core/artisan schedule:run >> /dev/null 2>&1
+```
+*(Note: Replace `/usr/local/bin/php` with the explicit path to your cPanel PHP 8.2+ CLI binary if default PHP is different).*
+
+---
+
+### Queue Worker Management
+
+Because standard cPanel shared hosting does not include Supervisor for daemon management, use one of the two cPanel queue execution strategies below:
+
+#### Strategy 1: cPanel Cron Job Worker (Recommended for Shared Hosting)
+
+Run a cron job every 5 minutes to process queued emails and exit cleanly:
+
+```bash
+/usr/local/bin/php /home/username/ledgergenie-core/artisan queue:work database --stop-when-empty --tries=3 --timeout=60 >> /dev/null 2>&1
+```
+
+- `--stop-when-empty`: Worker processes all active jobs in the queue and terminates immediately without consuming ongoing server memory.
+- `--tries=3`: Retries failed jobs up to 3 times before placing them in `failed_jobs`.
+
+#### Strategy 2: Persistent Daemon / Supervisor (For VPS / Dedicated Hosting)
+
+If your cPanel instance runs on a VPS with SSH root access, configure Supervisor (`/etc/supervisor/conf.d/ledgergenie-worker.conf`):
+
+```ini
+[program:ledgergenie-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /home/username/ledgergenie-core/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+user=username
+numprocs=2
+redirect_stderr=true
+stdout_logfile=/home/username/ledgergenie-core/storage/logs/worker.log
+stopwaitsecs=3600
+```
+
+---
+
+## 8. Post-Deployment Verification Protocol
+
+Complete this verification protocol immediately following every production release:
+
+### Public Website Checklist
+
+- [ ] **HTTPS Redirect**: Access `http://ledgergenie.ai` and verify automatic 301 redirect to `https://ledgergenie.ai`.
+- [ ] **Trailing Slash Enforcement**: Access `https://ledgergenie.ai/pricing` and verify automatic 301 redirect to `https://ledgergenie.ai/pricing/`.
+- [ ] **Static Pages Load**: Verify Home (`/`), Pricing (`/pricing/`), Why Us (`/why-us/`), Contact Us (`/contact-us/`), Privacy (`/privacy-policy/`), and Terms (`/terms-and-conditions/`).
+- [ ] **Custom 404 Page**: Access a non-existent URL (e.g. `/invalid-page/`) and confirm branded 404 template renders.
+- [ ] **Compiled Assets**: Confirm CSS styling, Alpine.js interactions, and `intl-tel-input` country flag dropdowns function cleanly without console errors.
+- [ ] **Dynamic Sitemap**: Visit `https://ledgergenie.ai/sitemap.xml` and verify valid XML structure containing published pages.
+
+### Admin Panel & CMS Checklist
+
+- [ ] **Filament Login**: Visit `https://ledgergenie.ai/lg-admin` and verify login page displays with LedgerGenie logo and styling.
+- [ ] **Dashboard Widgets**: Log in and verify that `AnalyticsOverviewWidget` stat cards and all four ApexCharts widgets load without error.
+- [ ] **Settings Form**: Navigate to **Administration** -> **Website Settings**. Save a setting and verify image uploads (Logo, Favicon) update correctly.
+- [ ] **System Logs**: Navigate to **Administration** -> **System Logs** and ensure the log parser renders log entries.
+
+### Forms & Async Mail Verification
+
+- [ ] **Contact Us Form**: Submit a test message on `/contact-us/`. Confirm reCAPTCHA passes, success message displays, record appears in Filament under **Leads** -> **Contact Leads**, and notification email arrives at `MAIL_ADMIN_ADDRESS`.
+- [ ] **Sign In Popup**: Open Sign In modal, submit form, and verify record created in **Sign In Requests**.
+- [ ] **Book Demo Popup**: Open Book Demo modal, submit form, and verify record created in **Book Demo Requests**.
+
+---
+
+## 9. Troubleshooting & Common Deployment Issues
+
+### Issue 1: `Vite manifest not found at: .../public/build/manifest.json`
+
+**Root Cause**: Frontend assets were not built prior to upload, or `public/build/` directory was omitted during transfer.
+
+**Solution**:
+1. Run `npm run build` on your local machine.
+2. Upload the generated `public/build/` directory directly into `public_html/build/`.
+3. Verify file path `public_html/build/manifest.json` exists.
+
+---
+
+### Issue 2: Broken Images / Uploaded Media 404 Errors
+
+**Root Cause**: The storage symlink (`public_html/storage`) is missing, broken, or pointing to an incorrect target path.
+
+**Solution**:
+Re-create symbolic link pointing to the core storage directory:
+```bash
+rm -f /home/username/public_html/storage
+ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_html/storage
+```
+
+---
+
+### Issue 3: `500 Internal Server Error`
+
+**Root Cause**: Permission error, missing `.env` file, ungenerated `APP_KEY`, or PHP extension missing.
+
+**Solution**:
+1. Inspect the latest error log in `ledgergenie-core/storage/logs/laravel.log` or cPanel **Errors** log.
+2. If log shows *Key divine/unspecified*: Run `php artisan key:generate`.
+3. Verify permissions: `chmod -R 775 storage bootstrap/cache`.
+4. Ensure PHP version is set to **8.2 or 8.3** in cPanel **MultiPHP Manager**.
+
+---
+
+### Issue 4: Filament Admin Dashboard Appears Unstyled
+
+**Root Cause**: Filament theme CSS (`resources/css/filament/admin/theme.css`) or published vendor assets are missing from `public_html/build/`.
+
+**Solution**:
+```bash
+cd /home/username/ledgergenie-core
+php artisan filament:upgrade
+php artisan vendor:publish --tag=filament-assets --force
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan filament:optimize
+```
+
+---
+
+### Issue 5: Form Submissions Fail or Emails Are Not Sending
+
+**Root Cause**: SMTP credentials incorrect, `MAIL_ADMIN_ADDRESS` missing from `.env`, or queue worker not running.
+
+**Solution**:
+1. Check `.env` and confirm `MAIL_ADMIN_ADDRESS` is defined.
+2. Test queue processing manually:
+   ```bash
+   php artisan queue:work database --once
+   ```
+3. Inspect `failed_jobs` database table for detailed exception trace:
+   ```bash
+   php artisan queue:failed
+   ```
+
+---
+
+### Issue 6: Trailing Slash Infinite Redirect Loop
+
+**Root Cause**: Conflict between server `.htaccess` rules and Laravel `EnsureTrailingSlash` middleware.
+
+**Solution**:
+Ensure `/home/username/public_html/.htaccess` uses the project's standard `.htaccess` configuration and excludes admin/livewire routes:
+
+```apache
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_METHOD} GET
+RewriteCond %{REQUEST_URI} !(.*)/$
+RewriteCond %{REQUEST_URI} !^/lg-admin
+RewriteCond %{REQUEST_URI} !^/livewire
+RewriteRule ^(.*)$ %{REQUEST_URI}/ [L,R=301]
+```
+
+---
+
+## 10. Production Deployment Checklist
+
+Use this checklist for every production release:
+
+### Phase 1: Pre-Deployment (Local)
+
+- [ ] All automated tests pass (`php artisan test`).
+- [ ] Code formatted according to standard guidelines (`./vendor/bin/pint`).
+- [ ] Fresh production asset bundle generated (`npm run build`).
+- [ ] Production dependencies installed (`composer install --no-dev --optimize-autoloader`).
+- [ ] Backup created of production database (`mysqldump`) and uploaded storage files.
+
+### Phase 2: Deployment Execution (cPanel)
+
+- [ ] Enable maintenance mode (`php artisan down --secret="lg-deploy-2026"`).
+- [ ] Upload updated code files to `ledgergenie-core/`.
+- [ ] Upload updated build assets to `public_html/build/`.
+- [ ] Execute database migrations (`php artisan migrate --force`).
+- [ ] Re-link storage if needed (`storage:link`).
+- [ ] Verify directory permissions (`775` on `storage` and `bootstrap/cache`).
+- [ ] Clear and rebuild caches (`config:cache`, `route:cache`, `view:cache`, `filament:optimize`).
+- [ ] Disable maintenance mode (`php artisan up`).
+
+### Phase 3: Post-Deployment Verification
+
+- [ ] Verify homepage, pricing, why-us, contact pages load under HTTPS.
+- [ ] Log into Filament admin panel (`/lg-admin`).
+- [ ] Submit test Contact form and verify queue mail delivery.
+- [ ] Confirm visitor tracking table records page views.
+- [ ] Check `storage/logs/laravel.log` for any new errors or exceptions.
+
+---
+
+## 11. Future Updates, Maintenance & Backups
+
+### Updating Code on Production
+
+To deploy incremental code updates:
+
+```bash
+cd /home/username/ledgergenie-core
+
+# 1. Put application into maintenance mode
+php artisan down --secret="lg-maintenance-key"
+
+# 2. Upload updated files / pull git changes
+# git pull origin main
+
+# 3. Run database migrations
+php artisan migrate --force
+
+# 4. Clear and rebuild framework caches
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan filament:optimize
+
+# 5. Bring application back online
+php artisan up
+```
+
+### Automated Database Backup Strategy
+
+Set up automated daily database backups via cPanel Cron Job to preserve data:
+
+```bash
+mysqldump -u cpaneluser_lguser -p'SecureProductionPassword123!' cpaneluser_ledgergenie | gzip > /home/username/backups/db_backup_$(date +\%Y\%m\%d_\%H\%M\%S).sql.gz
+```
+
+### Log Maintenance & Cleanup
+
+To prevent `storage/logs/laravel.log` from growing excessively on cPanel:
+- Use Filament **System Logs** page under **Administration** to inspect, download, or clear log files directly from the dashboard.
+- Configure daily log rotation in `config/logging.php` (`LOG_CHANNEL=daily`, `LOG_DAILY_DAYS=14`).
+
+---
+
+<div align="center">
+
+**LedgerGenie Deployment Documentation** · Built for Laravel 12 & Filament v5
+
+</div>

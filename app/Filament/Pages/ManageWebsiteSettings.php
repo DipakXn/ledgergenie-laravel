@@ -461,6 +461,7 @@ class ManageWebsiteSettings extends Page
         }
         foreach ($mediaKeys as $key) {
             Cache::forget("setting:{$key}");
+            Cache::forget("setting:{$key}_url"); // also flush the _url variant
         }
 
         Notification::make()

@@ -12,15 +12,9 @@
                 <a href="{{ route('home') }}" class="flex items-center mb-4" aria-label="LedgerGenie Home">
                     @php 
                         $logoUrl = setting('logo_url', '');
-                        $avifUrl = preg_replace('/\.(png|jpg|jpeg)$/i', '.avif', $logoUrl);
-                        $webpUrl = preg_replace('/\.(png|jpg|jpeg)$/i', '.webp', $logoUrl);
                     @endphp
                     @if($logoUrl)
-                        <picture>
-                            <source srcset="{{ $avifUrl }}" type="image/avif">
-                            <source srcset="{{ $webpUrl }}" type="image/webp">
-                            <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'LedgerGenie') }}" class="h-9 w-auto max-h-10 object-contain" width="160" height="40" loading="lazy" decoding="async">
-                        </picture>
+                        <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'LedgerGenie') }}" class="h-9 w-auto max-h-10 object-contain" width="160" height="40" loading="lazy" decoding="async">
                     @else
                         <div class="flex items-center gap-2">
                             <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2e2e80] to-[#1f1f58] shadow-md shadow-[#2e2e80]/20 ring-1 ring-white/20 flex-shrink-0">

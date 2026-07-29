@@ -649,7 +649,10 @@ The polymorphic `PublishableInterface`, `CategorizableInterface`, and `TaggableI
 
 ## Deployment
 
-### Production Checklist
+> [!IMPORTANT]
+> For full step-by-step instructions on deploying LedgerGenie to **cPanel hosting environments** (for both **Main Domain** and **Staging Subdomain**), including folder placement, `.env` setup, database setup, storage linking, permissions, cron jobs, queues, troubleshooting, and release checklists, see the dedicated [PRODUCTION_DEPLOYMENT.md](file:///c:/Users/dipak.kavathe/Documents/GitHub/ledgergenie-laravel/PRODUCTION_DEPLOYMENT.md) guide.
+
+### Quick Production Commands
 
 ```bash
 # 1. Set environment
