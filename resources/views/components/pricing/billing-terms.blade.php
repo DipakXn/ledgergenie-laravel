@@ -7,15 +7,15 @@
     $items = $billingTerms['items'];
 @endphp
 
-<section class="py-16 sm:py-20 lg:py-24 bg-white border-t border-gray-100 relative">
+<section class="py-18 sm:py-22 lg:py-26 bg-gradient-to-b from-white via-surface-2/20 to-white border-t border-gray-100 relative">
     <x-ui.container>
 
         {{-- Section Heading --}}
-        <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+        <div class="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
             <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
                 {{ $billingTerms['title'] }}
             </h2>
-            <p class="mt-3 text-base sm:text-lg text-gray-600">
+            <p class="mt-3 text-base sm:text-lg text-gray-600 font-normal">
                 {{ $billingTerms['subtitle'] }}
             </p>
         </div>
@@ -24,10 +24,10 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
 
             @foreach($items as $index => $item)
-                <div class="bg-surface rounded-2xl border border-gray-100 p-6 sm:p-8 hover:shadow-card hover:border-brand-blue/20 transition-all duration-300 flex items-start gap-5 group {{ $loop->last && count($items) % 3 !== 0 ? 'md:col-span-2 lg:col-span-1' : '' }}">
+                <div class="bg-surface/70 backdrop-blur-xs rounded-3xl border border-gray-200/80 p-6 sm:p-8 hover:shadow-card-hover hover:border-brand-blue/30 transition-all duration-300 hover:-translate-y-1 flex items-start gap-5 group {{ $loop->last && count($items) % 3 !== 0 ? 'md:col-span-2 lg:col-span-1' : '' }}">
 
-                    {{-- Custom SVG Icon Badge --}}
-                    <div class="w-12 h-12 rounded-xl bg-brand-blue/10 text-brand-blue flex items-center justify-center flex-shrink-0 group-hover:bg-brand-blue group-hover:text-white transition-colors duration-300 shadow-sm">
+                    {{-- Custom Dual-Tone SVG Icon Badge --}}
+                    <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-brand-blue/15 to-brand-blue/5 text-brand-blue flex items-center justify-center flex-shrink-0 group-hover:bg-brand-blue group-hover:text-white transition-colors duration-300 shadow-sm border border-brand-blue/15">
                         @if($item['icon'] === 'card')
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -56,7 +56,7 @@
                         <h3 class="text-lg font-bold text-gray-900 leading-snug">
                             {{ $item['title'] }}
                         </h3>
-                        <p class="mt-2 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                        <p class="mt-2 text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">
                             {{ $item['description'] }}
                         </p>
                     </div>

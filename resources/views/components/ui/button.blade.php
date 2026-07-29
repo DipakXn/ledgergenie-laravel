@@ -1,7 +1,7 @@
 {{-- ============================================================
      Button Component
      Props:
-       variant: primary | secondary | ghost | outline | danger
+       variant: primary | secondary | ghost | outline | white | danger
        size:    sm | md | lg
        href:    string (renders <a> if provided, else <button>)
        type:    button | submit | reset
@@ -21,11 +21,12 @@ $sizeClasses = [
 ];
 
 $variantClasses = [
-    'primary' => 'bg-brand-blue text-white hover:bg-brand-blue-dark active:scale-[0.98] shadow-md hover:shadow-lg hover:shadow-brand-blue/25',
+    'primary'   => 'bg-brand-blue text-white hover:bg-brand-blue-dark active:scale-[0.98] shadow-md hover:shadow-lg hover:shadow-brand-blue/25',
     'secondary' => 'bg-brand-green text-white hover:bg-brand-green-dark active:scale-[0.98] shadow-md hover:shadow-lg hover:shadow-brand-green/25',
-    'ghost' => 'bg-transparent text-brand-blue hover:bg-brand-blue/5 border-transparent',
-    'outline' => 'bg-transparent text-brand-blue border-brand-blue hover:bg-brand-blue hover:text-white',
-    'danger' => 'bg-red-600 text-white hover:bg-red-700 active:scale-[0.98] shadow-md',
+    'ghost'     => 'bg-transparent text-brand-blue hover:bg-brand-blue/5 border-transparent',
+    'outline'   => 'bg-transparent text-brand-blue border-brand-blue hover:bg-brand-blue hover:text-white',
+    'white'     => 'bg-white text-brand-blue hover:bg-slate-100 hover:text-brand-blue-dark active:scale-[0.98] shadow-md hover:shadow-lg',
+    'danger'    => 'bg-red-600 text-white hover:bg-red-700 active:scale-[0.98] shadow-md',
 ];
 
 $baseClasses = 'btn font-semibold rounded-[0.625rem] transition-all duration-200 cursor-pointer inline-flex items-center whitespace-nowrap border-2 border-transparent';

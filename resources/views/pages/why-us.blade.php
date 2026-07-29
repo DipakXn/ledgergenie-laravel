@@ -24,8 +24,8 @@
         <x-ui.cta-banner
             title="Ready to Simplify Your Accounting?"
             subtitle="Speak with our team and discover how Ledger Genie fits into your operations."
-            primaryLabel="Book Your Free Demo &rarr;"
-            primaryHref="#sign-in"
+            primaryLabel="Book Your Free Demo"
+            primaryClick="$dispatch('open-book-demo-modal')"
             secondaryLabel="Contact Us"
             secondaryHref="{{ route('contact') }}"
         >

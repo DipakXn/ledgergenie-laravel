@@ -26,9 +26,9 @@
             title="Ready to automate your bookkeeping?"
             subtitle="Choose the perfect plan for your needs. Start with a free trial and upgrade as you grow."
             primaryLabel="Start Free Trial"
-            primaryHref="#sign-in"
+            primaryClick="$dispatch('open-sign-in-modal')"
             secondaryLabel="Schedule a Demo"
-            secondaryHref="{{ route('contact') }}"
+            secondaryClick="$dispatch('open-book-demo-modal')"
         >
             <div class="mt-4 text-center">
                 <button
