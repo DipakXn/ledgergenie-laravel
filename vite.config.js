@@ -14,4 +14,29 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    build: {
+        target: 'esnext',
+        minify: 'esbuild',
+        cssCodeSplit: true,
+        chunkSizeWarningLimit: 1000,
+        esbuild: {
+            drop: ['console', 'debugger'],
+            legalComments: 'none',
+        },
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules')) {
+                        if (id.includes('alpinejs')) {
+                            return 'alpine';
+                        }
+                        if (id.includes('intl-tel-input')) {
+                            return 'intl-tel-input';
+                        }
+                        return 'vendor';
+                    }
+                },
+            },
+        },
+    },
 });

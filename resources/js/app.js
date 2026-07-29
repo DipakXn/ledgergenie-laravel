@@ -1,7 +1,6 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import focus from '@alpinejs/focus';
-import intlTelInput from 'intl-tel-input';
 
 // Register plugins
 Alpine.plugin(collapse);
@@ -40,9 +39,12 @@ Alpine.data('stickyHeader', () => ({
     },
 }));
 
-// Initialize international phone inputs
-document.addEventListener('DOMContentLoaded', () => {
+// Initialize international phone inputs on demand
+document.addEventListener('DOMContentLoaded', async () => {
     const phoneInputs = document.querySelectorAll('[data-phone-input]');
+    if (!phoneInputs.length) return;
+
+    const { default: intlTelInput } = await import('intl-tel-input');
 
     phoneInputs.forEach(input => {
         const hiddenInputId = input.getAttribute('data-hidden-input-id');

@@ -4,9 +4,9 @@ namespace App\Filament\Widgets;
 
 use App\Models\Page;
 use App\Models\PageVisit;
-use Leandrocfe\FilamentApexCharts\Widgets\ApexChartWidget;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Leandrocfe\FilamentApexCharts\Widgets\ApexChartWidget;
 
 class DailyVisitorsChart extends ApexChartWidget
 {
@@ -18,12 +18,12 @@ class DailyVisitorsChart extends ApexChartWidget
     /**
      * Widget Title
      */
-    protected static ?string $heading = 'Daily Visitors';
+    protected static ?string $heading = 'Visitor Analytics';
 
     /**
      * Sort Order
      */
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
     /**
      * Default Filter Value
@@ -64,7 +64,10 @@ class DailyVisitorsChart extends ApexChartWidget
             ->whereBetween('created_at', [$startDate, $endDate]);
 
         if ($selectedPage !== 'all') {
-            $query->where('visited_page', $selectedPage);
+            $query->where(function ($q) use ($selectedPage) {
+                $q->where('visited_page', $selectedPage)
+                  ->orWhere('visited_page', '/' . ltrim($selectedPage, '/'));
+            });
         }
 
         $driver = DB::connection()->getDriverName();
@@ -75,11 +78,11 @@ class DailyVisitorsChart extends ApexChartWidget
         };
 
         $visitCounts = $query->select(
-                DB::raw("{$dateFormatSql} as date"),
+                DB::raw("{$dateFormatSql} as date_key"),
                 DB::raw('COUNT(*) as total')
             )
-            ->groupBy('date')
-            ->pluck('total', 'date')
+            ->groupBy('date_key')
+            ->pluck('total', 'date_key')
             ->toArray();
 
         // Build continuous 30-day timeline series (filling 0 for days with no visits)
@@ -96,7 +99,7 @@ class DailyVisitorsChart extends ApexChartWidget
 
         return [
             'chart' => [
-                'type' => 'line',
+                'type' => 'area',
                 'height' => 300,
                 'toolbar' => [
                     'show' => false,
@@ -111,10 +114,19 @@ class DailyVisitorsChart extends ApexChartWidget
                     'data' => $data,
                 ],
             ],
-            'colors' => ['#2e2e80'],
+            'colors' => ['#10b981'],
+            'fill' => [
+                'type' => 'gradient',
+                'gradient' => [
+                    'shadeIntensity' => 1,
+                    'opacityFrom' => 0.45,
+                    'opacityTo' => 0.05,
+                    'stops' => [0, 90, 100],
+                ],
+            ],
             'stroke' => [
                 'curve' => 'smooth',
-                'width' => 3,
+                'width' => 2.5,
             ],
             'xaxis' => [
                 'categories' => $categories,
@@ -133,8 +145,8 @@ class DailyVisitorsChart extends ApexChartWidget
                 ],
             ],
             'markers' => [
-                'size' => 4,
-                'colors' => ['#2e2e80'],
+                'size' => 3,
+                'colors' => ['#10b981'],
                 'strokeColors' => '#ffffff',
                 'strokeWidth' => 2,
             ],
@@ -142,11 +154,11 @@ class DailyVisitorsChart extends ApexChartWidget
                 'theme' => 'dark',
             ],
             'noData' => [
-                'text' => 'No visitor data recorded yet for the selected page.',
+                'text' => 'No visitor data recorded for the selected page.',
                 'align' => 'center',
                 'verticalAlign' => 'middle',
                 'style' => [
-                    'color' => '#2e2e80',
+                    'color' => '#64748b',
                     'fontSize' => '14px',
                 ],
             ],

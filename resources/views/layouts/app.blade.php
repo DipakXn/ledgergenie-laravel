@@ -4,13 +4,18 @@
     {{-- Centralized Hierarchical SEO Metadata --}}
     <x-seo-head :seoable="$page ?? null" />
 
-    {{-- Google Fonts: Inter --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+    {{-- Preload Local Inter Fonts --}}
+    <link rel="preload" href="{{ asset('fonts/inter/inter-v18-latin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/inter/inter-v18-latin-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/inter/inter-v18-latin-700.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    {{-- Google reCAPTCHA API --}}
+    {{-- Preload Hero Image / Site Logo for LCP optimization --}}
+    @php $heroLogo = setting('logo_url', asset('images/logo.svg')); @endphp
+    @if($heroLogo)
+        <link rel="preload" as="image" href="{{ $heroLogo }}" fetchpriority="high">
+    @endif
+
+    {{-- Google reCAPTCHA API (Deferred) --}}
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     {{-- Page-specific head content --}}

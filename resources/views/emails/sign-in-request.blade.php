@@ -1,240 +1,117 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Onboarding / Sign In Request</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f4f7;
-            margin: 0;
-            padding: 0;
-            color: #333;
-        }
-        .wrapper {
-            max-width: 600px;
-            margin: 40px auto;
-            background: #ffffff;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-        .header {
-            background: linear-gradient(135deg, #2e2e80 0%, #1f1f59 100%);
-            padding: 32px 40px;
-            text-align: center;
-        }
-        .header h1 {
-            color: #ffffff;
-            font-size: 22px;
-            font-weight: 700;
-            margin: 0 0 6px 0;
-            letter-spacing: -0.3px;
-        }
-        .header p {
-            color: rgba(255,255,255,0.75);
-            font-size: 14px;
-            margin: 0;
-        }
-        .badge {
-            display: inline-block;
-            background: rgba(76, 175, 80, 0.25);
-            color: #4caf50;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-            padding: 4px 12px;
-            border-radius: 20px;
-            margin-bottom: 12px;
-        }
-        .body {
-            padding: 36px 40px;
-        }
-        .intro {
-            font-size: 15px;
-            color: #555;
-            margin: 0 0 28px 0;
-            line-height: 1.6;
-        }
-        .section-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #2e2e80;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-        }
-        .field-group {
-            border: 1px solid #e8eaf0;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 24px;
-        }
-        .field {
-            display: flex;
-            border-bottom: 1px solid #e8eaf0;
-        }
-        .field:last-child {
-            border-bottom: none;
-        }
-        .field-label {
-            background: #f8f9fc;
-            color: #6b7280;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            padding: 14px 16px;
-            width: 140px;
-            min-width: 140px;
-            border-right: 1px solid #e8eaf0;
-            display: flex;
-            align-items: flex-start;
-        }
-        .field-value {
-            padding: 14px 16px;
-            font-size: 14px;
-            color: #1f2937;
-            line-height: 1.6;
-            word-break: break-word;
-            flex: 1;
-        }
-        .message-block {
-            background: #f8f9fc;
-            border: 1px solid #e8eaf0;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 28px;
-        }
-        .message-block .block-label {
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #6b7280;
-            margin-bottom: 10px;
-        }
-        .message-block p {
-            font-size: 15px;
-            color: #1f2937;
-            line-height: 1.7;
-            margin: 0;
-            white-space: pre-wrap;
-        }
-        .meta {
-            border-top: 1px solid #e8eaf0;
-            padding-top: 20px;
-        }
-        .meta p {
-            font-size: 12px;
-            color: #9ca3af;
-            margin: 0 0 4px 0;
-        }
-        .footer {
-            background: #f8f9fc;
-            border-top: 1px solid #e8eaf0;
-            padding: 20px 40px;
-            text-align: center;
-        }
-        .footer p {
-            font-size: 12px;
-            color: #9ca3af;
-            margin: 0;
-            line-height: 1.6;
-        }
-        a {
-            color: #2e2e80;
-            text-decoration: none;
-        }
-    </style>
-</head>
-<body>
-    <div class="wrapper">
-        <!-- Header -->
-        <div class="header">
-            <div class="badge">New Onboarding Request</div>
-            <h1>Sign In / Onboarding Lead</h1>
-            <p>A new client has completed the 2-step onboarding modal on LedgerGenie.</p>
-        </div>
-
-        <!-- Body -->
-        <div class="body">
-            <p class="intro">
-                Hi Admin, a new project onboarding request was submitted. Below are the details:
-            </p>
-
-            <div class="section-title">Step 1 — Plan & Region</div>
-            <div class="field-group">
-                <div class="field">
-                    <div class="field-label">Region / Country</div>
-                    <div class="field-value">{{ $signInRequest->region }}</div>
-                </div>
-                <div class="field">
-                    <div class="field-label">User Type</div>
-                    <div class="field-value"><strong>{{ $signInRequest->user_type }}</strong></div>
-                </div>
-                <div class="field">
-                    <div class="field-label">Selected Plan</div>
-                    <div class="field-value">{{ $signInRequest->plan }}</div>
-                </div>
-                <div class="field">
-                    <div class="field-label">Preferred Date</div>
-                    <div class="field-value">{{ $signInRequest->preferred_date ? $signInRequest->preferred_date->format('d-M-Y') : 'N/A' }}</div>
-                </div>
-            </div>
-
-            <div class="section-title">Step 2 — Contact Details</div>
-            <div class="field-group">
-                <div class="field">
-                    <div class="field-label">Full Name</div>
-                    <div class="field-value">{{ $signInRequest->name }}</div>
-                </div>
-                <div class="field">
-                    <div class="field-label">Email Address</div>
-                    <div class="field-value">
-                        <a href="mailto:{{ $signInRequest->email }}">{{ $signInRequest->email }}</a>
-                    </div>
-                </div>
-                @if($signInRequest->company)
-                <div class="field">
-                    <div class="field-label">Company</div>
-                    <div class="field-value">{{ $signInRequest->company }}</div>
-                </div>
-                @endif
-                @if($signInRequest->phone)
-                <div class="field">
-                    <div class="field-label">Phone</div>
-                    <div class="field-value">{{ $signInRequest->phone }}</div>
-                </div>
-                @endif
-            </div>
-
-            @if($signInRequest->message)
-            <div class="message-block">
-                <div class="block-label">Special Instructions / Message</div>
-                <p>{{ $signInRequest->message }}</p>
-            </div>
-            @endif
-
-            <!-- Meta -->
-            <div class="meta">
-                <p>Submitted: {{ $signInRequest->created_at ? $signInRequest->created_at->format('D, d M Y \a\t H:i') : now()->format('D, d M Y \a\t H:i') }} UTC</p>
-                @if($signInRequest->ip_address)
-                <p>IP Address: {{ $signInRequest->ip_address }}</p>
-                @endif
-                <p>Request ID: #{{ $signInRequest->id }}</p>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="footer">
-            <p>
-                This is an automated notification from LedgerGenie.<br>
-                Do not reply directly to this email.
-            </p>
-        </div>
+<x-emails.layout
+    title="Sign In / Onboarding Lead"
+    badge="New Onboarding Request"
+    subtitle="A new client has completed the 2-step onboarding modal on LedgerGenie."
+    intro="Hi Admin, a new project onboarding request was submitted. Below are the details:"
+    headerBgStart="#2e2e80"
+    headerBgEnd="#1f1f59"
+    badgeBg="rgba(76, 175, 80, 0.25)"
+    badgeColor="#4caf50"
+>
+    <!-- Section 1: Step 1 — Plan & Region -->
+    <div style="font-size: 13px; font-weight: 700; color: #2e2e80; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+        Step 1 — Plan & Region
     </div>
-</body>
-</html>
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="responsive-table" style="border: 1px solid #e8eaf0; border-radius: 8px; overflow: hidden; margin-bottom: 24px; border-collapse: separate; border-spacing: 0; width: 100%;">
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Region / Country
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; border-bottom: 1px solid #e8eaf0; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                {{ $signInRequest->region }}
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                User Type
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; border-bottom: 1px solid #e8eaf0; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                <strong>{{ $signInRequest->user_type }}</strong>
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Selected Plan
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; border-bottom: 1px solid #e8eaf0; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                {{ $signInRequest->plan }}
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Preferred Date
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                {{ $signInRequest->preferred_date ? $signInRequest->preferred_date->format('d-M-Y') : 'N/A' }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- Section 2: Step 2 — Contact Details -->
+    <div style="font-size: 13px; font-weight: 700; color: #2e2e80; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+        Step 2 — Contact Details
+    </div>
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="responsive-table" style="border: 1px solid #e8eaf0; border-radius: 8px; overflow: hidden; margin-bottom: 24px; border-collapse: separate; border-spacing: 0; width: 100%;">
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Full Name
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; border-bottom: 1px solid #e8eaf0; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                {{ $signInRequest->name }}
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Email Address
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; border-bottom: 1px solid #e8eaf0; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                <a href="mailto:{{ $signInRequest->email }}" style="color: #2e2e80; text-decoration: none; word-break: break-word;">{{ $signInRequest->email }}</a>
+            </td>
+        </tr>
+        @if($signInRequest->company)
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Company
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; border-bottom: 1px solid #e8eaf0; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                {{ $signInRequest->company }}
+            </td>
+        </tr>
+        @endif
+        @if($signInRequest->phone)
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; vertical-align: top; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Phone
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                {{ $signInRequest->phone }}
+            </td>
+        </tr>
+        @endif
+    </table>
+
+    <!-- Message Block -->
+    @if($signInRequest->message)
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f8f9fc; border: 1px solid #e8eaf0; border-radius: 8px; margin-bottom: 24px; border-collapse: separate; border-spacing: 0; width: 100%;">
+        <tr>
+            <td style="padding: 18px 20px;">
+                <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: #6b7280; margin-bottom: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                    Special Instructions / Message
+                </div>
+                <div style="font-size: 14px; color: #1f2937; line-height: 1.7; white-space: pre-wrap; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                    {{ $signInRequest->message }}
+                </div>
+            </td>
+        </tr>
+    </table>
+    @endif
+
+    <!-- Metadata Slot -->
+    <x-slot:meta>
+        <p style="margin: 0 0 4px 0;">Submitted: {{ $signInRequest->created_at ? $signInRequest->created_at->format('D, d M Y \a\t H:i') : now()->format('D, d M Y \a\t H:i') }} UTC</p>
+        @if($signInRequest->ip_address)
+        <p style="margin: 0 0 4px 0;">IP Address: {{ $signInRequest->ip_address }}</p>
+        @endif
+        <p style="margin: 0;">Request ID: #{{ $signInRequest->id }}</p>
+    </x-slot:meta>
+</x-emails.layout>

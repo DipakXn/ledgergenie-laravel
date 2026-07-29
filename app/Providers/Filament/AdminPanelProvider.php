@@ -23,11 +23,10 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
 use App\Filament\Widgets\AnalyticsOverviewWidget;
+use App\Filament\Widgets\LeadsOverviewChart;
 use App\Filament\Widgets\DailyVisitorsChart;
-use App\Filament\Widgets\ContactLeadsTrendChart;
-use App\Filament\Widgets\MonthlyLeadsChart;
 use App\Filament\Widgets\LeadSourcesChart;
-use App\Filament\Widgets\PageStatusChart;
+use App\Filament\Widgets\MonthlyConversionsChart;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -64,11 +63,10 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
                 AnalyticsOverviewWidget::class,
+                LeadsOverviewChart::class,
                 DailyVisitorsChart::class,
-                ContactLeadsTrendChart::class,
-                MonthlyLeadsChart::class,
                 LeadSourcesChart::class,
-                PageStatusChart::class,
+                MonthlyConversionsChart::class,
             ])
             ->middleware([
                 EncryptCookies::class,

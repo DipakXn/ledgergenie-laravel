@@ -48,6 +48,7 @@ class LogoUploadTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(ManageWebsiteSettings::class)
+            ->set('data.contact_phone', '+12025550123')
             ->set('data.logo', $file)
             ->call('save')
             ->assertHasNoErrors();
@@ -71,6 +72,7 @@ class LogoUploadTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(ManageWebsiteSettings::class)
+            ->set('data.contact_phone', '+12025550123')
             ->set('data.favicon', $file)
             ->call('save')
             ->assertHasNoErrors();

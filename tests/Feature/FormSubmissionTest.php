@@ -1,0 +1,35 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class FormSubmissionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_contact_form_requires_valid_data(): void
+    {
+        $response = $this->postJson('/contact-us/', []);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['name', 'email', 'message', 'consent', 'g-recaptcha-response']);
+    }
+
+    public function test_book_demo_form_requires_valid_data(): void
+    {
+        $response = $this->postJson('/book-demo/', []);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['region', 'user_type', 'plan', 'preferred_date', 'preferred_time', 'name', 'email', 'consent', 'g-recaptcha-response']);
+    }
+
+    public function test_sign_in_form_requires_valid_data(): void
+    {
+        $response = $this->postJson('/sign-in/', []);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['region', 'user_type', 'plan', 'preferred_date', 'name', 'email', 'consent', 'g-recaptcha-response']);
+    }
+}

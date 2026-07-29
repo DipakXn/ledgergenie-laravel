@@ -14,9 +14,17 @@
             {{-- Logo --}}
             <div class="flex-shrink-0 w-44 sm:w-52 lg:w-60 flex items-center">
                 <a href="{{ route('home') }}" class="inline-flex items-center min-w-[150px] sm:min-w-[180px] lg:min-w-[200px] h-10 sm:h-12 lg:h-14" aria-label="LedgerGenie Home">
-                    @php $logoUrl = setting('logo_url', ''); @endphp
+                    @php 
+                        $logoUrl = setting('logo_url', '');
+                        $avifUrl = preg_replace('/\.(png|jpg|jpeg)$/i', '.avif', $logoUrl);
+                        $webpUrl = preg_replace('/\.(png|jpg|jpeg)$/i', '.webp', $logoUrl);
+                    @endphp
                     @if($logoUrl)
-                        <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'LedgerGenie') }}" class="h-10 sm:h-12 lg:h-14 w-auto object-contain" fetchpriority="high">
+                        <picture>
+                            <source srcset="{{ $avifUrl }}" type="image/avif">
+                            <source srcset="{{ $webpUrl }}" type="image/webp">
+                            <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'LedgerGenie') }}" class="h-10 sm:h-12 lg:h-14 w-auto object-contain" width="200" height="56" fetchpriority="high" decoding="async">
+                        </picture>
                     @else
                         {{-- Inline SVG wordmark fallback --}}
                         <div class="flex items-center gap-1 font-display font-bold text-xl tracking-tight select-none">

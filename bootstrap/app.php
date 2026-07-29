@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\EnsureTrailingSlash::class);
         $middleware->web(append: [
             \App\Http\Middleware\TrackVisitor::class,
+            \App\Http\Middleware\SetPerformanceCacheHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

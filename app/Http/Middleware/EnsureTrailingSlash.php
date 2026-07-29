@@ -28,6 +28,7 @@ class EnsureTrailingSlash
             ! $request->is('admin*') &&
             ! $request->is('lg-admin*') &&
             ! $request->is('livewire*') &&
+            ! $request->is('sitemap.xml') &&
             ! $request->is('up')
         ) {
             $query = parse_url($uri, PHP_URL_QUERY);

@@ -248,10 +248,7 @@
                                         class="w-4 h-4 mt-0.5 rounded border-slate-300 text-brand-blue focus:ring-brand-blue cursor-pointer transition-colors"
                                     >
                                     <label for="consent" class="select-none cursor-pointer leading-relaxed">
-                                        I have read and accept
-                                        <a href="{{ route('terms') }}" target="_blank" class="text-brand-blue font-semibold hover:underline">Terms</a>
-                                        and
-                                        <a href="{{ route('privacy') }}" target="_blank" class="text-brand-blue font-semibold hover:underline">Conditions</a>.
+                                        I agree to the <a href="{{ route('terms') }}" target="_blank" class="text-brand-blue font-semibold hover:underline">Terms & Conditions</a> and <a href="{{ route('privacy') }}" target="_blank" class="text-brand-blue font-semibold hover:underline">Privacy Policy</a>.
                                         <span class="text-rose-500 ml-0.5">*</span>
                                     </label>
                                 </div>

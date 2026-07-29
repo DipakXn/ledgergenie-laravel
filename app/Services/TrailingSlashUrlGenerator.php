@@ -36,7 +36,7 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
             $path !== '/' &&
             ! pathinfo($path, PATHINFO_EXTENSION) &&
             ! Str::endsWith($url, '/') &&
-            ! Str::is(['admin*', 'lg-admin*', 'livewire*', 'up'], $cleanPath)
+            ! Str::is(['admin*', 'lg-admin*', 'livewire*', 'up', 'sitemap.xml'], $cleanPath)
         ) {
             $url .= '/';
         }
