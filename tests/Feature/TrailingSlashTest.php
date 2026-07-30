@@ -49,4 +49,24 @@ class TrailingSlashTest extends TestCase
         $this->get('/why-us')->assertRedirect('/why-us/')->assertStatus(301);
         $this->get('/contact-us')->assertRedirect('/contact-us/')->assertStatus(301);
     }
+
+    /**
+     * Test that storage and media file URLs do NOT have trailing slashes generated.
+     */
+    public function test_media_file_urls_do_not_have_trailing_slashes(): void
+    {
+        $storageUrl = url('/storage/30-07-2026/Ledger-Genie-PNG-Logo.png');
+        $this->assertStringEndsWith('/storage/30-07-2026/Ledger-Genie-PNG-Logo.png', $storageUrl);
+        $this->assertFalse(str_ends_with($storageUrl, '/'));
+    }
+
+    /**
+     * Test that trailing slash media file GET requests redirect (301) to clean slash-free URLs.
+     */
+    public function test_trailing_slash_media_urls_redirect_to_clean_url(): void
+    {
+        $this->get('/storage/30-07-2026/Ledger-Genie-PNG-Logo.png/')
+            ->assertRedirect('/storage/30-07-2026/Ledger-Genie-PNG-Logo.png')
+            ->assertStatus(301);
+    }
 }

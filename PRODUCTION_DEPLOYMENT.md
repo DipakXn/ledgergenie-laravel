@@ -564,15 +564,25 @@ php artisan filament:optimize
 **Root Cause**: Conflict between server `.htaccess` rules and Laravel `EnsureTrailingSlash` middleware.
 
 **Solution**:
-Ensure `/home/username/public_html/.htaccess` uses the project's standard `.htaccess` configuration and excludes admin/livewire routes:
+Ensure `/home/username/public_html/.htaccess` uses the project's standard `.htaccess` configuration and excludes storage, media assets, static files, admin, and livewire routes:
 
 ```apache
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_METHOD} GET
 RewriteCond %{REQUEST_URI} !(.*)/$
+RewriteCond %{REQUEST_URI} !^/storage
+RewriteCond %{REQUEST_URI} !^/media
+RewriteCond %{REQUEST_URI} !^/build
+RewriteCond %{REQUEST_URI} !^/assets
+RewriteCond %{REQUEST_URI} !^/admin
 RewriteCond %{REQUEST_URI} !^/lg-admin
 RewriteCond %{REQUEST_URI} !^/livewire
+RewriteCond %{REQUEST_URI} !^/sitemap\.xml$
+RewriteCond %{REQUEST_URI} !^/robots\.txt$
+RewriteCond %{REQUEST_URI} !^/favicon\.ico$
+RewriteCond %{REQUEST_URI} !^/up$
+RewriteCond %{REQUEST_URI} !\.(.[a-zA-Z0-9]+)$
 RewriteRule ^(.*)$ %{REQUEST_URI}/ [L,R=301]
 ```
 

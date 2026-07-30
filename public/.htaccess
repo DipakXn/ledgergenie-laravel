@@ -13,14 +13,23 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Redirect Non-Trailing Slashes to Trailing Slashes If Not A File or Directory...
+    # Redirect Non-Trailing Slashes to Trailing Slashes for Web Pages Only (Excluding Files, Media & System Routes)
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_METHOD} GET
     RewriteCond %{REQUEST_URI} !(.*)/$
+    RewriteCond %{REQUEST_URI} !^/storage
+    RewriteCond %{REQUEST_URI} !^/media
+    RewriteCond %{REQUEST_URI} !^/build
+    RewriteCond %{REQUEST_URI} !^/assets
     RewriteCond %{REQUEST_URI} !^/admin
     RewriteCond %{REQUEST_URI} !^/lg-admin
     RewriteCond %{REQUEST_URI} !^/livewire
+    RewriteCond %{REQUEST_URI} !^/sitemap\.xml$
+    RewriteCond %{REQUEST_URI} !^/robots\.txt$
+    RewriteCond %{REQUEST_URI} !^/favicon\.ico$
+    RewriteCond %{REQUEST_URI} !^/up$
+    RewriteCond %{REQUEST_URI} !\.(.[a-zA-Z0-9]+)$
     RewriteRule ^(.*)$ %{REQUEST_URI}/ [L,R=301]
 
     # Send Requests To Front Controller...

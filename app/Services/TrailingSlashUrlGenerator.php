@@ -30,14 +30,32 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
 
         $url = rtrim($root, '/') . $path;
 
-        // Append trailing slash if path is not root, does not contain a file extension, and is not an excluded system/livewire/admin route
         $cleanPath = ltrim($path, '/');
-        if (
-            $path !== '/' &&
-            ! pathinfo($path, PATHINFO_EXTENSION) &&
-            ! Str::endsWith($url, '/') &&
-            ! Str::is(['admin*', 'lg-admin*', 'livewire*', 'up', 'sitemap.xml'], $cleanPath)
-        ) {
+        $pathOnly = parse_url($cleanPath, PHP_URL_PATH) ?? $cleanPath;
+        $extension = pathinfo($pathOnly, PATHINFO_EXTENSION);
+
+        // Check if path is a media asset, storage item, static asset, or system route
+        $isAssetOrSystemRoute = ! empty($extension) || Str::is([
+            'storage*',
+            'media*',
+            'build*',
+            'assets*',
+            'admin*',
+            'lg-admin*',
+            'livewire*',
+            'up',
+            'sitemap.xml',
+            'robots.txt',
+            'favicon.ico',
+        ], $cleanPath);
+
+        if ($isAssetOrSystemRoute) {
+            // Media file URLs and system routes must NEVER end with a trailing slash
+            return rtrim($url, '/');
+        }
+
+        // Web page URLs must end with a trailing slash
+        if ($path !== '/' && ! Str::endsWith($url, '/')) {
             $url .= '/';
         }
 
