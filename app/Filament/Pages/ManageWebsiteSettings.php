@@ -120,7 +120,7 @@ class ManageWebsiteSettings extends Page
                                         FileUpload::make('logo')
                                             ->label('Website Logo (Spatie Media Library)')
                                             ->image()
-                                            ->disk('public')
+                                            ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/logo')
                                             ->preserveFilenames()
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
@@ -141,7 +141,7 @@ class ManageWebsiteSettings extends Page
                                         FileUpload::make('favicon')
                                             ->label('Favicon (.ico, .png, .svg)')
                                             ->image()
-                                            ->disk('public')
+                                            ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/favicon')
                                             ->preserveFilenames()
                                             ->acceptedFileTypes(['image/x-icon', 'image/vnd.microsoft.icon', 'image/png', 'image/svg+xml'])
@@ -150,7 +150,7 @@ class ManageWebsiteSettings extends Page
                                         FileUpload::make('apple_touch_icon')
                                             ->label('Apple Touch Icon (180x180 PNG)')
                                             ->image()
-                                            ->disk('public')
+                                            ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/apple_touch_icon')
                                             ->preserveFilenames()
                                             ->acceptedFileTypes(['image/png', 'image/webp', 'image/svg+xml'])
@@ -280,7 +280,7 @@ class ManageWebsiteSettings extends Page
                                         FileUpload::make('og_image')
                                             ->label('Default Open Graph Image (1200x630)')
                                             ->image()
-                                            ->disk('public')
+                                            ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/og_image')
                                             ->preserveFilenames()
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -315,7 +315,7 @@ class ManageWebsiteSettings extends Page
                                         FileUpload::make('twitter_image')
                                             ->label('Default Twitter Share Image')
                                             ->image()
-                                            ->disk('public')
+                                            ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/twitter_image')
                                             ->preserveFilenames()
                                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -387,6 +387,8 @@ class ManageWebsiteSettings extends Page
         // Process Spatie Media ingestion for settings media keys
         $mediaKeys = ['logo', 'favicon', 'apple_touch_icon', 'og_image', 'twitter_image'];
 
+        $mediaDisk = config('media-library.disk_name', 'media');
+
         foreach ($mediaKeys as $key) {
             $record = WebsiteSetting::firstOrCreate(['key' => $key], ['group' => 'media']);
             $input = $data[$key] ?? null;
@@ -403,10 +405,10 @@ class ManageWebsiteSettings extends Page
                 $record->addMedia($input)->usingFileName($uniqueName)->toMediaCollection($key);
             } elseif (is_string($input)) {
                 $existingPath = $record->getFirstMedia($key)?->getPathRelativeToRoot();
-                if ($input !== $existingPath && (Storage::disk('public')->exists($input) || file_exists(storage_path('app/public/' . $input)))) {
+                if ($input !== $existingPath && (Storage::disk($mediaDisk)->exists($input) || file_exists(Storage::disk($mediaDisk)->path($input)))) {
                     $uniqueName = MediaHelper::getUniqueFileName($input, $key);
                     $record->clearMediaCollection($key);
-                    $record->addMediaFromDisk($input, 'public')->usingFileName($uniqueName)->toMediaCollection($key);
+                    $record->addMediaFromDisk($input, $mediaDisk)->usingFileName($uniqueName)->toMediaCollection($key);
                 }
             }
         }

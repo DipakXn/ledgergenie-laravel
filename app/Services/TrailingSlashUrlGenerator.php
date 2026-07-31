@@ -31,26 +31,59 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
         $url = rtrim($root, '/') . $path;
 
         $cleanPath = ltrim($path, '/');
-        $pathOnly = parse_url($cleanPath, PHP_URL_PATH) ?? $cleanPath;
+        $relative = preg_replace('#^public/#i', '', $cleanPath);
+
+        // System & Admin routes: return standard URL without modifying trailing slashes
+        if (
+            Str::is([
+                'admin*',
+                'lg-admin*',
+                'livewire*',
+                '*admin*',
+                '*lg-admin*',
+                '*livewire*',
+                'up',
+                'sitemap.xml',
+                'robots.txt',
+                'favicon.ico',
+            ], $cleanPath) ||
+            Str::is([
+                'admin*',
+                'lg-admin*',
+                'livewire*',
+                'up',
+                'sitemap.xml',
+                'robots.txt',
+                'favicon.ico',
+            ], $relative)
+        ) {
+            return $url;
+        }
+
+        $pathOnly = parse_url($relative, PHP_URL_PATH) ?? $relative;
         $extension = pathinfo($pathOnly, PATHINFO_EXTENSION);
 
-        // Check if path is a media asset, storage item, static asset, or system route
-        $isAssetOrSystemRoute = ! empty($extension) || Str::is([
+        // Media & Storage assets: ensure clean slash-free URL
+        $isMediaOrAsset = ! empty($extension) || Str::is([
             'storage*',
+            'uploads*',
             'media*',
             'build*',
             'assets*',
-            'admin*',
-            'lg-admin*',
-            'livewire*',
-            'up',
-            'sitemap.xml',
-            'robots.txt',
-            'favicon.ico',
-        ], $cleanPath);
+            '*storage*',
+            '*uploads*',
+            '*media*',
+            '*build*',
+            '*assets*',
+        ], $cleanPath) || Str::is([
+            'storage*',
+            'uploads*',
+            'media*',
+            'build*',
+            'assets*',
+        ], $relative);
 
-        if ($isAssetOrSystemRoute) {
-            // Media file URLs and system routes must NEVER end with a trailing slash
+        if ($isMediaOrAsset) {
             return rtrim($url, '/');
         }
 

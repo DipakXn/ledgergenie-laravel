@@ -27,25 +27,27 @@ class WebsiteSetting extends Model implements HasMedia
      */
     public function registerMediaCollections(): void
     {
+        $mediaDisk = config('media-library.disk_name', 'media');
+
         $this->addMediaCollection('logo')
             ->singleFile()
-            ->useDisk('public');
+            ->useDisk($mediaDisk);
 
         $this->addMediaCollection('favicon')
             ->singleFile()
-            ->useDisk('public');
+            ->useDisk($mediaDisk);
 
         $this->addMediaCollection('og_image')
             ->singleFile()
-            ->useDisk('public');
+            ->useDisk($mediaDisk);
 
         $this->addMediaCollection('twitter_image')
             ->singleFile()
-            ->useDisk('public');
+            ->useDisk($mediaDisk);
 
         $this->addMediaCollection('apple_touch_icon')
             ->singleFile()
-            ->useDisk('public');
+            ->useDisk($mediaDisk);
     }
 
     /**

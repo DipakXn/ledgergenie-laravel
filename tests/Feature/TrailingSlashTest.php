@@ -69,4 +69,30 @@ class TrailingSlashTest extends TestCase
             ->assertRedirect('/storage/30-07-2026/Ledger-Genie-PNG-Logo.png')
             ->assertStatus(301);
     }
+
+    /**
+     * Test that admin and system routes are ignored by trailing slash middleware.
+     */
+    public function test_admin_routes_are_untouched_by_trailing_slash_middleware(): void
+    {
+        $response = $this->get('/lg-admin');
+        // Admin route should not issue a 301 trailing-slash redirect from EnsureTrailingSlash
+        $this->assertNotEquals(301, $response->getStatusCode());
+
+        $responsePublic = $this->get('/public/lg-admin');
+        $this->assertNotEquals(301, $responsePublic->getStatusCode());
+    }
+
+    /**
+     * Test fallback storage route serves files directly when disk file exists.
+     */
+    public function test_fallback_storage_route_serves_existing_files(): void
+    {
+        \Illuminate\Support\Facades\Storage::disk('public')->put('test-sample.txt', 'Sample Content');
+
+        $response = $this->get('/storage/test-sample.txt');
+        $response->assertStatus(200);
+
+        \Illuminate\Support\Facades\Storage::disk('public')->delete('test-sample.txt');
+    }
 }

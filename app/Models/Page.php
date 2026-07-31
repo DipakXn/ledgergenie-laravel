@@ -43,13 +43,15 @@ class Page extends Model implements PublishableInterface, HasMedia, SeoableInter
      */
     public function registerMediaCollections(): void
     {
+        $mediaDisk = config('media-library.disk_name', 'media');
+
         $this->addMediaCollection('og_image')
             ->singleFile()
-            ->useDisk('public');
+            ->useDisk($mediaDisk);
 
         $this->addMediaCollection('featured_image')
             ->singleFile()
-            ->useDisk('public');
+            ->useDisk($mediaDisk);
     }
 
     /**
@@ -62,7 +64,8 @@ class Page extends Model implements PublishableInterface, HasMedia, SeoableInter
         }
 
         if ($this->og_image) {
-            return asset('storage/' . $this->og_image);
+            $disk = \Illuminate\Support\Facades\Storage::disk(config('media-library.disk_name', 'media'));
+            return $disk->url($this->og_image);
         }
 
         return null;

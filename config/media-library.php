@@ -31,7 +31,7 @@ return [
     /*
      * The disk on which to store added files and derived images by default.
      */
-    'disk_name' => env('MEDIA_DISK', 'public'),
+    'disk_name' => env('MEDIA_DISK', 'media'),
 
     /*
      * The disk on which to store conversions (thumbnails, etc.)
@@ -72,7 +72,7 @@ return [
 
     'file_namer' => DefaultFileNamer::class,
 
-    'path_generator' => App\Services\DatePathGenerator::class,
+    'path_generator' => App\Services\ModulePathGenerator::class,
 
     'file_remover_class' => DefaultFileRemover::class,
 

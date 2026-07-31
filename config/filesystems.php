@@ -47,6 +47,21 @@ return [
             'report' => false,
         ],
 
+        'media' => [
+            'driver' => 'local',
+            'root' => (function () {
+                $root = env('MEDIA_ROOT', 'public/uploads');
+                if (\Illuminate\Support\Str::startsWith($root, ['/', '\\']) || preg_match('/^[a-zA-Z]:[\\\\\/]/', $root)) {
+                    return $root;
+                }
+                return base_path($root);
+            })(),
+            'url' => env('MEDIA_URL', '/uploads'),
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

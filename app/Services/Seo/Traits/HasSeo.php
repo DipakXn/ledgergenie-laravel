@@ -46,7 +46,8 @@ trait HasSeo
         }
 
         if (!empty($this->og_image)) {
-            return asset('storage/' . $this->og_image);
+            $disk = \Illuminate\Support\Facades\Storage::disk(config('media-library.disk_name', 'media'));
+            return $disk->url($this->og_image);
         }
 
         return null;
