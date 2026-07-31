@@ -55,7 +55,8 @@ Ensure the following PHP extensions are enabled in cPanel (**PHP Select** or **M
 - **Framework**: Laravel 12.x
 - **Admin Panel**: Filament v5 served at custom secure URL path: `/lg-admin`
 - **Frontend Stack**: Vite, Tailwind CSS v4, Alpine.js, `intl-tel-input`
-- **Media Management**: Spatie Media Library storing files in `storage/app/public`
+- **Media Management**: Spatie Media Library using dedicated `media` disk (`MEDIA_ROOT`), eliminating `storage:link` symlink dependency
+- **Path Bootstrapping**: Dynamic base path resolver (`public/bootstrap-path.php`) for seamless Local, Staging, and Production deployment
 - **SEO & Canonical URLs**: Trailing slash enforcement (`EnsureTrailingSlash` middleware) on all public routes
 - **Asynchronous Mail**: Database queue (`QUEUE_CONNECTION=database`) for form notifications
 - **Database Caching & Sessions**: `CACHE_STORE=database` and `SESSION_DRIVER=database`
@@ -73,8 +74,8 @@ Choose one of the two recommended architecture options below:
 Core application files are placed **above** `public_html` in a private directory, and only the contents of Laravel's `public/` folder are placed inside `public_html`.
 
 ```
-/home/username/
-├── ledgergenie-core/             <-- Core Laravel Files (NOT web-accessible)
+/home/ledgergenie/
+├── ledgergenie/                  <-- Core Production Laravel Files (NOT web-accessible)
 │   ├── app/
 │   ├── bootstrap/
 │   ├── config/
@@ -85,24 +86,28 @@ Core application files are placed **above** `public_html` in a private directory
 │   ├── vendor/
 │   └── .env
 │
-└── public_html/                  <-- Only contents of Laravel's public/ folder
+├── ledgergenie-staging/          <-- Core Staging Laravel Files (NOT web-accessible)
+│   └── ...
+│
+└── public_html/                  <-- Document Root (Web-accessible)
     ├── build/                    <-- Vite output assets (manifest.json, CSS, JS)
     ├── fonts/                    <-- Inter WOFF2 fonts
-    ├── storage -> ...            <-- Symlink to /home/username/ledgergenie-core/storage/app/public
+    ├── uploads/                  <-- Direct Media Root (Local/Staging/Prod uploads)
     ├── .htaccess                 <-- Production rewrite & cache control
     ├── favicon.ico
-    └── index.php                 <-- Updated paths pointing to ledgergenie-core
+    ├── bootstrap-path.php        <-- Dynamic Base Path Resolver
+    └── index.php                 <-- Clean Entry Point (Uses bootstrap-path.php)
 ```
 
 > [!TIP]
-> This structure guarantees that sensitive configuration files (including `.env`) are physically located outside the web root and cannot be accessed via a web browser under any condition.
+> This structure guarantees that sensitive configuration files (including `.env`) are physically located outside the web root and cannot be accessed via a web browser under any condition. With `bootstrap-path.php`, no hardcoded path modifications are required inside `index.php`.
 
 ### Architecture B: Custom Document Root (cPanel Addon / Subdomain or Domain Manager)
 
 If your cPanel account permits changing the Document Root for the main domain or subdomain (available under **Domains** in modern cPanel installations):
 
-1. Upload the entire Laravel codebase to `/home/username/ledgergenie-core`.
-2. Change the Document Root of the domain to `/home/username/ledgergenie-core/public`.
+1. Upload the entire Laravel codebase to `/home/ledgergenie/ledgergenie`.
+2. Change the Document Root of the domain to `/home/ledgergenie/ledgergenie/public`.
 
 ---
 
@@ -146,6 +151,11 @@ FILESYSTEM_DISK=public
 QUEUE_CONNECTION=database
 CACHE_STORE=database
 
+# Dedicated Spatie Media Library Disk Configuration
+MEDIA_DISK=media
+MEDIA_ROOT=/home/ledgergenie/public_html/uploads
+MEDIA_URL=/uploads
+
 # SMTP Email Configuration
 MAIL_MAILER=smtp
 MAIL_HOST=mail.ledgergenie.ai
@@ -165,6 +175,31 @@ RECAPTCHA_SECRET_KEY=6Lxxxxxx_YOUR_PRODUCTION_SECRET_KEY
 
 # Vite App Name
 VITE_APP_NAME="${APP_NAME}"
+```
+
+### Media PATH `.env` Setup Environment
+
+To eliminate `storage:link` dependencies and store uploads directly in the webserver directory across environments, set `MEDIA_ROOT` in each environment's `.env`:
+
+#### 1. Local Development
+```env
+MEDIA_DISK=media
+MEDIA_ROOT=C:\xampp\htdocs\ledgergenie\public\uploads
+MEDIA_URL=/uploads
+```
+
+#### 2. Staging Environment
+```env
+MEDIA_DISK=media
+MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
+MEDIA_URL=/uploads
+```
+
+#### 3. Production Environment
+```env
+MEDIA_DISK=media
+MEDIA_ROOT=/home/ledgergenie/public_html/uploads
+MEDIA_URL=/uploads
 ```
 
 > [!IMPORTANT]
@@ -237,9 +272,49 @@ Compress the project into a `.zip` archive for upload.
 - Select **ALL** files and folders (including hidden files like `.htaccess`).
 - Move them into `/home/username/public_html/`.
 
-#### 3. Update `public_html/index.php` Path Pointers
-Edit `/home/username/public_html/index.php` in File Manager to point to the `ledgergenie-core` folder:
+#### 3. Base Path Resolver (`bootstrap-path.php`) & `index.php`
 
+To eliminate manually editing `index.php` across different environments (Local, Staging, Production), `public/bootstrap-path.php` resolves the Laravel core directory dynamically based on the request host:
+
+**`public/bootstrap-path.php`**:
+```php
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Laravel Base Path Resolver
+|--------------------------------------------------------------------------
+|
+| This file determines the Laravel application root based on the current
+| environment. No changes are required to index.php.
+|
+*/
+
+$host = $_SERVER['HTTP_HOST'] ?? '';
+
+return match (true) {
+
+    // Local Development
+    str_contains($host, 'localhost'),
+    str_contains($host, '127.0.0.1') =>
+        dirname(__DIR__),
+
+    // Staging
+    $host === 'stg.ledgergenie.ai' =>
+        '/home/ledgergenie/ledgergenie-staging',
+
+    // Production
+    $host === 'ledgergenie.ai' ||
+    $host === 'www.ledgergenie.ai' =>
+        '/home/ledgergenie/ledgergenie',
+
+    // Fallback
+    default =>
+        dirname(__DIR__),
+};
+```
+
+**`public/index.php`**:
 ```php
 <?php
 
@@ -248,17 +323,15 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// Determine if the application is in maintenance mode...
-if (file_exists($maintenance = __DIR__.'/../ledgergenie-core/storage/framework/maintenance.php')) {
+$laravelPath = require __DIR__ . '/bootstrap-path.php';
+
+if (file_exists($maintenance = $laravelPath . '/storage/framework/maintenance.php')) {
     require $maintenance;
 }
 
-// Register the Composer autoloader...
-require __DIR__.'/../ledgergenie-core/vendor/autoload.php';
+require $laravelPath . '/vendor/autoload.php';
 
-// Bootstrap Laravel and handle the request...
-/** @var Application $app */
-$app = require_once __DIR__.'/../ledgergenie-core/bootstrap/app.php';
+$app = require_once $laravelPath . '/bootstrap/app.php';
 
 $app->handleRequest(Request::capture());
 ```
@@ -267,11 +340,11 @@ $app->handleRequest(Request::capture());
 
 ### Step 3: Environment Setup & Encryption Key
 
-1. Inside `/home/username/ledgergenie-core/`, create a `.env` file.
+1. Inside `/home/ledgergenie/ledgergenie/`, create a `.env` file.
 2. Paste the production configuration from [Section 3](#3-environment-configuration-env).
 3. Open cPanel **Terminal** (or connect via SSH) and generate a secure `APP_KEY`:
    ```bash
-   cd /home/username/ledgergenie-core
+   cd /home/ledgergenie/ledgergenie
    php artisan key:generate
    ```
 
@@ -282,7 +355,7 @@ $app->handleRequest(Request::capture());
 Run database migrations and seed the default admin user, settings, and CMS pages:
 
 ```bash
-cd /home/username/ledgergenie-core
+cd /home/ledgergenie/ledgergenie
 
 # Run migrations in production mode
 php artisan migrate --force
@@ -298,25 +371,25 @@ php artisan db:seed --force
 
 ---
 
-### Step 5: Storage Symlink Creation
+### Step 5: Media Storage Setup & Storage Migration (`media:migrate-storage`)
 
-Spatie Media Library uploads (logos, favicons, page featured images) are stored in `storage/app/public/`. A symbolic link is required from `public_html/storage` to `storage/app/public`.
+Spatie Media Library stores all uploaded media (logos, favicons, OG images, page featured images) directly in `MEDIA_ROOT` (`/home/ledgergenie/public_html/uploads`). 
 
-#### Option A: Terminal / SSH Command (Recommended)
+**No symbolic links (`php artisan storage:link`) or SSH commands are required for media serving.** Apache/Nginx serves uploads directly from the filesystem at native webserver speed.
+
+#### Migrating Existing Legacy Media
+If migrating from an existing installation that used `storage/app/public`, execute the custom migration command:
+
 ```bash
-# Remove existing storage link if present in public_html
-rm -f /home/username/public_html/storage
+cd /home/ledgergenie/ledgergenie
 
-# Create symbolic link manually for separated structure
-ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_html/storage
+# Migrate media files from storage/app/public to public/uploads
+php artisan media:migrate-storage
 ```
 
-#### Option B: Cron Job Symlink (If Terminal access is restricted)
-If Terminal/SSH is disabled on your cPanel account, add a one-time Cron Job:
-```bash
-ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_html/storage
-```
-*Run once, then delete the cron job.*
+This command automatically:
+1. Copies existing files from `storage/app/public` into `public_html/uploads/` using the structured `ModulePathGenerator` (`logos/`, `pages/`, `seo/`, `users/`, etc.).
+2. Updates the `disk` column in the `media` database table from `public` to `media`.
 
 ---
 
@@ -365,41 +438,44 @@ php artisan filament:optimize
 
 ## 6. Staging Environment Setup
 
-Deploying a staging subdomain (e.g., `staging.ledgergenie.ai`) allows safe testing of code updates before releasing to production.
+Deploying a staging subdomain (e.g., `stg.ledgergenie.ai`) allows safe testing of code updates before releasing to production.
 
 ### Directory Layout for Staging
 
 ```
-/home/username/
-├── ledgergenie-core/             <-- Production Core
-├── ledgergenie-staging/          <-- Staging Core
+/home/ledgergenie/
+├── ledgergenie/                  <-- Production Core (/home/ledgergenie/ledgergenie)
+├── ledgergenie-staging/          <-- Staging Core (/home/ledgergenie/ledgergenie-staging)
 │
-└── public_html/
-    ├── storage/                  <-- Production Public Assets
-    └── staging/                  <-- Staging Document Root (public_html/staging)
+└── public_html/                  <-- Web Document Root
+    ├── build/                    <-- Production Vite Assets
+    ├── uploads/                  <-- Production Uploads (/home/ledgergenie/public_html/uploads)
+    ├── bootstrap-path.php        <-- Dynamic Base Path Resolver (maps stg.ledgergenie.ai to ledgergenie-staging)
+    ├── index.php                 <-- Clean Entry Point
+    └── stg/                      <-- Staging Document Root (if subdomain points to public_html/stg)
         ├── build/                <-- Staging Vite Assets
-        ├── storage -> ...        <-- Symlink to /home/username/ledgergenie-staging/storage/app/public
-        └── index.php             <-- Points to ledgergenie-staging
+        └── uploads/              <-- Staging Uploads (/home/ledgergenie/public_html/stg/uploads)
 ```
 
 ### Staging Configuration Checklist
 
-1. **Subdomain Creation**: In cPanel, navigate to **Domains** -> **Create A New Domain**. Set domain to `staging.ledgergenie.ai` and Document Root to `public_html/staging`.
+1. **Subdomain Creation**: In cPanel, navigate to **Domains** -> **Create A New Domain**. Set domain to `stg.ledgergenie.ai` and Document Root to `public_html` (or `public_html/stg`).
 2. **Dedicated Staging Database**: Create a separate MySQL database (`cpaneluser_lg_staging`) and database user. Never share the production database with staging.
 3. **Staging `.env` Configuration**:
    ```env
    APP_ENV=staging
    APP_DEBUG=false
-   APP_URL=https://staging.ledgergenie.ai
+   APP_URL=https://stg.ledgergenie.ai
    DB_DATABASE=cpaneluser_lg_staging
+
+   MEDIA_DISK=media
+   MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
+   MEDIA_URL=/uploads
    ```
 4. **Prevent Search Engine Indexing**:
    Ensure `robots_default_index` is set to `noindex` and `robots_default_follow` is set to `nofollow` in staging to prevent duplicate content penalties on Google.
-5. **Update `public_html/staging/index.php`**:
-   ```php
-   require __DIR__.'/../../ledgergenie-staging/vendor/autoload.php';
-   $app = require_once __DIR__.'/../../ledgergenie-staging/bootstrap/app.php';
-   ```
+5. **Automatic Path Bootstrapping**:
+   `public/bootstrap-path.php` automatically recognizes requests with `$host === 'stg.ledgergenie.ai'` and boots the application from `/home/ledgergenie/ledgergenie-staging` without modifying `index.php`.
 
 ---
 
@@ -418,7 +494,7 @@ Set up a system Cron Job in cPanel to invoke Laravel's schedule runner every min
 3. Set the command to:
 
 ```bash
-/usr/local/bin/php /home/username/ledgergenie-core/artisan schedule:run >> /dev/null 2>&1
+/usr/local/bin/php /home/ledgergenie/ledgergenie/artisan schedule:run >> /dev/null 2>&1
 ```
 *(Note: Replace `/usr/local/bin/php` with the explicit path to your cPanel PHP 8.2+ CLI binary if default PHP is different).*
 
@@ -433,7 +509,7 @@ Because standard cPanel shared hosting does not include Supervisor for daemon ma
 Run a cron job every 5 minutes to process queued emails and exit cleanly:
 
 ```bash
-/usr/local/bin/php /home/username/ledgergenie-core/artisan queue:work database --stop-when-empty --tries=3 --timeout=60 >> /dev/null 2>&1
+/usr/local/bin/php /home/ledgergenie/ledgergenie/artisan queue:work database --stop-when-empty --tries=3 --timeout=60 >> /dev/null 2>&1
 ```
 
 - `--stop-when-empty`: Worker processes all active jobs in the queue and terminates immediately without consuming ongoing server memory.
@@ -446,13 +522,13 @@ If your cPanel instance runs on a VPS with SSH root access, configure Supervisor
 ```ini
 [program:ledgergenie-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=php /home/username/ledgergenie-core/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
+command=php /home/ledgergenie/ledgergenie/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
 autostart=true
 autorestart=true
-user=username
+user=ledgergenie
 numprocs=2
 redirect_stderr=true
-stdout_logfile=/home/username/ledgergenie-core/storage/logs/worker.log
+stdout_logfile=/home/ledgergenie/ledgergenie/storage/logs/worker.log
 stopwaitsecs=3600
 ```
 
@@ -501,14 +577,18 @@ Complete this verification protocol immediately following every production relea
 
 ### Issue 2: Broken Images / Uploaded Media 404 Errors
 
-**Root Cause**: The storage symlink (`public_html/storage`) is missing, broken, or pointing to an incorrect target path.
+**Root Cause**: `MEDIA_ROOT` in `.env` is misconfigured, or directory permissions prevent Apache from reading files inside `uploads/`.
 
 **Solution**:
-Re-create symbolic link pointing to the core storage directory:
-```bash
-rm -f /home/username/public_html/storage
-ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_html/storage
-```
+1. Confirm `.env` has the correct `MEDIA_ROOT` for your environment:
+   - **Local**: `MEDIA_ROOT=C:\xampp\htdocs\ledgergenie\public\uploads`
+   - **Staging**: `MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads`
+   - **Production**: `MEDIA_ROOT=/home/ledgergenie/public_html/uploads`
+2. Set directory permissions on `uploads/` to `755` (`chmod -R 755 public_html/uploads`).
+3. If migrating legacy files from `storage/app/public`, run:
+   ```bash
+   php artisan media:migrate-storage
+   ```
 
 ---
 
@@ -517,7 +597,7 @@ ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_h
 **Root Cause**: Permission error, missing `.env` file, ungenerated `APP_KEY`, or PHP extension missing.
 
 **Solution**:
-1. Inspect the latest error log in `ledgergenie-core/storage/logs/laravel.log` or cPanel **Errors** log.
+1. Inspect the latest error log in `ledgergenie/storage/logs/laravel.log` or cPanel **Errors** log.
 2. If log shows *Key divine/unspecified*: Run `php artisan key:generate`.
 3. Verify permissions: `chmod -R 775 storage bootstrap/cache`.
 4. Ensure PHP version is set to **8.2 or 8.3** in cPanel **MultiPHP Manager**.
@@ -530,7 +610,7 @@ ln -s /home/username/ledgergenie-core/storage/app/public /home/username/public_h
 
 **Solution**:
 ```bash
-cd /home/username/ledgergenie-core
+cd /home/ledgergenie/ledgergenie
 php artisan filament:upgrade
 php artisan vendor:publish --tag=filament-assets --force
 php artisan optimize:clear
@@ -564,7 +644,7 @@ php artisan filament:optimize
 **Root Cause**: Conflict between server `.htaccess` rules and Laravel `EnsureTrailingSlash` middleware.
 
 **Solution**:
-Ensure `/home/username/public_html/.htaccess` uses the project's standard `.htaccess` configuration and excludes storage, media assets, static files, admin, and livewire routes:
+Ensure `/home/ledgergenie/public_html/.htaccess` uses the project's standard `.htaccess` configuration and excludes storage, uploads, media assets, static files, admin, and livewire routes:
 
 ```apache
 RewriteCond %{REQUEST_FILENAME} !-d
@@ -572,6 +652,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_METHOD} GET
 RewriteCond %{REQUEST_URI} !(.*)/$
 RewriteCond %{REQUEST_URI} !(.*)storage
+RewriteCond %{REQUEST_URI} !(.*)uploads
 RewriteCond %{REQUEST_URI} !(.*)media
 RewriteCond %{REQUEST_URI} !(.*)build
 RewriteCond %{REQUEST_URI} !(.*)assets
@@ -598,16 +679,16 @@ Use this checklist for every production release:
 - [ ] Code formatted according to standard guidelines (`./vendor/bin/pint`).
 - [ ] Fresh production asset bundle generated (`npm run build`).
 - [ ] Production dependencies installed (`composer install --no-dev --optimize-autoloader`).
-- [ ] Backup created of production database (`mysqldump`) and uploaded storage files.
+- [ ] Backup created of production database (`mysqldump`) and uploaded media files (`uploads/`).
 
 ### Phase 2: Deployment Execution (cPanel)
 
 - [ ] Enable maintenance mode (`php artisan down --secret="lg-deploy-2026"`).
-- [ ] Upload updated code files to `ledgergenie-core/`.
+- [ ] Upload updated code files to `/home/ledgergenie/ledgergenie/`.
 - [ ] Upload updated build assets to `public_html/build/`.
 - [ ] Execute database migrations (`php artisan migrate --force`).
-- [ ] Re-link storage if needed (`storage:link`).
-- [ ] Verify directory permissions (`775` on `storage` and `bootstrap/cache`).
+- [ ] Execute media storage migration if needed (`php artisan media:migrate-storage`).
+- [ ] Verify directory permissions (`775` on `storage` and `bootstrap/cache`, `755` on `uploads`).
 - [ ] Clear and rebuild caches (`config:cache`, `route:cache`, `view:cache`, `filament:optimize`).
 - [ ] Disable maintenance mode (`php artisan up`).
 
