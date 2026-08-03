@@ -15,7 +15,7 @@
             <div class="absolute -top-20 -right-20 w-80 h-80 bg-brand-green/10 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-brand-blue/10 rounded-full blur-3xl pointer-events-none"></div>
 
-            <div class="relative z-10 max-w-3xl mx-auto text-center mb-12">
+            <div class="relative z-10 max-w-3xl mx-auto text-center mb-8 lg:mb-10">
                 <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-blue/10 border border-brand-blue/20 text-brand-blue font-bold text-xs mb-5 shadow-2xs">
                     <span>⚡ Seamless QuickBooks Sync</span>
                 </div>

@@ -13,7 +13,7 @@
             title="Trusted Results: What Ledger Genie Delivers"
             description="Real metrics from accounting professionals using our platform"
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">

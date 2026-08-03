@@ -9,7 +9,7 @@
             title="Ready to Transform Your Bookkeeping?"
             description="LedgerGenie is available through a controlled access model. Request access for evaluation, demos, and proof-of-concept engagements."
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">

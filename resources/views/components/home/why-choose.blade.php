@@ -9,7 +9,7 @@
             title="Why Choose Ledger Genie"
             description="Engineered by IBN Technologies, a global outsourcing leader"
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto items-center">

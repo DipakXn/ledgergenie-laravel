@@ -68,19 +68,17 @@
                 @if($secondaryHref)
                     <x-ui.button
                         href="{{ $secondaryHref }}"
-                        variant="ghost"
+                        variant="outline-white"
                         size="lg"
-                        class="text-white hover:text-white hover:bg-white/10"
                     >
                         {{ $secondaryLabel }}
                     </x-ui.button>
                 @elseif($secondaryClick)
                     <x-ui.button
                         type="button"
-                        variant="ghost"
+                        variant="outline-white"
                         size="lg"
                         :@click="$secondaryClick"
-                        class="text-white hover:text-white hover:bg-white/10"
                     >
                         {{ $secondaryLabel }}
                     </x-ui.button>

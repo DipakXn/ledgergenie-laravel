@@ -9,7 +9,7 @@
             title="Enterprise-Grade Security by Design"
             description="Built with security and compliance, it protects customer data and supports governance at every layer"
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         {{-- 6 Security Pillar Cards Grid --}}

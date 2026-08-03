@@ -9,10 +9,10 @@
             title="Target Market & Industries"
             description="LedgerGenie is designed for organizations that need reliable, scalable bookkeeping automation, from growing startups to established accounting firms."
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
-        <div class="space-y-16 max-w-5xl mx-auto">
+        <div class="space-y-10 lg:space-y-12 max-w-5xl mx-auto">
             
             {{-- Primary Target Segments --}}
             <div class="space-y-8 text-center">

@@ -74,7 +74,7 @@
                             </div>
 
                             {{-- Business Hours Card --}}
-                            <div class="group flex items-start gap-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 transition-all duration-300">
+                            <!-- <div class="group flex items-start gap-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 transition-all duration-300">
                                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-green to-emerald-600 flex items-center justify-center shrink-0 shadow-md text-white">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -85,7 +85,7 @@
                                     <p class="text-sm text-blue-100/90">Monday - Friday</p>
                                     <p class="text-sm text-blue-100/90">9:00 AM - 6:00 PM</p>
                                 </div>
-                            </div>
+                            </div> -->
 
                         </div>
                     </div>
@@ -140,9 +140,9 @@
                             {{-- Row 1: Name & Email --}}
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                                 <div>
-                                    <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                    <!-- <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                                         Your Name <span class="text-rose-500">*</span>
-                                    </label>
+                                    </label> -->
                                     <input
                                         type="text"
                                         id="name"
@@ -161,9 +161,9 @@
                                 </div>
 
                                 <div>
-                                    <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                    <!-- <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                                         Your Email <span class="text-rose-500">*</span>
-                                    </label>
+                                    </label> -->
                                     <input
                                         type="email"
                                         id="email"
@@ -185,9 +185,9 @@
                             {{-- Row 2: Company & Phone --}}
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                                 <div>
-                                    <label for="company" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                    <!-- <label for="company" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                                         Company Name
-                                    </label>
+                                    </label> -->
                                     <input
                                         type="text"
                                         id="company"
@@ -202,9 +202,9 @@
                                 </div>
 
                                 <div>
-                                    <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                    <!-- <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                                         Phone Number
-                                    </label>
+                                    </label> -->
                                     <x-ui.phone 
                                         name="phone"
                                         id="phone"
@@ -216,9 +216,9 @@
 
                             {{-- Message Textarea --}}
                             <div>
-                                <label for="message" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                <!-- <label for="message" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                                     Message <span class="text-rose-500">*</span>
-                                </label>
+                                </label> -->
                                 <textarea
                                     id="message"
                                     name="message"

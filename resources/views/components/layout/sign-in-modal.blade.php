@@ -33,14 +33,19 @@
             x-transition:leave="transition ease-in duration-200"
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
-            class="relative w-full max-w-xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
+            class="relative w-full max-w-2xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
         >
             {{-- Modal Header --}}
-            <div class="bg-gradient-to-br from-[#2e2e80] via-[#242468] to-[#1f1f59] px-6 py-7 sm:px-8 sm:py-8 text-white relative">
+            <div class="bg-gradient-to-br from-[#2e2e80] via-[#242468] to-[#1f1f59] px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden">
+                {{-- Geometric Abstract Background Pattern --}}
+                <div class="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-15 pointer-events-none" aria-hidden="true"></div>
+                <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+                <div class="absolute -bottom-10 -left-10 w-48 h-48 bg-blue-600/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+
                 <button
                     type="button"
                     @click="closeModal()"
-                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer"
+                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer z-10"
                     aria-label="Close modal"
                 >
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -48,29 +53,43 @@
                     </svg>
                 </button>
 
-                <h2 id="modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
-                    Start Your Project
-                </h2>
-                <p class="mt-2 text-xs sm:text-sm text-white/80 leading-relaxed max-w-lg">
-                    Please provide the necessary details and select a preferred date to kick off your project. We’re excited to collaborate with you!
-                </p>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="inline-flex p-2.5 rounded-2xl bg-white/10 backdrop-blur-md text-white border border-white/20 shadow-xs shrink-0">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/15 text-white border border-white/20 mb-0.5">
+                                Project Kickoff
+                            </span>
+                            <h2 id="modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+                                Start Your Project
+                            </h2>
+                        </div>
+                    </div>
+                    <p class="mt-2 text-xs sm:text-sm text-white/90 leading-relaxed max-w-lg">
+                        Complete your details to begin your project.
+                    </p>
+                </div>
             </div>
 
             {{-- Progress Bar Header --}}
-            <div x-show="step !== 'success'" class="px-6 sm:px-8 pt-6 pb-2 border-b border-gray-100">
+            <div x-show="step !== 'success'" class="px-6 sm:px-8 pt-6 pb-2 border-b border-indigo-100/60 bg-indigo-50/20">
                 <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden mb-3">
                     <div
-                        class="h-full bg-gradient-to-r from-brand-blue to-brand-green transition-all duration-500 ease-out rounded-full"
+                        class="h-full bg-gradient-to-r from-[#2e2e80] to-[#4747b2] transition-all duration-500 ease-out rounded-full shadow-xs"
                         :style="'width: ' + (step === 1 ? '50%' : '100%')"
                     ></div>
                 </div>
 
                 <div class="flex items-center justify-between text-xs sm:text-sm font-medium">
-                    <span :class="step === 1 ? 'text-brand-blue font-semibold' : 'text-gray-400'">
-                        Step 1 of 2 — Plan &amp; Region
+                    <span :class="step === 1 ? 'text-[#2e2e80] font-semibold' : 'text-gray-400'">
+                        Step 1 of 2 — Project Scope &amp; Region
                     </span>
-                    <span :class="step === 2 ? 'text-brand-blue font-semibold' : 'text-gray-400'">
-                        Step 2 of 2 — Your Details
+                    <span :class="step === 2 ? 'text-[#2e2e80] font-semibold' : 'text-gray-400'">
+                        Step 2 of 2 — Contact Details
                     </span>
                 </div>
             </div>
@@ -100,7 +119,7 @@
                                 x-model="form.region"
                                 @change="clearError('region')"
                                 :class="form.region === '' ? 'text-gray-400' : 'text-gray-900'"
-                                class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all appearance-none bg-white pr-10"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all appearance-none bg-white pr-10"
                             >
                                 <option value="" disabled selected>Select Region / Country</option>
                                 <option value="United States" class="text-gray-900">United States</option>
@@ -300,7 +319,7 @@
                                 <option value="Zambia" class="text-gray-900">Zambia</option>
                                 <option value="Zimbabwe" class="text-gray-900">Zimbabwe</option>
                             </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3" :class="form.region === '' ? 'text-gray-500' : 'text-[#2e2e80]'">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                 </svg>
@@ -318,8 +337,8 @@
                         </label>
                         <div class="grid grid-cols-1 gap-3">
                             <label
-                                :class="form.userType === 'CPA' ? 'border-brand-blue bg-brand-blue/5 text-brand-blue shadow-sm' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'"
-                                class="relative flex items-center p-3.5 rounded-xl border-2 cursor-pointer transition-all"
+                                :class="form.userType === 'CPA' ? 'border-[#2e2e80] bg-indigo-50/60 text-[#2e2e80] shadow-xs' : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'"
+                                class="relative flex items-center p-3.5 rounded-xl border cursor-pointer transition-all"
                             >
                                 <input
                                     type="radio"
@@ -330,8 +349,8 @@
                                     class="sr-only"
                                 >
                                 <div
-                                    :class="form.userType === 'CPA' ? 'border-brand-blue bg-brand-blue' : 'border-gray-300 bg-white'"
-                                    class="w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3 shrink-0 transition-colors"
+                                    :class="form.userType === 'CPA' ? 'border-[#2e2e80] bg-[#2e2e80]' : 'border-gray-300 bg-white'"
+                                    class="w-5 h-5 rounded-full border flex items-center justify-center mr-3 shrink-0 transition-colors"
                                 >
                                     <div x-show="form.userType === 'CPA'" class="w-2 h-2 rounded-full bg-white"></div>
                                 </div>
@@ -339,8 +358,8 @@
                             </label>
 
                             <label
-                                :class="form.userType === 'Business' ? 'border-brand-blue bg-brand-blue/5 text-brand-blue shadow-sm' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'"
-                                class="relative flex items-center p-3.5 rounded-xl border-2 cursor-pointer transition-all"
+                                :class="form.userType === 'Business' ? 'border-[#2e2e80] bg-indigo-50/60 text-[#2e2e80] shadow-xs' : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'"
+                                class="relative flex items-center p-3.5 rounded-xl border cursor-pointer transition-all"
                             >
                                 <input
                                     type="radio"
@@ -351,8 +370,8 @@
                                     class="sr-only"
                                 >
                                 <div
-                                    :class="form.userType === 'Business' ? 'border-brand-blue bg-brand-blue' : 'border-gray-300 bg-white'"
-                                    class="w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3 shrink-0 transition-colors"
+                                    :class="form.userType === 'Business' ? 'border-[#2e2e80] bg-[#2e2e80]' : 'border-gray-300 bg-white'"
+                                    class="w-5 h-5 rounded-full border flex items-center justify-center mr-3 shrink-0 transition-colors"
                                 >
                                     <div x-show="form.userType === 'Business'" class="w-2 h-2 rounded-full bg-white"></div>
                                 </div>
@@ -374,15 +393,15 @@
                                 id="modal_plan"
                                 x-model="form.plan"
                                 @change="clearError('plan')"
-                                :class="form.plan === '' ? 'text-gray-400 border-gray-200 focus:border-brand-blue' : 'text-gray-900 border-brand-green/40 focus:border-brand-green'"
-                                class="w-full px-4 py-3 rounded-xl border-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/20 transition-all appearance-none bg-white pr-10"
+                                :class="form.plan === '' ? 'text-gray-400' : 'text-gray-900'"
+                                class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all appearance-none bg-white pr-10"
                             >
                                 <option value="" disabled selected>Select Plan</option>
                                 <template x-for="option in availablePlans" :key="option.value">
                                     <option :value="option.value" x-text="option.label" class="text-gray-900"></option>
                                 </template>
                             </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3" :class="form.plan === '' ? 'text-gray-500' : 'text-brand-green'">
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3" :class="form.plan === '' ? 'text-gray-500' : 'text-[#2e2e80]'">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                 </svg>
@@ -404,7 +423,7 @@
                             x-model="form.preferredDate"
                             :min="minDate"
                             @change="clearError('preferred_date')"
-                            class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all"
+                            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
                         >
                         <template x-if="errors.preferred_date">
                             <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.preferred_date[0]"></p>
@@ -420,7 +439,7 @@
                             :class="canGoNext ? 'bg-[#2e2e80] text-white hover:bg-[#1f1f59] shadow-md hover:shadow-lg cursor-pointer' : 'bg-gray-200 text-gray-400 cursor-not-allowed'"
                             class="w-full py-3.5 px-6 rounded-xl font-bold text-base transition-all duration-200 flex items-center justify-center gap-2"
                         >
-                            <span>Next</span>
+                            <span>Continue Project Setup</span>
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
@@ -444,7 +463,7 @@
                                 x-model="form.name"
                                 @input="clearError('name')"
                                 placeholder="John Doe"
-                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all"
+                                class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
                             >
                             <template x-if="errors.name">
                                 <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.name[0]"></p>
@@ -462,7 +481,7 @@
                                 x-model="form.email"
                                 @input="clearError('email')"
                                 placeholder="name@company.com"
-                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all"
+                                class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
                             >
                             <template x-if="errors.email">
                                 <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.email[0]"></p>
@@ -479,7 +498,7 @@
                                 id="modal_company"
                                 x-model="form.company"
                                 placeholder="Company Name"
-                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all"
+                                class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
                             >
                         </div>
 
@@ -501,8 +520,8 @@
                             id="modal_message"
                             x-model="form.message"
                             rows="3"
-                            placeholder="Any specific requirements or questions..."
-                            class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent transition-all resize-none"
+                            placeholder="Tell us about your project requirements, scope, or specific bookkeeping goals..."
+                            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all resize-none"
                         ></textarea>
                     </div>
 
@@ -526,13 +545,13 @@
                             <input
                                 type="checkbox"
                                 x-model="form.consent"
-                                class="w-4 h-4 mt-0.5 rounded border-gray-300 text-brand-blue focus:ring-brand-blue focus:ring-2 cursor-pointer transition-colors"
+                                class="w-4 h-4 mt-0.5 rounded border-gray-300 text-[#2e2e80] focus:ring-[#2e2e80] focus:ring-0 cursor-pointer transition-colors"
                             >
                             <span class="text-xs sm:text-sm text-gray-700 leading-relaxed">
                                 I agree to the
-                                <a href="{{ route('terms') }}" target="_blank" class="text-brand-blue hover:text-brand-blue-dark font-medium underline underline-offset-2">Terms &amp; Conditions</a>
+                                <a href="{{ route('terms') }}" target="_blank" class="text-[#2e2e80] hover:text-[#1f1f59] font-medium underline underline-offset-2">Terms &amp; Conditions</a>
                                 and
-                                <a href="{{ route('privacy') }}" target="_blank" class="text-brand-blue hover:text-brand-blue-dark font-medium underline underline-offset-2">Privacy Policy</a>
+                                <a href="{{ route('privacy') }}" target="_blank" class="text-[#2e2e80] hover:text-[#1f1f59] font-medium underline underline-offset-2">Privacy Policy</a>
                                 <span class="text-red-500">*</span>
                             </span>
                         </label>
@@ -546,7 +565,7 @@
                         <button
                             type="button"
                             @click="step = 1"
-                            class="w-1/3 py-3 px-4 rounded-xl border border-gray-200 text-gray-700 bg-gray-50 hover:bg-gray-100 font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                            class="w-1/3 py-3 px-4 rounded-xl border border-gray-200 text-gray-700 bg-gray-50 hover:bg-indigo-50/50 hover:border-indigo-200 font-semibold text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -558,7 +577,7 @@
                             type="button"
                             @click="submitForm()"
                             :disabled="loading || !canSubmit"
-                            :class="canSubmit && !loading ? 'bg-brand-green hover:bg-brand-green-dark text-white shadow-md hover:shadow-lg cursor-pointer' : 'bg-gray-200 text-gray-400 cursor-not-allowed'"
+                            :class="canSubmit && !loading ? 'bg-[#2e2e80] hover:bg-[#1f1f59] text-white shadow-md hover:shadow-lg cursor-pointer' : 'bg-gray-200 text-gray-400 cursor-not-allowed'"
                             class="w-2/3 py-3.5 px-6 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2"
                         >
                             <template x-if="loading">
@@ -567,7 +586,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </template>
-                            <span x-text="loading ? 'Submitting...' : 'Submit Request'"></span>
+                            <span x-text="loading ? 'Launching...' : 'Launch Project Request'"></span>
                         </button>
                     </div>
 
@@ -575,7 +594,7 @@
 
                 {{-- SUCCESS CONFIRMATION STEP --}}
                 <div x-show="step === 'success'" x-cloak class="text-center py-6 space-y-5 animate-fade-in">
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-brand-green">
+                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-[#2e2e80] border border-indigo-200/80 shadow-xs">
                         <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
@@ -586,13 +605,13 @@
                     </h3>
 
                     <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
-                        Your onboarding request has been submitted successfully. Our team will review your project details and reach out on your preferred date!
+                        Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out on your preferred date!
                     </p>
 
-                    <div class="bg-gray-50 border border-gray-200/80 rounded-2xl p-4 text-left text-xs text-gray-700 space-y-2 max-w-md mx-auto">
+                    <div class="bg-indigo-50/40 border border-indigo-200/80 rounded-2xl p-4 text-left text-xs text-gray-700 space-y-2 max-w-md mx-auto">
                         <div class="flex justify-between">
                             <span class="text-gray-500 font-medium">Selected Plan:</span>
-                            <span class="font-semibold text-brand-blue" x-text="form.plan"></span>
+                            <span class="font-semibold text-[#2e2e80]" x-text="form.plan"></span>
                         </div>
                         <div class="flex justify-between">
                             <span class="text-gray-500 font-medium">User Type:</span>
@@ -608,7 +627,7 @@
                         <button
                             type="button"
                             @click="closeModal()"
-                            class="w-full py-3.5 px-6 bg-brand-blue hover:bg-brand-blue-dark text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
+                            class="w-full py-3.5 px-6 bg-[#2e2e80] hover:bg-[#1f1f59] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
                         >
                             Done &amp; Close
                         </button>

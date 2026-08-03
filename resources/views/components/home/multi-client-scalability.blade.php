@@ -9,11 +9,11 @@
             title="Built for Scalability & Multi-Client Operations"
             description="Whether you're an accountant managing multiple clients or a business with several branches, Ledger Genie simplifies complexity with its multi-entity architecture."
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         {{-- Role Hierarchy Mockup Graphic --}}
-        <div class="max-w-4xl mx-auto mb-16 rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden p-6 sm:p-8 space-y-6">
+        <div class="max-w-4xl mx-auto mb-10 lg:mb-12 rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden p-6 sm:p-8 space-y-6">
             
             {{-- Header tabs --}}
             <div class="space-y-3">

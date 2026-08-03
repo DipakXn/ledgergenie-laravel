@@ -9,11 +9,11 @@
             title="Smart Auto-Categorization Powered by Rule Engine"
             description="A powerful rule-driven categorization engine that understands transaction behavior and continuously adapts to your business. It learns from every correction, verification, and user-defined rule."
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         {{-- Interactive Visual Preview Table --}}
-        <div class="max-w-5xl mx-auto mb-16 rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
+        <div class="max-w-5xl mx-auto mb-10 lg:mb-12 rounded-3xl bg-white border border-slate-200/90 shadow-xl overflow-hidden">
             <div class="bg-slate-50/80 border-b border-slate-200/80 p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>

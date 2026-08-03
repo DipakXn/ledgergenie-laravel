@@ -9,7 +9,7 @@
             title="Powerful Features Built for Accountants"
             description="Everything you need to modernize your bookkeeping operations"
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">

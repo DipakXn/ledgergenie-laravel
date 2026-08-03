@@ -9,7 +9,7 @@
             title="Built for How Finance Teams Actually Work"
             description="From automated categorization to audit-ready trails, LedgerGenie solves the real challenges facing modern finance operations."
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-6xl mx-auto items-start">

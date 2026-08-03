@@ -11,7 +11,7 @@
             <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-green/20 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
             <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
 
-            <div class="relative z-10 max-w-3xl mx-auto text-center mb-12">
+            <div class="relative z-10 max-w-3xl mx-auto text-center mb-8 lg:mb-10">
                 <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight">
                     Sharp Accuracy. Clear Results. Every Time.
                 </h2>

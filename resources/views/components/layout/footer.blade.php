@@ -72,12 +72,12 @@
 
             {{-- Product Links --}}
             <div>
-                <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Product</h3>
+                <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Quick Links</h3>
                 <ul class="space-y-3" role="list">
                     @foreach([
+                        ['label' => 'Home',          'route' => 'home'],
                         ['label' => 'Why LedgerGenie', 'route' => 'why-us'],
                         ['label' => 'Pricing',          'route' => 'pricing'],
-                        ['label' => 'Book a Demo',      'route' => 'contact'],
                     ] as $link)
                         <li>
                             <a href="{{ route($link['route']) }}"

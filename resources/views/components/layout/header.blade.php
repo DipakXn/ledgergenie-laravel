@@ -5,7 +5,7 @@
 <header
     x-data="stickyHeader"
     :class="scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-gray-200/80' : 'bg-white/80 backdrop-blur-sm border-gray-100/60'"
-    class="fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out"
+    class="fixed top-0 left-0 right-0 z-40 border-b border-gray-100/60 bg-white/80 backdrop-blur-sm transition-all duration-300 ease-in-out"
     role="banner"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

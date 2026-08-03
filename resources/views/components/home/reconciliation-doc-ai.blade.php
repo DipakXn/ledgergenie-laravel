@@ -9,7 +9,7 @@
             title="Intelligent Reconciliation & Document AI"
             description="Your books are not only fast but flawless"
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">

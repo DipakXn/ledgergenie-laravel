@@ -9,7 +9,7 @@
         <x-ui.section-heading
             title="Product Overview"
             align="center"
-            class="mb-16"
+            class="mb-10 lg:mb-12"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">

@@ -23,7 +23,7 @@ $alignClass = $align === 'left'
 $titleClass = $gradient ? 'text-gradient-blue' : 'text-gray-900';
 @endphp
 
-<div class="{{ $align === 'center' ? 'text-center' : 'text-left' }}">
+<div {{ $attributes->merge(['class' => ($align === 'center' ? 'text-center' : 'text-left')]) }}>
 
     @if($eyebrow)
         <div class="inline-flex items-center gap-2 mb-4 {{ $align === 'center' ? 'justify-center' : '' }}">
