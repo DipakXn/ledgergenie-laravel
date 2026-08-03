@@ -55,5 +55,7 @@
     {{-- Page-specific scripts --}}
     @stack('scripts')
 
+    <script defer src="https://live.chatmaven.ai/chat-bot-embed.js" data-bot-id="gKOcig956gHkofZkcbugr7HNYdmIL0Q7ZojAk575SxQ" data-api-url="https://liveapi.chatmaven.ai"></script>
+
 </body>
 </html>

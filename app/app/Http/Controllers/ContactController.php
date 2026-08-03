@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Page;
+use Throwable;
+use App\Http\Requests\ContactFormRequest;
+use App\Mail\ContactLeadNotification;
+use App\Models\ContactLead;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\View\View;
+
+class ContactController extends Controller
+{
+    public function index(): View
+    {
+        $page = Page::published()
+            ->where('slug', 'contact-us')
+            ->first();
+
+        return view('pages.contact', compact('page'));
+    }
+
+    public function store(ContactFormRequest $request): RedirectResponse
+    {
+        $lead = ContactLead::create([
+            'name'        => $request->validated('name'),
+            'email'       => $request->validated('email'),
+            'company'     => $request->validated('company'),
+            'phone'       => $request->validated('phone'),
+            'message'     => $request->validated('message'),
+            'source_page' => 'contact',
+            'ip_address'  => $request->ip(),
+        ]);
+
+        // Send admin notification — wrapped in try/catch so a mail failure
+        // never disrupts the visitor's successful form submission.
+        try {
+            Mail::to(config('mail.admin_address'))
+                ->send(new ContactLeadNotification($lead));
+        } catch (Throwable $e) {
+            Log::error('ContactLeadNotification mail failed', [
+                'lead_id' => $lead->id,
+                'error'   => $e->getMessage(),
+            ]);
+        }
+
+        return redirect()->back()
+            ->withFragment('contact-lead-section')
+            ->with('success', 'Thank you for your message! We\'ll get back to you within 24 hours.');
+    }
+}

@@ -2,13 +2,89 @@
      Hero Section Component (World-Class Enterprise SaaS Design)
      Reference: Section 1 of Homepage
      ============================================================ --}}
-<section class="relative overflow-hidden bg-gradient-to-b from-slate-50/90 via-indigo-50/20 to-white text-slate-900 pt-12 sm:pt-16 lg:pt-20 pb-16 lg:pb-24 border-b border-slate-100/80">
+<section class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-slate-50/50 to-white text-slate-900 pt-12 sm:pt-16 lg:pt-20 pb-16 lg:pb-24 border-b border-slate-200/60">
 
-    {{-- Ambient Decorative Mesh Pattern & Soft Brand Light Glows --}}
-    <div class="absolute inset-0 bg-grid-pattern opacity-30 pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-tr from-brand-blue/10 via-indigo-200/20 to-brand-green/15 blur-[140px] pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-1/4 -right-32 w-[28rem] h-[28rem] bg-brand-green/10 rounded-full blur-[120px] pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-1/3 -left-32 w-[28rem] h-[28rem] bg-brand-blue/10 rounded-full blur-[120px] pointer-events-none" aria-hidden="true"></div>
+    {{-- 1. Subtle & Smooth Ambient Brand Color Light Orbs (No Harsh Blobs) --}}
+    {{-- Left Side: Soft Deep Blue Ambient Light --}}
+    <div class="absolute top-0 -left-20 w-[550px] h-[550px] bg-gradient-to-tr from-[#2e2e80]/10 via-indigo-100/40 to-transparent rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
+
+    {{-- Right Side: Soft Emerald Green Ambient Light --}}
+    <div class="absolute top-0 -right-20 w-[550px] h-[550px] bg-gradient-to-tl from-[#4caf50]/12 via-emerald-100/40 to-transparent rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
+
+    {{-- Center Top Soft Glow --}}
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-indigo-100/30 to-transparent rounded-full blur-[110px] pointer-events-none" aria-hidden="true"></div>
+
+    {{-- 2. Refined Flowing Oval / Arch Contour Lines --}}
+    <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden" aria-hidden="true">
+        <svg class="w-full max-w-6xl h-[600px] opacity-30" viewBox="0 0 1200 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="600" cy="300" rx="560" ry="270" stroke="url(#hero-contour-gradient-1)" stroke-width="1.2" stroke-dasharray="6 6" />
+            <ellipse cx="600" cy="300" rx="520" ry="240" stroke="url(#hero-contour-gradient-2)" stroke-width="1" />
+            <defs>
+                <linearGradient id="hero-contour-gradient-1" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#2e2e80" stop-opacity="0.25" />
+                    <stop offset="50%" stop-color="#4747b2" stop-opacity="0.1" />
+                    <stop offset="100%" stop-color="#4caf50" stop-opacity="0.25" />
+                </linearGradient>
+                <linearGradient id="hero-contour-gradient-2" x1="0" y1="600" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#2e2e80" stop-opacity="0.15" />
+                    <stop offset="100%" stop-color="#4caf50" stop-opacity="0.15" />
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    {{-- 3. Subtle Dot Matrix Clusters --}}
+    {{-- Bottom-Left Dots --}}
+    <div class="hidden lg:grid absolute bottom-40 left-10 lg:left-16 grid-cols-4 gap-2.5 opacity-20 pointer-events-none" aria-hidden="true">
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
+    </div>
+
+    {{-- Top-Right Dots --}}
+    <div class="hidden lg:grid absolute top-16 right-10 lg:right-16 grid-cols-4 gap-2.5 opacity-20 pointer-events-none" aria-hidden="true">
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
+    </div>
+
+    {{-- 4. Clean Glassmorphic Floating Icon Cards --}}
+    {{-- Left Chart Card --}}
+    <div class="hidden xl:block absolute top-36 left-10 lg:left-14 z-20 pointer-events-none animate-float">
+        <div class="w-16 h-16 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center -rotate-6 transform hover:rotate-0 transition-transform">
+            <svg class="w-8 h-8 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+        </div>
+    </div>
+
+    {{-- Right Gear Card --}}
+    <div class="hidden xl:block absolute top-48 right-10 lg:right-14 z-20 pointer-events-none animate-float delay-300">
+        <div class="w-16 h-16 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center rotate-6 transform hover:rotate-0 transition-transform">
+            <svg class="w-8 h-8 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        </div>
+    </div>
 
     <x-ui.container size="xl" class="relative z-10">
         
@@ -16,16 +92,13 @@
         <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
 
             {{-- 1. Trust Eyebrow Badge --}}
-            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm shadow-indigo-100/40 text-xs sm:text-sm font-semibold text-brand-blue mb-8 hover:border-brand-blue/30 transition-all duration-300">
-                <span class="flex h-2.5 w-2.5 relative">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-green opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-green"></span>
-                </span>
+            <div class="inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm shadow-indigo-100/40 text-xs sm:text-sm font-semibold text-[#2e2e80] mb-8 hover:border-brand-blue/30 transition-all duration-300">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white font-bold text-xs shrink-0">✓</span>
                 <span class="text-slate-700">Trusted by accounting professionals worldwide</span>
                 <span class="text-slate-300">|</span>
-                <span class="text-brand-blue font-bold flex items-center gap-1.5">
+                <span class="text-[#2e2e80] font-bold flex items-center gap-1.5">
                     AI-Powered Accounting
-                    <svg class="w-4 h-4 text-brand-green" fill="currentColor" viewBox="0 0 20 20">
+                    <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                     </svg>
                 </span>
@@ -33,7 +106,7 @@
 
             {{-- 2. Main Heading --}}
             <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.10] mb-6">
-                Ledger <span class="text-brand-green font-black">Genie</span>
+                Ledger <span class="text-[#4caf50] font-black">Genie</span>
                 <span class="block text-gradient-blue mt-2">Intelligent Bookkeeping Automation</span>
             </h1>
 
@@ -49,7 +122,7 @@
                     variant="secondary"
                     size="lg"
                     @click="$dispatch('open-book-demo-modal')"
-                    class="w-full sm:w-auto shadow-lg shadow-brand-green/25 hover:shadow-xl hover:shadow-brand-green/35 hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold"
+                    class="w-full sm:w-auto bg-[#4caf50] hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/35 hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold border-0"
                 >
                     Book Free Demo →
                 </x-ui.button>
@@ -59,7 +132,8 @@
                     variant="outline"
                     size="lg"
                     @click="$dispatch('open-sign-in-modal')"
-                    class="w-full sm:w-auto border-brand-blue/80 text-brand-blue hover:bg-brand-blue hover:text-white hover:border-brand-blue hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold shadow-xs"
+                    class="w-full sm:w-auto !border-2 !border-[#2e2e80] text-[#2e2e80] bg-white hover:bg-[#2e2e80] hover:text-white hover:!border-[#2e2e80] hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold shadow-sm"
+                    style="border: 2px solid #2e2e80;"
                 >
                     Start Your Project →
                 </x-ui.button>
@@ -93,11 +167,11 @@
         </div>
 
         {{-- 6. Large Centered Product / Dashboard Mockup --}}
-        <div class="max-w-5xl lg:max-w-6xl mx-auto relative mt-10 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
+        <div class="hidden sm:block max-w-5xl lg:max-w-6xl mx-auto relative mt-10 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
             
             {{-- Floating UI Badges for Premium SaaS Aesthetic --}}
             <div class="hidden lg:flex absolute -top-6 -left-8 z-30 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 items-center gap-3.5 animate-float pointer-events-none">
-                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-brand-green flex items-center justify-center shrink-0 border border-emerald-100">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#4caf50] flex items-center justify-center shrink-0 border border-emerald-100">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                     </svg>
@@ -109,7 +183,7 @@
             </div>
 
             <div class="hidden lg:flex absolute top-12 -right-8 z-30 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 items-center gap-3.5 animate-float delay-300 pointer-events-none">
-                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-brand-blue flex items-center justify-center shrink-0 border border-indigo-100">
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-[#2e2e80] flex items-center justify-center shrink-0 border border-indigo-100">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
@@ -120,173 +194,27 @@
                 </div>
             </div>
 
-            {{-- Backdrop Frame Glow --}}
-            <div class="absolute -inset-2 bg-gradient-to-r from-brand-blue/20 via-brand-green/20 to-indigo-500/20 rounded-[2.5rem] blur-xl opacity-60"></div>
+            {{-- Dedicated Spotlight Glow behind the Dashboard --}}
+            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-tr from-[#2e2e80]/20 via-indigo-300/30 to-[#4caf50]/20 rounded-full blur-[100px] pointer-events-none"></div>
 
-            {{-- Main SaaS Window Container --}}
-            <div class="relative bg-slate-900 text-white rounded-2xl sm:rounded-3xl border border-slate-700/80 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] overflow-hidden">
-                
-                {{-- Mac Window Header Bar --}}
-                <div class="bg-slate-950/90 border-b border-slate-800 px-5 py-3.5 flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                        <div class="w-3 h-3 rounded-full bg-rose-500/90"></div>
-                        <div class="w-3 h-3 rounded-full bg-amber-500/90"></div>
-                        <div class="w-3 h-3 rounded-full bg-emerald-500/90"></div>
-                        <span class="ml-3 text-xs font-semibold text-slate-400 hidden sm:inline-block">app.ledgergenie.ai/dashboard</span>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            Live Engine Active
-                        </span>
-                    </div>
-                </div>
+            {{-- Multi-layered Backdrop Frame Glow & Shadow Platform for High-Contrast Visibility --}}
+            <div class="absolute -inset-4 bg-gradient-to-r from-[#2e2e80]/25 via-emerald-400/25 to-indigo-500/25 rounded-[3rem] blur-2xl opacity-75 pointer-events-none"></div>
+            <div class="absolute inset-x-12 bottom-2 h-16 bg-slate-900/20 rounded-full blur-xl pointer-events-none"></div>
 
-                {{-- Dashboard Body Content --}}
-                <div class="p-5 sm:p-7 lg:p-8 space-y-6">
-
-                    {{-- Top KPI Cards Row --}}
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
-                        <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 transition-all hover:border-slate-600">
-                            <div class="text-xs font-medium text-slate-400 mb-1">Processed Entries</div>
-                            <div class="text-xl sm:text-2xl font-bold text-white">14,892</div>
-                            <div class="text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1">
-                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7 7 7"/></svg>
-                                +18.4% this month
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 transition-all hover:border-slate-600">
-                            <div class="text-xs font-medium text-slate-400 mb-1">AI Categorization</div>
-                            <div class="text-xl sm:text-2xl font-bold text-emerald-400">99.8%</div>
-                            <div class="text-[11px] text-slate-400 mt-1">High Confidence Rate</div>
-                        </div>
-
-                        <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 transition-all hover:border-slate-600">
-                            <div class="text-xs font-medium text-slate-400 mb-1">Time Saved</div>
-                            <div class="text-xl sm:text-2xl font-bold text-white">128 hrs</div>
-                            <div class="text-[11px] text-indigo-300 mt-1">Per Accounting Team</div>
-                        </div>
-
-                        <div class="bg-slate-800/80 border border-slate-700/70 rounded-xl p-4 transition-all hover:border-slate-600">
-                            <div class="text-xs font-medium text-slate-400 mb-1">QuickBooks Status</div>
-                            <div class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                                Synced
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                            </div>
-                            <div class="text-[11px] text-slate-400 mt-1">Last run 2 mins ago</div>
-                        </div>
-                    </div>
-
-                    {{-- Main Workspace Split Grid --}}
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-                        
-                        {{-- Left Column: Real-time Transaction Processing Table (8 cols) --}}
-                        <div class="lg:col-span-8 bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 sm:p-5 space-y-4">
-                            <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
-                                <div>
-                                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                                        <svg class="w-4 h-4 text-brand-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                                        </svg>
-                                        Live AI Categorization Stream
-                                    </h3>
-                                    <p class="text-[11px] text-slate-400">Real-time automated transaction mapping & rule matching</p>
-                                </div>
-                                <span class="px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 text-[11px] font-semibold">Automated</span>
-                            </div>
-
-                            {{-- Transaction Rows --}}
-                            <div class="space-y-2.5 text-xs">
-                                {{-- Row 1 --}}
-                                <div class="bg-slate-900/80 border border-slate-700/50 rounded-lg p-3 flex items-center justify-between gap-3 hover:border-slate-600 transition-colors">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 font-bold">
-                                            AWS
-                                        </div>
-                                        <div class="truncate">
-                                            <p class="font-semibold text-white truncate">Amazon Web Services Inc</p>
-                                            <p class="text-[10px] text-slate-400">Rule #104 Applied • Cloud Hosting</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-3 shrink-0">
-                                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-medium">99.9% Confidence</span>
-                                        <span class="font-bold text-white">$1,420.00</span>
-                                        <span class="px-2 py-1 rounded bg-brand-green/20 text-brand-green font-semibold text-[10px]">Posted</span>
-                                    </div>
-                                </div>
-
-                                {{-- Row 2 --}}
-                                <div class="bg-slate-900/80 border border-slate-700/50 rounded-lg p-3 flex items-center justify-between gap-3 hover:border-slate-600 transition-colors">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 font-bold">
-                                            SF
-                                        </div>
-                                        <div class="truncate">
-                                            <p class="font-semibold text-white truncate">Salesforce.com Subscription</p>
-                                            <p class="text-[10px] text-slate-400">Vendor Rule • Software & SaaS</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-3 shrink-0">
-                                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-medium">99.7% Confidence</span>
-                                        <span class="font-bold text-white">$3,850.50</span>
-                                        <span class="px-2 py-1 rounded bg-brand-green/20 text-brand-green font-semibold text-[10px]">Posted</span>
-                                    </div>
-                                </div>
-
-                                {{-- Row 3 --}}
-                                <div class="bg-slate-900/80 border border-slate-700/50 rounded-lg p-3 flex items-center justify-between gap-3 hover:border-slate-600 transition-colors">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 font-bold">
-                                            UB
-                                        </div>
-                                        <div class="truncate">
-                                            <p class="font-semibold text-white truncate">Uber Technologies Ride</p>
-                                            <p class="text-[10px] text-slate-400">Pattern Match • Travel & Meals</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-3 shrink-0">
-                                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-medium">99.5% Confidence</span>
-                                        <span class="font-bold text-white">$42.80</span>
-                                        <span class="px-2 py-1 rounded bg-brand-green/20 text-brand-green font-semibold text-[10px]">Posted</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Right Column: Rule Engine Insights & Trends (4 cols) --}}
-                        <div class="lg:col-span-4 bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
-                            <div>
-                                <div class="flex items-center justify-between border-b border-slate-700/60 pb-3 mb-3">
-                                    <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Bot Automation Trend</h4>
-                                    <span class="text-[10px] text-emerald-400 font-mono">100% Audit Ready</span>
-                                </div>
-
-                                {{-- Animated Height Bar Chart --}}
-                                <div class="h-28 flex items-end justify-between gap-2 pt-2 px-1">
-                                    <div class="w-full bg-slate-700 hover:bg-brand-green transition-all rounded-t h-[45%]" title="Mon: 1,200"></div>
-                                    <div class="w-full bg-slate-700 hover:bg-brand-green transition-all rounded-t h-[65%]" title="Tue: 1,850"></div>
-                                    <div class="w-full bg-slate-700 hover:bg-brand-green transition-all rounded-t h-[75%]" title="Wed: 2,100"></div>
-                                    <div class="w-full bg-slate-700 hover:bg-brand-green transition-all rounded-t h-[60%]" title="Thu: 1,600"></div>
-                                    <div class="w-full bg-brand-green transition-all rounded-t h-[95%]" title="Fri: 3,420 (Peak)"></div>
-                                </div>
-                            </div>
-
-                            {{-- Active Rule Badge --}}
-                            <div class="bg-slate-900/90 rounded-lg p-3 border border-slate-700/70 text-xs space-y-1.5">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-slate-400">Active Rule Engine</span>
-                                    <span class="text-emerald-400 font-semibold">Running</span>
-                                </div>
-                                <p class="text-white font-medium text-xs">Standardizing 48 vendor aliases</p>
-                                <p class="text-[10px] text-slate-400">Zero manual intervention required</p>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
+            {{-- Laptop Frame & Dashboard Screenshot Container --}}
+            <div class="relative z-10 flex justify-center items-center">
+                <picture>
+                    <source srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }}" type="image/webp">
+                    <img
+                        src="{{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }}"
+                        alt="Ledger Genie Partner Dashboard on Laptop"
+                        width="2082"
+                        height="1446"
+                        class="w-full h-auto max-w-full drop-shadow-[0_25px_35px_rgba(15,23,42,0.25)] object-contain filter"
+                        loading="eager"
+                        decoding="async"
+                    >
+                </picture>
             </div>
 
         </div>

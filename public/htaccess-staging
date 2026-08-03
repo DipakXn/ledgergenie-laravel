@@ -1,0 +1,100 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Legacy /storage/ Requests to /uploads/ for Backwards Compatibility
+    RewriteRule ^storage/(.*)$ /uploads/$1 [R=301,L]
+
+    # Redirect Non-Trailing Slashes to Trailing Slashes for Web Pages Only (Excluding Files, Media & System Routes)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_METHOD} GET
+    RewriteCond %{REQUEST_URI} !(.*)/$
+    RewriteCond %{REQUEST_URI} !(.*)storage
+    RewriteCond %{REQUEST_URI} !(.*)uploads
+    RewriteCond %{REQUEST_URI} !(.*)media
+    RewriteCond %{REQUEST_URI} !(.*)build
+    RewriteCond %{REQUEST_URI} !(.*)assets
+    RewriteCond %{REQUEST_URI} !(.*)admin
+    RewriteCond %{REQUEST_URI} !(.*)lg-admin
+    RewriteCond %{REQUEST_URI} !(.*)livewire
+    RewriteCond %{REQUEST_URI} !^/sitemap\.xml$
+    RewriteCond %{REQUEST_URI} !^/robots\.txt$
+    RewriteCond %{REQUEST_URI} !^/favicon\.ico$
+    RewriteCond %{REQUEST_URI} !^/up$
+    RewriteCond %{REQUEST_URI} !\.(.[a-zA-Z0-9]+)$
+    RewriteRule ^(.*)$ %{REQUEST_URI}/ [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Block all bots/crawlers
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_USER_AGENT} (bot|crawler|spider|scraper|curl|wget|python|java|perl|ruby|http|libwww|php|zgrab|masscan|nmap|nikto|burp|sqlmap|nessus|openvas|zap|wpscan|joomscan|droopescan|whatweb|wappalyzer|builtwith|statcounter|analytics|semrush|ahrefs|majestic|moz|seomoz|barkrowler|dataforseo|serpstat|seostats|seoscanners|sitechecker|proximic|yandex|baidu|sogou|exabot|dotbot|ia_archiver|facebot|facebookexternalhit|twitterbot|linkedinbot|pinterestbot|tumblr|redditbot|slackbot|discordbot|telegrambot|whatsapp|skype|viber|line|wechat) [NC,OR]
+    RewriteCond %{HTTP_USER_AGENT} ^$ [OR]
+    RewriteCond %{HTTP_USER_AGENT} (googlebot|bingbot|slurp|duckduckbot|applebot|googleextended) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# Block access to sensitive files
+<FilesMatch "^(\.env|\.git|composer\.json|composer\.lock|package\.json|package-lock\.json|vite\.config\.js|artisan|server\.php|\.env\..*|\.git.*|\.ht.*|\.env.*|\.phpunit\.cache)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block directory listing
+Options -Indexes
+
+# Disable ETags
+FileETag None
+
+# Prevent viewing of .htaccess file
+<Files .htaccess>
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Gzip / Brotli Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# Leverage Browser Caching for Static Assets (1 Year)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType image/avif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ico|jpe?g|png|gif|webp|avif|swf|css|js|woff|woff2)$">
+        Header set Cache-Control "max-age=31536000, public, immutable"
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class EnsureTrailingSlash
+{
+    /**
+     * Handle an incoming request.
+     * Ensures web page URLs end with a trailing slash and media/asset URLs are slash-free.
+     * Leaves admin, livewire, and system routes completely untouched.
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (! $request->isMethod('GET')) {
+            return $next($request);
+        }
+
+        $uri = $request->getRequestUri();
+        $path = parse_url($uri, PHP_URL_PATH) ?? '/';
+
+        if ($path === '/') {
+            return $next($request);
+        }
+
+        $cleanPath = ltrim($path, '/');
+        // Strip any leading 'public/' or '/public/' prefixes introduced by cPanel / web server rewrites
+        $relative = preg_replace('#^public/#i', '', $cleanPath);
+
+        // System & Admin routes must be completely untouched by trailing slash middleware
+        if (
+            $request->is(
+                'admin*',
+                'lg-admin*',
+                'livewire*',
+                'sitemap.xml',
+                'robots.txt',
+                'favicon.ico',
+                'up'
+            ) ||
+            \Illuminate\Support\Str::is([
+                'admin*',
+                'lg-admin*',
+                'livewire*',
+                '*admin*',
+                '*lg-admin*',
+                '*livewire*',
+                'sitemap.xml',
+                'robots.txt',
+                'favicon.ico',
+                'up',
+            ], $cleanPath) ||
+            \Illuminate\Support\Str::is([
+                'admin*',
+                'lg-admin*',
+                'livewire*',
+                'sitemap.xml',
+                'robots.txt',
+                'favicon.ico',
+                'up',
+            ], $relative)
+        ) {
+            return $next($request);
+        }
+
+        $pathOnly = parse_url($relative, PHP_URL_PATH) ?? $relative;
+        $extension = pathinfo($pathOnly, PATHINFO_EXTENSION);
+
+        // Check if request is for storage or static assets
+        $isMediaOrAsset = ! empty($extension) || $request->is(
+            'storage*',
+            'media*',
+            'build*',
+            'assets*'
+        ) || \Illuminate\Support\Str::is([
+            'storage*',
+            'media*',
+            'build*',
+            'assets*',
+            '*storage*',
+            '*media*',
+            '*build*',
+            '*assets*',
+        ], $cleanPath) || \Illuminate\Support\Str::is([
+            'storage*',
+            'media*',
+            'build*',
+            'assets*',
+        ], $relative);
+
+        // Case 1: Asset / Media request ends with a trailing slash -> Redirect (301) to clean slash-free URL
+        if ($isMediaOrAsset && str_ends_with($path, '/')) {
+            $slashFreePath = rtrim($path, '/');
+            $query = parse_url($uri, PHP_URL_QUERY);
+            $targetUrl = $slashFreePath . ($query ? '?' . $query : '');
+
+            return redirect()->to($targetUrl, 301);
+        }
+
+        // Case 2: Public web page request does not end with a trailing slash -> Redirect (301) to trailing slash URL
+        if (! $isMediaOrAsset && ! str_ends_with($path, '/')) {
+            $query = parse_url($uri, PHP_URL_QUERY);
+            $targetUrl = $path . '/' . ($query ? '?' . $query : '');
+
+            return redirect()->to($targetUrl, 301);
+        }
+
+        return $next($request);
+    }
+}
