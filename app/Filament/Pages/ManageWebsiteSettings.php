@@ -60,6 +60,8 @@ class ManageWebsiteSettings extends Page
             'contact_phone'             => $settings['contact_phone']             ?? '',
             'contact_address'           => $settings['contact_address']           ?? '',
             'social_linkedin'           => $settings['social_linkedin']           ?? '',
+            'social_facebook'           => $settings['social_facebook']           ?? '',
+            'social_instagram'          => $settings['social_instagram']          ?? '',
             'social_twitter'            => $settings['social_twitter']            ?? '',
             'social_youtube'            => $settings['social_youtube']            ?? '',
 
@@ -182,6 +184,14 @@ class ManageWebsiteSettings extends Page
 
                                         TextInput::make('social_linkedin')
                                             ->label('LinkedIn URL')
+                                            ->url(),
+
+                                        TextInput::make('social_facebook')
+                                            ->label('Facebook URL')
+                                            ->url(),
+
+                                        TextInput::make('social_instagram')
+                                            ->label('Instagram URL')
                                             ->url(),
 
                                         TextInput::make('social_twitter')
@@ -423,6 +433,8 @@ class ManageWebsiteSettings extends Page
             'contact_phone'             => 'contact',
             'contact_address'           => 'contact',
             'social_linkedin'           => 'social',
+            'social_facebook'           => 'social',
+            'social_instagram'          => 'social',
             'social_twitter'            => 'social',
             'social_youtube'            => 'social',
 

@@ -33,6 +33,8 @@ class DatabaseSeeder extends Seeder
             'contact_phone'             => ['value' => '+1 (800) 555-GENIE', 'group' => 'contact'],
             'contact_address'           => ['value' => '123 AI Boulevard, Suite 100, San Francisco, CA 94107', 'group' => 'contact'],
             'social_linkedin'           => ['value' => 'https://linkedin.com/company/ledgergenie', 'group' => 'social'],
+            'social_facebook'           => ['value' => 'https://facebook.com/ledgergenie', 'group' => 'social'],
+            'social_instagram'          => ['value' => 'https://instagram.com/ledgergenie', 'group' => 'social'],
             'social_twitter'            => ['value' => 'https://x.com/ledgergenie', 'group' => 'social'],
             'social_youtube'            => ['value' => 'https://youtube.com/@ledgergenie', 'group' => 'social'],
 

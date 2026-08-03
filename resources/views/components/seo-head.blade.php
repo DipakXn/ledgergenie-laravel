@@ -97,6 +97,8 @@
     },
     "sameAs": [
         "{{ setting('social_linkedin', '') }}",
+        "{{ setting('social_facebook', '') }}",
+        "{{ setting('social_instagram', '') }}",
         "{{ setting('social_twitter', '') }}",
         "{{ setting('social_youtube', '') }}"
     ]
