@@ -2,14 +2,14 @@
      Intelligent Reconciliation & Document AI Section Component
      Reference: Section 8 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-28 bg-white border-b border-slate-100">
+<section class="py-14 sm:py-16 lg:py-20 bg-white border-b border-slate-100">
     <x-ui.container size="xl">
         
         <x-ui.section-heading
             title="Intelligent Reconciliation & Document AI"
             description="Your books are not only fast but flawless"
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">

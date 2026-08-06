@@ -2,7 +2,7 @@
      Mid-Page CTA Banner Component
      Reference: Section 15 of Homepage
      ============================================================ --}}
-<section class="py-16 sm:py-20 bg-surface border-b border-slate-100">
+<section class="py-10 sm:py-12 lg:py-14 bg-surface border-b border-slate-100">
     <x-ui.container size="xl">
         
         <div class="bg-gradient-to-r from-brand-blue-dark via-brand-blue to-indigo-800 rounded-3xl p-10 sm:p-14 lg:p-16 text-white text-center shadow-2xl relative overflow-hidden border border-brand-blue/30">

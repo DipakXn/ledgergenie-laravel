@@ -2,14 +2,14 @@
      Product Overview Section Component
      Reference: Section 2 of Homepage
      ============================================================ --}}
-<section class="pt-32 sm:pt-40 lg:pt-48 pb-20 lg:pb-28 bg-white border-b border-gray-100 relative z-10">
+<section class="py-14 sm:py-16 lg:py-20 bg-white border-b border-gray-100 relative z-10">
     <x-ui.container size="xl">
         
         {{-- Section Heading --}}
         <x-ui.section-heading
             title="Product Overview"
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">

@@ -2,14 +2,14 @@
      Target Market & Industries Section Component
      Reference: Section 11 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-28 bg-surface border-b border-slate-100">
+<section class="py-14 sm:py-16 lg:py-20 bg-surface border-b border-slate-100">
     <x-ui.container size="xl">
         
         <x-ui.section-heading
             title="Target Market & Industries"
             description="LedgerGenie is designed for organizations that need reliable, scalable bookkeeping automation, from growing startups to established accounting firms."
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         <div class="space-y-10 lg:space-y-12 max-w-5xl mx-auto">

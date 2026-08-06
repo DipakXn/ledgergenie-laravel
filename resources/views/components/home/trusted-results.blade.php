@@ -2,7 +2,7 @@
      Trusted Results Section Component
      Reference: Section 3 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-24 bg-surface border-b border-slate-100 relative overflow-hidden">
+<section class="py-14 sm:py-16 lg:py-20 bg-surface border-b border-slate-100 relative overflow-hidden">
 
     {{-- Background subtle ambient glow --}}
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] bg-gradient-to-r from-brand-blue/5 via-indigo-100/20 to-brand-green/5 blur-[120px] pointer-events-none" aria-hidden="true"></div>
@@ -13,7 +13,7 @@
             title="Trusted Results: What Ledger Genie Delivers"
             description="Real metrics from accounting professionals using our platform"
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">

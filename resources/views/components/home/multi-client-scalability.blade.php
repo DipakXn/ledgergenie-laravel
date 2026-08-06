@@ -2,14 +2,14 @@
      Multi-Client Scalability Section Component
      Reference: Section 9 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-28 bg-surface border-b border-slate-100">
+<section class="py-14 sm:py-16 lg:py-20 bg-surface border-b border-slate-100">
     <x-ui.container size="xl">
         
         <x-ui.section-heading
             title="Built for Scalability & Multi-Client Operations"
             description="Whether you're an accountant managing multiple clients or a business with several branches, Ledger Genie simplifies complexity with its multi-entity architecture."
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         {{-- Role Hierarchy Mockup Graphic --}}

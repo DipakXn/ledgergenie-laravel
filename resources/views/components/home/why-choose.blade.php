@@ -2,14 +2,14 @@
      Why Choose Ledger Genie Section Component
      Reference: Section 14 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-28 bg-white border-b border-slate-100">
+<section class="py-14 sm:py-16 lg:py-20 bg-white border-b border-slate-100">
     <x-ui.container size="xl">
         
         <x-ui.section-heading
             title="Why Choose Ledger Genie"
             description="Engineered by IBN Technologies, a global outsourcing leader"
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto items-center">

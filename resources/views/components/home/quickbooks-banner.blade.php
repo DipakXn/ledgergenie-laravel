@@ -2,7 +2,7 @@
      QuickBooks Integration Banner Section Component
      Reference: Section 5 of Homepage
      ============================================================ --}}
-<section class="py-16 sm:py-20 bg-surface border-b border-slate-100 relative overflow-hidden">
+<section class="py-10 sm:py-12 lg:py-14 bg-surface border-b border-slate-100 relative overflow-hidden">
 
     {{-- Subtle mesh glow --}}
     <div class="absolute inset-0 bg-grid-pattern opacity-25 pointer-events-none" aria-hidden="true"></div>

@@ -2,14 +2,14 @@
      Smart Auto-Categorization Section Component
      Reference: Section 6 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-28 bg-white border-b border-slate-100">
+<section class="py-14 sm:py-16 lg:py-20 bg-white border-b border-slate-100">
     <x-ui.container size="xl">
         
         <x-ui.section-heading
             title="Smart Auto-Categorization Powered by Rule Engine"
             description="A powerful rule-driven categorization engine that understands transaction behavior and continuously adapts to your business. It learns from every correction, verification, and user-defined rule."
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         {{-- Interactive Visual Preview Table --}}

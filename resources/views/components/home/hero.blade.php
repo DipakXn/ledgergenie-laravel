@@ -2,7 +2,7 @@
      Hero Section Component (World-Class Enterprise SaaS Design)
      Reference: Section 1 of Homepage
      ============================================================ --}}
-<section class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-slate-50/50 to-white text-slate-900 pt-12 sm:pt-16 lg:pt-20 pb-16 lg:pb-24 border-b border-slate-200/60">
+<section class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-slate-50/50 to-white text-slate-900 pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 lg:pb-20 border-b border-slate-200/60">
 
     {{-- 1. Subtle & Smooth Ambient Brand Color Light Orbs (No Harsh Blobs) --}}
     {{-- Left Side: Soft Deep Blue Ambient Light --}}
@@ -107,7 +107,7 @@
             {{-- 2. Main Heading --}}
             <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.10] mb-6">
                 Ledger <span class="text-[#4caf50] font-black">Genie</span>
-                <span class="block text-gradient-blue mt-2">Intelligent Bookkeeping Automation</span>
+                <span class="block text-gradient-blue mt-2">AI-Powered Bookkeeping Automation</span>
             </h1>
 
             {{-- 3. Short Description --}}
@@ -178,7 +178,7 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold text-slate-900">99.8% Accuracy</p>
-                    <p class="text-[11px] text-slate-500 font-medium">AI Rule Engine Active</p>
+                    <p class="text-[11px] text-slate-500 font-medium">AI-Powered Automation</p>
                 </div>
             </div>
 
