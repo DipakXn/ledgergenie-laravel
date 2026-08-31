@@ -1,0 +1,47 @@
+{
+  "_alpine-CPMGgYH-.js": {
+    "file": "assets/alpine-CPMGgYH-.js",
+    "name": "alpine"
+  },
+  "_intl-tel-input-Cotys0Hu.js": {
+    "file": "assets/intl-tel-input-Cotys0Hu.js",
+    "name": "intl-tel-input",
+    "isDynamicEntry": true
+  },
+  "node_modules/intl-tel-input/dist/img/flags.webp": {
+    "file": "assets/flags-DjVgN9ag.webp",
+    "src": "node_modules/intl-tel-input/dist/img/flags.webp"
+  },
+  "node_modules/intl-tel-input/dist/img/flags@2x.webp": {
+    "file": "assets/flags@2x-QBzdwbZ8.webp",
+    "src": "node_modules/intl-tel-input/dist/img/flags@2x.webp"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-D7frvlh5.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/filament/admin/theme.css": {
+    "file": "assets/theme-B9cglzAk.css",
+    "src": "resources/css/filament/admin/theme.css",
+    "isEntry": true
+  },
+  "resources/css/pages/home.css": {
+    "file": "assets/home-CJdJnsOz.css",
+    "src": "resources/css/pages/home.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BGqLPmBM.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_alpine-CPMGgYH-.js"
+    ],
+    "dynamicImports": [
+      "_intl-tel-input-Cotys0Hu.js",
+      "_intl-tel-input-Cotys0Hu.js"
+    ]
+  }
+}
