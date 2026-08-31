@@ -66,22 +66,26 @@ class ManageWebsiteSettings extends Page
             'social_youtube'            => $settings['social_youtube']            ?? '',
 
             // General SEO Defaults
-            'seo_default_title'         => $settings['seo_default_title']         ?? 'LedgerGenie | Intelligent Bookkeeping Automation',
-            'seo_default_description'   => $settings['seo_default_description']   ?? 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync.',
+            'seo_default_title'         => $settings['seo_default_title']         ?? 'Ledger Genie | AI Bookkeeping Automation for CPA Firms and SMBs',
+            'seo_default_description'   => $settings['seo_default_description']   ?? 'Built for CPA firms and growing SMBs - Ledger Genie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Manage multiple clients effortlessly.',
             'seo_default_author'        => $settings['seo_default_author']        ?? 'LedgerGenie Team',
             'seo_default_publisher'     => $settings['seo_default_publisher']     ?? 'LedgerGenie',
             'seo_default_language'      => $settings['seo_default_language']      ?? 'en-US',
             'seo_default_charset'       => $settings['seo_default_charset']       ?? 'UTF-8',
             'seo_default_viewport'      => $settings['seo_default_viewport']      ?? 'width=device-width, initial-scale=1',
             'seo_theme_color'           => $settings['seo_theme_color']           ?? '#2e2e80',
+            'seo_xfn_profile'           => $settings['seo_xfn_profile']           ?? 'https://gmpg.org/xfn/11',
+            'seo_apple_mobile_web_app_title' => $settings['seo_apple_mobile_web_app_title'] ?? 'Ledger Genie',
 
             // Open Graph Defaults
-            'og_site_name'              => $settings['og_site_name']              ?? 'LedgerGenie',
+            'og_site_name'              => $settings['og_site_name']              ?? 'LedgerGenie.Ai',
             'og_locale'                 => $settings['og_locale']                 ?? 'en_US',
             'og_type'                   => $settings['og_type']                   ?? 'website',
             'og_image'                  => $getMediaRelPath('og_image'),
             'og_default_image_url'      => $settings['og_default_image_url']      ?? '',
             'og_default_image_alt'      => $settings['og_default_image_alt']      ?? 'LedgerGenie - Intelligent Bookkeeping Automation',
+            'og_image_width'            => $settings['og_image_width']            ?? '1200',
+            'og_image_height'           => $settings['og_image_height']           ?? '630',
 
             // Twitter Defaults
             'twitter_card_type'         => $settings['twitter_card_type']         ?? 'summary_large_image',
@@ -89,6 +93,11 @@ class ManageWebsiteSettings extends Page
             'twitter_creator'           => $settings['twitter_creator']           ?? '@ledgergenie',
             'twitter_image'             => $getMediaRelPath('twitter_image'),
             'twitter_default_image_url' => $settings['twitter_default_image_url'] ?? '',
+            'twitter_default_image_alt' => $settings['twitter_default_image_alt'] ?? '',
+            'twitter_label1'            => $settings['twitter_label1']            ?? 'Written by',
+            'twitter_data1'             => $settings['twitter_data1']             ?? 'ledgergenie_admin',
+            'twitter_label2'            => $settings['twitter_label2']            ?? 'Time to read',
+            'twitter_data2'             => $settings['twitter_data2']             ?? '9 minutes',
 
             // Robots Directives
             'robots_default_index'      => $settings['robots_default_index']      ?? 'index',
@@ -96,6 +105,14 @@ class ManageWebsiteSettings extends Page
             'robots_max_snippet'        => $settings['robots_max_snippet']        ?? '-1',
             'robots_max_video_preview'  => $settings['robots_max_video_preview']  ?? '-1',
             'robots_max_image_preview'  => $settings['robots_max_image_preview']  ?? 'large',
+
+            // Analytics & Scripts
+            'google_analytics_id'       => $settings['google_analytics_id']       ?? '',
+            'google_tag_manager_id'     => $settings['google_tag_manager_id']     ?? '',
+            'google_site_verification'  => $settings['google_site_verification']  ?? '',
+            'bing_site_verification'    => $settings['bing_site_verification']    ?? '',
+            'custom_head_code'          => $settings['custom_head_code']          ?? '',
+            'custom_body_end_code'      => $settings['custom_body_end_code']      ?? '',
         ]);
     }
 
@@ -253,6 +270,18 @@ class ManageWebsiteSettings extends Page
                                             ->label('Theme Color')
                                             ->default('#2e2e80')
                                             ->placeholder('#2e2e80'),
+
+                                        TextInput::make('seo_xfn_profile')
+                                            ->label('XFN Profile URL')
+                                            ->url()
+                                            ->default('https://gmpg.org/xfn/11')
+                                            ->helperText('Renders <link rel="profile">. Leave the live default unless you have a custom XFN profile.'),
+
+                                        TextInput::make('seo_apple_mobile_web_app_title')
+                                            ->label('Apple Mobile Web App Title')
+                                            ->maxLength(50)
+                                            ->default('Ledger Genie')
+                                            ->helperText('Used by iOS when the site is added to the Home Screen.'),
                                     ]),
                             ]),
 
@@ -265,7 +294,7 @@ class ManageWebsiteSettings extends Page
                                     ->schema([
                                         TextInput::make('og_site_name')
                                             ->label('OG Site Name')
-                                            ->default('LedgerGenie')
+                                            ->default('LedgerGenie.Ai')
                                             ->required(),
 
                                         TextInput::make('og_locale')
@@ -286,6 +315,18 @@ class ManageWebsiteSettings extends Page
                                         TextInput::make('og_default_image_alt')
                                             ->label('Default OG Image Alt Text')
                                             ->maxLength(255),
+
+                                        TextInput::make('og_image_width')
+                                            ->label('OG Image Width (px)')
+                                            ->numeric()
+                                            ->default(1200)
+                                            ->helperText('Used when the uploaded image dimensions cannot be detected. Live reference: 1264.'),
+
+                                        TextInput::make('og_image_height')
+                                            ->label('OG Image Height (px)')
+                                            ->numeric()
+                                            ->default(630)
+                                            ->helperText('Used when the uploaded image dimensions cannot be detected. Live reference: 842.'),
 
                                         FileUpload::make('og_image')
                                             ->label('Default Open Graph Image (1200x630)')
@@ -333,8 +374,32 @@ class ManageWebsiteSettings extends Page
 
                                         TextInput::make('twitter_default_image_url')
                                             ->label('Direct Twitter Image URL (Fallback)')
-                                            ->url()
-                                            ->columnSpanFull(),
+                                            ->url(),
+
+                                        TextInput::make('twitter_default_image_alt')
+                                            ->label('Twitter Image Alt Text')
+                                            ->maxLength(255)
+                                            ->helperText('Falls back to the Open Graph image alt text when empty.'),
+
+                                        TextInput::make('twitter_label1')
+                                            ->label('Twitter Label 1')
+                                            ->maxLength(50)
+                                            ->default('Written by'),
+
+                                        TextInput::make('twitter_data1')
+                                            ->label('Twitter Data 1')
+                                            ->maxLength(100)
+                                            ->default('ledgergenie_admin'),
+
+                                        TextInput::make('twitter_label2')
+                                            ->label('Twitter Label 2')
+                                            ->maxLength(50)
+                                            ->default('Time to read'),
+
+                                        TextInput::make('twitter_data2')
+                                            ->label('Twitter Data 2')
+                                            ->maxLength(100)
+                                            ->default('9 minutes'),
                                     ]),
                             ]),
 
@@ -383,6 +448,74 @@ class ManageWebsiteSettings extends Page
                                             ])
                                             ->default('large')
                                             ->columnSpanFull(),
+                                    ]),
+                            ]),
+
+                        // TAB 5: ANALYTICS & SCRIPTS
+                        Tab::make('Analytics & Scripts')
+                            ->icon('heroicon-o-chart-bar')
+                            ->schema([
+                                Section::make('Analytics & Verification')
+                                    ->description('Tracking IDs and search-engine verification tokens used on the public website')
+                                    ->columns(2)
+                                    ->schema([
+                                        TextInput::make('google_analytics_id')
+                                            ->label('Google Analytics ID')
+                                            ->placeholder('G-XXXXXXXXXX')
+                                            ->maxLength(40)
+                                            ->rules(['nullable', 'regex:/^(?:G-[A-Z0-9]+|UA-\\d+-\\d+)?$/i'])
+                                            ->validationMessages([
+                                                'regex' => 'Enter a valid Google Analytics ID such as G-XXXXXXXXXX.',
+                                            ])
+                                            ->helperText('Used for Google Analytics tracking.'),
+
+                                        TextInput::make('google_tag_manager_id')
+                                            ->label('Google Tag Manager ID')
+                                            ->placeholder('GTM-XXXXXXX')
+                                            ->maxLength(40)
+                                            ->rules(['nullable', 'regex:/^(?:GTM-[A-Z0-9]+)?$/i'])
+                                            ->validationMessages([
+                                                'regex' => 'Enter a valid Google Tag Manager ID such as GTM-XXXXXXX.',
+                                            ])
+                                            ->helperText('Used for Google Tag Manager integration.'),
+
+                                        TextInput::make('google_site_verification')
+                                            ->label('Google Site Verification')
+                                            ->placeholder('Verification token only')
+                                            ->maxLength(255)
+                                            ->helperText('Content value for the google-site-verification meta tag.'),
+
+                                        TextInput::make('bing_site_verification')
+                                            ->label('Bing Site Verification')
+                                            ->placeholder('Verification token only')
+                                            ->maxLength(255)
+                                            ->helperText('Content value for the msvalidate.01 meta tag.'),
+                                    ]),
+
+                                Section::make('Global Scripts')
+                                    ->description('Custom code injected on every public frontend page. Admin panel is not affected.')
+                                    ->schema([
+                                        Textarea::make('custom_head_code')
+                                            ->label('Custom Head Code')
+                                            ->rows(10)
+                                            ->maxLength(65535)
+                                            ->columnSpanFull()
+                                            ->extraInputAttributes([
+                                                'class' => 'font-mono text-sm',
+                                                'spellcheck' => 'false',
+                                            ])
+                                            ->helperText('Injected into every page <head>. Use carefully.'),
+
+                                        Textarea::make('custom_body_end_code')
+                                            ->label('Custom Body End Code')
+                                            ->rows(10)
+                                            ->maxLength(65535)
+                                            ->columnSpanFull()
+                                            ->extraInputAttributes([
+                                                'class' => 'font-mono text-sm',
+                                                'spellcheck' => 'false',
+                                            ])
+                                            ->helperText('Injected immediately before </body> on every frontend page. Use carefully.'),
                                     ]),
                             ]),
                     ]),
@@ -446,23 +579,39 @@ class ManageWebsiteSettings extends Page
             'seo_default_charset'       => 'seo',
             'seo_default_viewport'      => 'seo',
             'seo_theme_color'           => 'seo',
+            'seo_xfn_profile'           => 'seo',
+            'seo_apple_mobile_web_app_title' => 'seo',
 
             'og_site_name'              => 'seo',
             'og_locale'                 => 'seo',
             'og_type'                   => 'seo',
             'og_default_image_url'      => 'seo',
             'og_default_image_alt'      => 'seo',
+            'og_image_width'            => 'seo',
+            'og_image_height'           => 'seo',
 
             'twitter_card_type'         => 'seo',
             'twitter_site'              => 'seo',
             'twitter_creator'           => 'seo',
             'twitter_default_image_url' => 'seo',
+            'twitter_default_image_alt' => 'seo',
+            'twitter_label1'            => 'seo',
+            'twitter_data1'             => 'seo',
+            'twitter_label2'            => 'seo',
+            'twitter_data2'             => 'seo',
 
             'robots_default_index'      => 'seo',
             'robots_default_follow'     => 'seo',
             'robots_max_snippet'        => 'seo',
             'robots_max_video_preview'  => 'seo',
             'robots_max_image_preview'  => 'seo',
+
+            'google_analytics_id'       => 'analytics',
+            'google_tag_manager_id'     => 'analytics',
+            'google_site_verification'  => 'analytics',
+            'bing_site_verification'    => 'analytics',
+            'custom_head_code'          => 'analytics',
+            'custom_body_end_code'      => 'analytics',
         ];
 
         foreach ($settingsMap as $key => $group) {

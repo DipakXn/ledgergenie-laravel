@@ -16,6 +16,8 @@ class SeoData
         public ?string $publisher = null,
         public string $language = 'en-US',
         public ?string $themeColor = null,
+        public ?string $xfnProfile = 'https://gmpg.org/xfn/11',
+        public ?string $appleMobileWebAppTitle = null,
 
         // Open Graph Metadata
         public string $ogTitle = '',
@@ -39,6 +41,11 @@ class SeoData
         public string $twitterImage = '',
         public ?string $twitterSite = null,
         public ?string $twitterCreator = null,
+        public ?string $twitterImageAlt = null,
+        public ?string $twitterLabel1 = null,
+        public ?string $twitterData1 = null,
+        public ?string $twitterLabel2 = null,
+        public ?string $twitterData2 = null,
 
         // Article Timestamps
         public ?string $articlePublishedTime = null,

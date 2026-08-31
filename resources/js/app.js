@@ -25,17 +25,31 @@ Alpine.store('nav', {
     },
 });
 
-// Header scroll effect
+// Header scroll effect: navy over the hero, white once the hero is left
 Alpine.data('stickyHeader', () => ({
     scrolled: false,
+    hasHero: false,
+
+    get isOverHero() {
+        return this.hasHero && !this.scrolled;
+    },
 
     init() {
+        this.hero = document.getElementById('site-hero');
+        this.hasHero = Boolean(this.hero);
         this.handleScroll();
         window.addEventListener('scroll', () => this.handleScroll(), { passive: true });
+        window.addEventListener('resize', () => this.handleScroll(), { passive: true });
     },
 
     handleScroll() {
-        this.scrolled = window.scrollY > 20;
+        if (!this.hero) {
+            this.scrolled = true;
+            return;
+        }
+
+        const headerHeight = this.$el.offsetHeight || 80;
+        this.scrolled = this.hero.getBoundingClientRect().bottom <= headerHeight;
     },
 }));
 

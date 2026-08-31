@@ -25,6 +25,7 @@ use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages;
 use App\Models\Page;
+use App\Support\PageTemplates;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -60,15 +61,51 @@ class PageResource extends Resource
                                             ->required()
                                             ->maxLength(255)
                                             ->live(onBlur: true)
-                                            ->afterStateUpdated(fn (string $operation, $state, Set $set) => 
-                                                $operation === 'create' ? $set('slug', Str::slug($state)) : null
-                                            ),
+                                            ->afterStateUpdated(function (string $operation, $state, Set $set, Get $get): void {
+                                                if ($operation !== 'create') {
+                                                    return;
+                                                }
+
+                                                $set('slug', Str::slug($state));
+
+                                                if (blank($get('template'))) {
+                                                    $key = PageTemplates::keyForSlug(Str::slug($state));
+                                                    if ($key) {
+                                                        $set('template', $key);
+                                                    }
+                                                }
+                                            }),
 
                                         TextInput::make('slug')
                                             ->required()
                                             ->maxLength(255)
                                             ->unique(ignoreRecord: true)
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (string $operation, $state, Set $set, Get $get): void {
+                                                if ($operation !== 'create' || filled($get('template'))) {
+                                                    return;
+                                                }
+
+                                                $key = PageTemplates::keyForSlug($state);
+                                                if ($key) {
+                                                    $set('template', $key);
+                                                }
+                                            })
                                             ->helperText('The URL slug (e.g. "pricing" or "why-us"). Use "/" for the homepage.'),
+
+                                        Select::make('template')
+                                            ->label('Template')
+                                            ->options(fn () => PageTemplates::options())
+                                            ->required()
+                                            ->searchable()
+                                            ->native(false)
+                                            ->live()
+                                            ->helperText(function (Get $get): string {
+                                                $description = PageTemplates::descriptionFor($get('template'));
+                                                $suffix = $description ? " {$description}" : '';
+
+                                                return 'Frontend content lives in this Blade template, not in the database.'.$suffix.' Add new templates in config/page-templates.php and resources/views/pages/.';
+                                            }),
 
                                         SpatieMediaLibraryFileUpload::make('featured_image')
                                             ->label('Featured Image')
@@ -118,7 +155,7 @@ class PageResource extends Resource
                                             ->label('Meta Title (Override)')
                                             ->maxLength(255)
                                             ->placeholder('Inherits from page title / Website Settings')
-                                            ->helperText('Leave empty to inherit default title from Website Settings.'),
+                                            ->helperText('Also used for og:title and twitter:title. Leave empty to inherit the global default.'),
 
                                         Select::make('robots_meta')
                                             ->label('Robots Meta (Override)')
@@ -130,7 +167,7 @@ class PageResource extends Resource
                                             ])
                                             ->placeholder('Inherits global robots settings')
                                             ->nullable()
-                                            ->helperText('Leave empty to inherit global directives from Website Settings.'),
+                                            ->helperText('Index/follow override. Global max-snippet, max-image-preview, and max-video-preview from Website Settings are always appended.'),
 
                                         TextInput::make('canonical_url')
                                             ->label('Canonical URL (Override)')
@@ -138,7 +175,7 @@ class PageResource extends Resource
                                             ->maxLength(255)
                                             ->placeholder('Defaults to current request URL')
                                             ->columnSpanFull()
-                                            ->helperText('Specify only if canonical URL differs from the actual page URL.'),
+                                            ->helperText('Specify only if canonical URL differs from the actual page URL. Also used as og:url.'),
 
                                         Textarea::make('meta_description')
                                             ->label('Meta Description (Override)')
@@ -146,7 +183,7 @@ class PageResource extends Resource
                                             ->rows(3)
                                             ->placeholder('Inherits default description from Website Settings')
                                             ->columnSpanFull()
-                                            ->helperText('Leave empty to inherit default meta description from Website Settings.'),
+                                            ->helperText('Also used for og:description and twitter:description. Leave empty to inherit the global default.'),
 
                                         SpatieMediaLibraryFileUpload::make('og_image')
                                             ->label('Open Graph (Social Share) Image Override')
@@ -157,14 +194,14 @@ class PageResource extends Resource
                                             ->downloadable()
                                             ->openable()
                                             ->columnSpanFull()
-                                            ->helperText('Custom social share image (recommended 1200x630px). Inherits global OG image if empty.'),
+                                            ->helperText('Custom social share image for og:image and twitter:image. Width/height are detected from the file. Inherits the global OG image if empty.'),
 
                                         Textarea::make('schema_markup')
                                             ->label('Custom JSON-LD Schema / Script Markup')
                                             ->placeholder('<script type="application/ld+json">...</script>')
                                             ->rows(5)
                                             ->columnSpanFull()
-                                            ->helperText('Page-specific JSON-LD structured data. Appended alongside global Organization schema.'),
+                                            ->helperText('Page-specific JSON-LD structured data. Appended alongside global Organization schema. Article published/modified times are taken from the Publishing tab (published_at) and last updated timestamp.'),
                                     ]),
                             ]),
                     ]),
@@ -190,6 +227,19 @@ class PageResource extends Resource
                     ->sortable()
                     ->badge()
                     ->color('gray'),
+
+                TextColumn::make('template')
+                    ->label('Template')
+                    ->badge()
+                    ->color('info')
+                    ->formatStateUsing(function (?string $state): string {
+                        if (! filled($state)) {
+                            return '—';
+                        }
+
+                        return PageTemplates::options()[$state] ?? Str::headline($state);
+                    })
+                    ->sortable(),
 
                 TextColumn::make('status')
                     ->badge()
@@ -218,6 +268,8 @@ class PageResource extends Resource
                         'published' => 'Published',
                         'scheduled' => 'Scheduled',
                     ]),
+                SelectFilter::make('template')
+                    ->options(fn () => PageTemplates::options()),
             ])
             ->recordActions([
                 EditAction::make(),

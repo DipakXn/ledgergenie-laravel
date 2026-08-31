@@ -20,10 +20,19 @@ class SeoServiceTest extends TestCase
         $this->assertEquals('UTF-8', $seoData->charset);
         $this->assertEquals('width=device-width, initial-scale=1', $seoData->viewport);
         $this->assertEquals('en-US', $seoData->language);
-        $this->assertStringContainsString('LedgerGenie', $seoData->title);
+        $this->assertStringContainsString('Ledger Genie', $seoData->title);
         $this->assertEquals('website', $seoData->ogType);
         $this->assertEquals('summary_large_image', $seoData->twitterCard);
         $this->assertStringContainsString('index, follow', $seoData->robots);
+        $this->assertStringContainsString('max-snippet:-1', $seoData->robots);
+        $this->assertStringContainsString('max-video-preview:-1', $seoData->robots);
+        $this->assertStringContainsString('max-image-preview:large', $seoData->robots);
+        $this->assertEquals('https://gmpg.org/xfn/11', $seoData->xfnProfile);
+        $this->assertEquals('Ledger Genie', $seoData->appleMobileWebAppTitle);
+        $this->assertEquals('Written by', $seoData->twitterLabel1);
+        $this->assertEquals('ledgergenie_admin', $seoData->twitterData1);
+        $this->assertEquals('Time to read', $seoData->twitterLabel2);
+        $this->assertEquals('9 minutes', $seoData->twitterData2);
     }
 
     public function test_seo_service_uses_website_settings_as_priority_2_fallback()
@@ -58,6 +67,39 @@ class SeoServiceTest extends TestCase
         $this->assertStringContainsString('Specific Page Meta Title', $seoData->title);
         $this->assertEquals('Specific Page Meta Description', $seoData->description);
         $this->assertEquals('https://example.com/custom-page/', $seoData->canonical);
-        $this->assertEquals('noindex, nofollow', $seoData->robots);
+        $this->assertStringContainsString('noindex, nofollow', $seoData->robots);
+        $this->assertStringContainsString('max-snippet:-1', $seoData->robots);
+        $this->assertStringContainsString('max-image-preview:large', $seoData->robots);
+    }
+
+    public function test_format_title_does_not_duplicate_brand_when_spacing_differs(): void
+    {
+        WebsiteSetting::set('site_name', 'LedgerGenie', 'general');
+
+        $seoService = new SeoService();
+        $seoData = $seoService->generate(null, [
+            'title' => 'Ledger Genie | AI Bookkeeping Automation for CPA Firms and SMBs',
+        ]);
+
+        $this->assertEquals(
+            'Ledger Genie | AI Bookkeeping Automation for CPA Firms and SMBs',
+            $seoData->title
+        );
+        $this->assertEquals($seoData->title, $seoData->ogTitle);
+        $this->assertEquals($seoData->title, $seoData->twitterTitle);
+    }
+
+    public function test_relative_og_and_twitter_image_paths_are_converted_to_absolute_urls(): void
+    {
+        $seoService = new SeoService();
+        $seoData = $seoService->generate(null, [
+            'og_image' => '/uploads/seo/og-images/share.webp',
+            'twitter_image' => '/uploads/seo/social-share/share.webp',
+        ]);
+
+        $this->assertStringStartsWith('http', $seoData->ogImage);
+        $this->assertStringContainsString('/uploads/seo/og-images/share.webp', $seoData->ogImage);
+        $this->assertStringStartsWith('http', $seoData->twitterImage);
+        $this->assertStringContainsString('/uploads/seo/social-share/share.webp', $seoData->twitterImage);
     }
 }

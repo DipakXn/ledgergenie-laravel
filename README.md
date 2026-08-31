@@ -24,6 +24,7 @@
 - [Project Structure](#project-structure)
 - [Dashboard Overview](#dashboard-overview)
 - [Testing](#testing)
+- [Database Safeguard](#database-safeguard)
 - [Performance](#performance)
 - [Development Guidelines](#development-guidelines)
 - [Future Scalability](#future-scalability)
@@ -261,7 +262,7 @@ Uploads use a dedicated `media` filesystem disk (not the default `public` disk):
 
 ### Requirements
 
-- PHP **8.2+** with: `mbstring`, `openssl`, `pdo_mysql`, `gd` or `imagick`, `intl`, `xml`, `curl`, `bcmath`, `fileinfo`, `zip`
+- PHP **8.2+** with: `mbstring`, `openssl`, `pdo_mysql`, `pdo_sqlite` (required for PHPUnit), `gd` or `imagick`, `intl`, `xml`, `curl`, `bcmath`, `fileinfo`, `zip`
 - Composer **2.x**
 - Node.js **18+** & npm
 - MySQL **8.0+** (or MariaDB 10.6+)
@@ -293,10 +294,13 @@ php artisan key:generate
 
 **5. Configure `.env`** — see [Configuration](#configuration)
 
-**6. Run migrations**
+**6. Run migrations** *(additive only — never `migrate:fresh` / `migrate:refresh` / `db:wipe`)*
 ```bash
 php artisan migrate
 ```
+
+> [!CAUTION]
+> Local, staging, and production data is **protected**. Do not reset, wipe, truncate, or drop it. See [Database Safeguard](#database-safeguard).
 
 **7. Create the storage symlink** *(for Laravel’s `public` disk; Spatie media uses `public/uploads` separately)*
 ```bash
@@ -383,16 +387,22 @@ RECAPTCHA_SECRET_KEY=your_recaptcha_secret_key
 > [!NOTE]
 > If `RECAPTCHA_SECRET_KEY` is blank, verification is bypassed for local development. Forms still work.
 
-### Queue, Cache & Session
+### Session, Cache & Queue
 ```env
-QUEUE_CONNECTION=database
-CACHE_STORE=database
 SESSION_DRIVER=database
-SESSION_ENCRYPT=false
+SESSION_LIFETIME=120
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+QUEUE_FAILED_DRIVER=database-uuids
+QUEUE_MONITOR_MAX=100
 ```
 
+These defaults work for Local, Staging, and Production. Required tables (`sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`) are created by the Laravel 12 migrations already in `database/migrations/`.
+
+`QUEUE_MONITOR_MAX` is the threshold for `php artisan queue:monitor` (scheduled every minute). If the database queue exceeds this many waiting jobs, Laravel dispatches a `QueueBusy` event.
+
 > [!TIP]
-> In production, prefer Redis for `QUEUE_CONNECTION` and `CACHE_STORE` when available.
+> Redis may replace `CACHE_STORE` / `QUEUE_CONNECTION` later if it is available. Keep `SESSION_DRIVER=database` unless you intentionally move sessions.
 
 ### Media & Filesystem
 ```env
@@ -561,7 +571,7 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 
 ## Testing
 
-PHPUnit feature and unit tests cover core behaviours:
+PHPUnit feature and unit tests cover core behaviours. Tests are **hard-locked** to an isolated in-memory SQLite database (`sqlite_testing`) and must never use local, staging, or production MySQL. See [Database Safeguard](#database-safeguard).
 
 ```bash
 php artisan test
@@ -582,6 +592,50 @@ Before opening a PR, also format with Pint:
 ```bash
 ./vendor/bin/pint
 ```
+
+---
+
+## Database Safeguard
+
+Existing **local**, **staging**, and **production** database data is treated as protected and must never be deleted, truncated, reset, dropped, or overwritten by agents, scripts, or “recommended” package commands.
+
+### Rules
+
+1. **Never** run destructive Artisan or SQL commands against application databases, including:
+   - `php artisan migrate:fresh`
+   - `php artisan migrate:refresh`
+   - `php artisan migrate:reset`
+   - `php artisan db:wipe`
+   - `php artisan db:seed` (or `--seed`) when it may overwrite existing rows
+   - `TRUNCATE`, `DROP TABLE`, `DROP DATABASE`, or equivalent
+2. **Never** point PHPUnit / Feature tests at the application database, staging, or production.
+3. Tests **must** use the isolated `sqlite_testing` connection (`:memory:`, configured in `phpunit.xml`) or a dedicated `*_test` / `*_testing` database on localhost.
+4. **Never** change `.env` database credentials automatically (`DB_CONNECTION`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL`).
+5. Additive `php artisan migrate` still requires **explicit approval** before an agent runs it, because it changes schema.
+6. Laravel, Filament, Spatie, or other package docs that suggest `migrate:fresh` / seeders do **not** override this policy. Stop and ask first.
+7. Prefer read-only verification: `php artisan migrate:status`, `php artisan db:show`, `php artisan db:table`, `SELECT`.
+
+### How tests stay isolated
+
+| Layer | What it does |
+|---|---|
+| `phpunit.xml` | Forces `APP_ENV=testing`, `DB_CONNECTION=sqlite_testing`, `DB_DATABASE=:memory:`, empty `DB_URL` (`force="true"` so shell/.env cannot leak) |
+| `config/database.php` → `sqlite_testing` | Hardcoded `:memory:` SQLite; ignores `.env` `DB_DATABASE` / `DB_URL` |
+| `tests/bootstrap.php` | Aborts PHPUnit before Laravel boots if the process env is not an isolated test DB |
+| `tests/TestCase.php` | Aborts **before** `RefreshDatabase` if the resolved connection is not isolated |
+| `.cursor/rules/database-safeguard.mdc` | Persistent Cursor agent rule (always apply) |
+
+`RefreshDatabase` in Feature tests is safe **only** because it runs against the in-memory test database, not MySQL.
+
+### Forbidden vs allowed
+
+| Forbidden | Allowed (read-only or isolated) |
+|---|---|
+| `migrate:fresh`, `migrate:refresh`, `db:wipe` | `php artisan migrate:status` |
+| Seeding production/staging/local app data | `php artisan test` / `vendor/bin/phpunit` (uses `sqlite_testing`) |
+| Tests using `.env` MySQL (`ledgergenie`) | Isolated `*_test` database on `127.0.0.1` only, if explicitly configured |
+
+If a required operation could modify or delete existing data, **stop and get explicit approval** before running it.
 
 ---
 
@@ -626,6 +680,7 @@ Before opening a PR, also format with Pint:
 - PSR-4 / PSR-12 via **Laravel Pint**
 - Validate in Form Request classes, not controllers
 - Custom rules in `app/Rules/` implementing `ValidationRule`
+- Follow the [Database Safeguard](#database-safeguard): never wipe local/staging/production data; tests stay on isolated SQLite
 
 ### Architecture Notes
 - **Single responsibility** — `SeoService`, `RecaptchaService`, `LogParserService`, `MediaHelper`
@@ -668,7 +723,7 @@ Polymorphic contracts in `app/Modules/Common/Contracts/` are intended for shared
    git checkout -b feature/your-feature-name
    ```
 
-2. Format and test:
+2. Format and test (tests use isolated SQLite; never `migrate:fresh` against app databases):
    ```bash
    ./vendor/bin/pint
    php artisan test

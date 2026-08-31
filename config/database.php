@@ -42,6 +42,19 @@ return [
             'synchronous' => null,
         ],
 
+        /*
+        | Isolated PHPUnit connection. Database path is hardcoded to :memory:
+        | so tests cannot inherit DB_DATABASE / DB_URL from .env (local,
+        | staging, or production). Do not point this connection at MySQL.
+        */
+        'sqlite_testing' => [
+            'driver' => 'sqlite',
+            'url' => null,
+            'database' => ':memory:',
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),

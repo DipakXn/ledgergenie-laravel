@@ -7,7 +7,7 @@
     {{-- Decorative Ambient Light Glows --}}
     <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-green/10 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
     <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-blue/10 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute inset-0 bg-grid-pattern opacity-20 pointer-events-none" style="mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-grid-pattern opacity-20 pointer-events-none home-lead-grid-mask" aria-hidden="true"></div>
 
     <x-ui.container size="xl" class="relative z-10">
         

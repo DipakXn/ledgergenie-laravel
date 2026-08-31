@@ -2,27 +2,40 @@
      Header Component
      Props: none (reads global state from Alpine store)
      ============================================================ --}}
+@php
+    $startsOverHero = request()->routeIs('home');
+@endphp
 <header
     x-data="stickyHeader"
-    :class="scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm border-gray-200/80' : 'bg-white/80 backdrop-blur-sm border-gray-100/60'"
-    class="fixed top-0 left-0 right-0 z-40 border-b border-gray-100/60 bg-white/80 backdrop-blur-sm transition-all duration-300 ease-in-out"
+    :class="isOverHero
+        ? 'site-header--over-hero lg-navy-gradient border-white/10'
+        : 'site-header--solid bg-white shadow-sm border-gray-200/80'"
+    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out {{ $startsOverHero ? 'site-header--over-hero lg-navy-gradient border-white/10' : 'site-header--solid bg-white border-gray-200/80' }}"
     role="banner"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 lg:h-20">
 
-            {{-- Logo --}}
+            {{-- Logo: white on transparent over the hero; branded colors on the white header --}}
             <div class="flex-shrink-0 w-44 sm:w-52 lg:w-60 flex items-center">
-                <a href="{{ route('home') }}" class="inline-flex items-center min-w-[150px] sm:min-w-[180px] lg:min-w-[200px] h-10 sm:h-12 lg:h-14" aria-label="LedgerGenie Home">
-                    @php 
+                <a href="{{ route('home') }}" class="inline-flex items-center min-w-[150px] sm:min-w-[180px] lg:min-w-[200px] h-10 sm:h-12 lg:h-14 bg-transparent" aria-label="LedgerGenie Home">
+                    @php
                         $logoUrl = setting('logo_url', '');
                     @endphp
                     @if($logoUrl)
-                        <img src="{{ $logoUrl }}" alt="{{ setting('site_name', 'LedgerGenie') }}" class="h-10 sm:h-12 lg:h-14 w-auto object-contain" width="200" height="56" fetchpriority="high" decoding="async">
+                        <img
+                            src="{{ $logoUrl }}"
+                            alt="{{ setting('site_name', 'LedgerGenie') }}"
+                            class="h-10 sm:h-12 lg:h-14 w-auto object-contain bg-transparent transition-[filter] duration-300 {{ $startsOverHero ? 'brightness-0 invert' : '' }}"
+                            :class="isOverHero ? 'brightness-0 invert' : 'brightness-100 invert-0'"
+                            width="200"
+                            height="56"
+                            fetchpriority="high"
+                            decoding="async"
+                        >
                     @else
-                        {{-- Inline SVG wordmark fallback --}}
-                        <div class="flex items-center gap-1 font-display font-bold text-xl tracking-tight select-none">
-                            <span class="text-brand-blue">Ledger</span><span class="text-brand-green">Genie</span>
+                        <div class="flex items-center gap-1 font-display font-bold text-xl tracking-tight select-none bg-transparent">
+                            <span class="transition-colors duration-300 {{ $startsOverHero ? 'text-white' : 'text-brand-blue' }}" :class="isOverHero ? 'text-white' : '!text-brand-blue'">Ledger</span><span class="text-brand-green">Genie</span>
                         </div>
                     @endif
                 </a>
@@ -40,6 +53,7 @@
                     variant="primary"
                     size="sm"
                     @click="$dispatch('open-sign-in-modal')"
+                    ::class="isOverHero ? '!bg-white/10 !text-white !border-white/35 hover:!bg-white/20 hover:!border-white/50 shadow-none' : ''"
                 >
                     Start Now
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 20 20" aria-hidden="true">
@@ -52,7 +66,8 @@
             <button
                 type="button"
                 @click="$store.nav.toggle()"
-                class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors"
+                class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg transition-colors {{ $startsOverHero ? 'text-white hover:bg-white/10' : 'text-gray-700 hover:bg-gray-100' }}"
+                :class="isOverHero ? 'text-white hover:bg-white/10' : 'text-gray-700 hover:bg-gray-100'"
                 :aria-expanded="$store.nav.mobileOpen"
                 aria-controls="mobile-menu"
                 aria-label="Toggle navigation menu"

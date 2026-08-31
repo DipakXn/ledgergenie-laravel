@@ -1,6 +1,19 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
+
+function pageCssEntries() {
+    const dir = 'resources/css/pages';
+
+    if (!existsSync(dir)) {
+        return [];
+    }
+
+    return readdirSync(dir)
+        .filter((file) => file.endsWith('.css'))
+        .map((file) => `${dir}/${file}`);
+}
 
 export default defineConfig({
     plugins: [
@@ -8,7 +21,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
-                'resources/css/filament/admin/theme.css'
+                'resources/css/filament/admin/theme.css',
+                ...pageCssEntries(),
             ],
             refresh: true,
         }),
@@ -18,6 +32,7 @@ export default defineConfig({
         target: 'esnext',
         minify: 'esbuild',
         cssCodeSplit: true,
+        cssMinify: true,
         chunkSizeWarningLimit: 1000,
         esbuild: {
             drop: ['console', 'debugger'],

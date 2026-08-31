@@ -86,7 +86,7 @@ return [
     */
 
     'batching' => [
-        'database' => env('DB_CONNECTION', 'sqlite'),
+        'database' => env('DB_CONNECTION', 'mysql'),
         'table' => 'job_batches',
     ],
 
@@ -105,8 +105,24 @@ return [
 
     'failed' => [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
-        'database' => env('DB_CONNECTION', 'sqlite'),
+        'database' => env('DB_CONNECTION', 'mysql'),
         'table' => 'failed_jobs',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Queue Monitor
+    |--------------------------------------------------------------------------
+    |
+    | The queue:monitor scheduler command dispatches a QueueBusy event when
+    | a watched queue exceeds this many waiting jobs. Used by Local,
+    | Staging, and Production via QUEUE_MONITOR_MAX.
+    |
+    */
+
+    'monitor' => [
+        'max' => (int) env('QUEUE_MONITOR_MAX', 100),
+        'queues' => env('QUEUE_MONITOR_QUEUES', 'database:default'),
     ],
 
 ];

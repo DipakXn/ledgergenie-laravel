@@ -22,6 +22,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
+use App\Filament\Auth\Pages\Login;
 use App\Filament\Widgets\AnalyticsOverviewWidget;
 use App\Filament\Widgets\LeadsOverviewChart;
 use App\Filament\Widgets\DailyVisitorsChart;
@@ -36,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('lg-admin')
-            ->login()
+            ->login(Login::class)
             ->brandName('LedgerGenie')
             ->brandLogo(fn () => view('components.ledgergenie-brand'))
             ->brandLogoHeight('2.25rem')
