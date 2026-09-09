@@ -7,10 +7,11 @@
 @endphp
 <header
     x-data="stickyHeader"
-    :class="isOverHero
-        ? 'site-header--over-hero lg-navy-gradient border-white/10'
-        : 'site-header--solid bg-white shadow-sm border-gray-200/80'"
-    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out {{ $startsOverHero ? 'site-header--over-hero lg-navy-gradient border-white/10' : 'site-header--solid bg-white border-gray-200/80' }}"
+    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out {{ $startsOverHero ? 'lg-navy-gradient border-white/10' : 'site-header--solid bg-white border-gray-200/80' }}"
+    :class="{
+        'site-header--over-hero lg-navy-gradient border-white/10': isOverHero,
+        'site-header--solid bg-white shadow-sm border-gray-200/80': ! isOverHero
+    }"
     role="banner"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -53,7 +54,9 @@
                     variant="primary"
                     size="sm"
                     @click="$dispatch('open-sign-in-modal')"
-                    ::class="isOverHero ? '!bg-white/10 !text-white !border-white/35 hover:!bg-white/20 hover:!border-white/50 shadow-none' : ''"
+                    ::class="isOverHero
+                        ? '!bg-white/10 !text-white !border-white/35 hover:!bg-white/20 hover:!border-white/50 shadow-none'
+                        : '!bg-brand-blue !text-white !border-transparent hover:!bg-brand-blue-dark'"
                 >
                     Start Now
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 20 20" aria-hidden="true">
@@ -67,7 +70,7 @@
                 type="button"
                 @click="$store.nav.toggle()"
                 class="lg:hidden inline-flex items-center justify-center p-2 rounded-lg transition-colors {{ $startsOverHero ? 'text-white hover:bg-white/10' : 'text-gray-700 hover:bg-gray-100' }}"
-                :class="isOverHero ? 'text-white hover:bg-white/10' : 'text-gray-700 hover:bg-gray-100'"
+                :class="isOverHero ? 'text-white hover:bg-white/10' : '!text-gray-700 hover:!bg-gray-100'"
                 :aria-expanded="$store.nav.mobileOpen"
                 aria-controls="mobile-menu"
                 aria-label="Toggle navigation menu"
