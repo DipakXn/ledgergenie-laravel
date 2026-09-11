@@ -412,24 +412,6 @@
                         </template>
                     </div>
 
-                    {{-- Preferred Date --}}
-                    <div>
-                        <label for="modal_date" class="block text-sm font-medium text-gray-800 mb-1.5">
-                            Preferred Date <span class="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="date"
-                            id="modal_date"
-                            x-model="form.preferredDate"
-                            :min="minDate"
-                            @change="clearError('preferred_date')"
-                            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
-                        >
-                        <template x-if="errors.preferred_date">
-                            <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.preferred_date[0]"></p>
-                        </template>
-                    </div>
-
                     {{-- Step 1 Next Button --}}
                     <div class="pt-4">
                         <button
@@ -503,12 +485,19 @@
                         </div>
 
                         {{-- Contact Number (using intl-tel-input component UI) --}}
-                        <x-ui.phone
-                            name="modal_phone"
-                            id="modal_phone"
-                            label="Contact Number"
-                            placeholder="+1 (555) 000-0000"
-                        />
+                        <div>
+                            <x-ui.phone
+                                name="modal_phone"
+                                id="modal_phone"
+                                label="Contact Number"
+                                placeholder="+1 (555) 000-0000"
+                                x-on:input="clearError('phone')"
+                                x-on:change="clearError('phone')"
+                            />
+                            <template x-if="errors.phone">
+                                <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.phone[0]"></p>
+                            </template>
+                        </div>
                     </div>
 
                     {{-- Message / Special Instructions --}}
@@ -605,7 +594,7 @@
                     </h3>
 
                     <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
-                        Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out on your preferred date!
+                        Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!
                     </p>
 
                     <div class="bg-indigo-50/40 border border-indigo-200/80 rounded-2xl p-4 text-left text-xs text-gray-700 space-y-2 max-w-md mx-auto">
@@ -616,10 +605,6 @@
                         <div class="flex justify-between">
                             <span class="text-gray-500 font-medium">User Type:</span>
                             <span class="font-semibold" x-text="form.userType"></span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-500 font-medium">Preferred Date:</span>
-                            <span class="font-semibold" x-text="form.preferredDate"></span>
                         </div>
                     </div>
 
@@ -641,14 +626,11 @@
 
 <script>
 function signInModal() {
-    const today = new Date().toISOString().split('T')[0];
-
     return {
         open: false,
         step: 1,
         loading: false,
         serverError: '',
-        minDate: today,
         errors: {},
         recaptchaWidgetId: null,
         recaptchaToken: '',
@@ -710,7 +692,6 @@ function signInModal() {
             region: '',
             userType: 'CPA',
             plan: '',
-            preferredDate: today,
             name: '',
             email: '',
             company: '',
@@ -726,8 +707,7 @@ function signInModal() {
         get canGoNext() {
             return this.form.region.trim() !== '' &&
                    this.form.userType.trim() !== '' &&
-                   this.form.plan.trim() !== '' &&
-                   this.form.preferredDate.trim() !== '';
+                   this.form.plan.trim() !== '';
         },
 
         get canSubmit() {
@@ -781,7 +761,6 @@ function signInModal() {
                 region: '',
                 userType: 'CPA',
                 plan: '',
-                preferredDate: today,
                 name: '',
                 email: '',
                 company: '',
@@ -832,7 +811,6 @@ function signInModal() {
                 region: this.form.region,
                 user_type: this.form.userType,
                 plan: this.form.plan,
-                preferred_date: this.form.preferredDate,
                 name: this.form.name,
                 email: this.form.email,
                 company: this.form.company,
@@ -862,7 +840,7 @@ function signInModal() {
                     if (this.errors['g-recaptcha-response']) {
                         this.resetRecaptcha();
                     }
-                    if (this.errors.region || this.errors.user_type || this.errors.plan || this.errors.preferred_date) {
+                    if (this.errors.region || this.errors.user_type || this.errors.plan) {
                         this.step = 1;
                     }
                 } else {

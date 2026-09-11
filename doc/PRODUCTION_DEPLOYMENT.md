@@ -140,16 +140,19 @@ DB_DATABASE=cpaneluser_ledgergenie
 DB_USERNAME=cpaneluser_lguser
 DB_PASSWORD=SecureProductionPassword123!
 
-# Session & Cache (Database-backed for stability)
+# Session, Cache & Queue (database-backed for stability)
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
 SESSION_ENCRYPT=true
 SESSION_PATH=/
 SESSION_DOMAIN=ledgergenie.ai
 
-FILESYSTEM_DISK=public
-QUEUE_CONNECTION=database
 CACHE_STORE=database
+QUEUE_CONNECTION=database
+QUEUE_FAILED_DRIVER=database-uuids
+QUEUE_MONITOR_MAX=100
+
+FILESYSTEM_DISK=public
 
 # Dedicated Spatie Media Library Disk Configuration
 MEDIA_DISK=media
@@ -352,15 +355,19 @@ $app->handleRequest(Request::capture());
 
 ### Step 4: Database Migrations & Initial Seeding
 
+> [!CAUTION]
+> **Database safeguard:** Never run `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`, `TRUNCATE`, or `DROP` on staging or production. Use additive `php artisan migrate --force` only. `db:seed` can overwrite existing rows — confirm the target database and take a backup before seeding. See README [Database Safeguard](README.md#database-safeguard).
+
 Run database migrations and seed the default admin user, settings, and CMS pages:
 
 ```bash
 cd /home/ledgergenie/ledgergenie
 
-# Run migrations in production mode
+# Run migrations in production mode (additive only — never migrate:fresh / db:wipe)
 php artisan migrate --force
 
 # Seed initial admin user, default settings, and static CMS pages
+# Only on a new environment; do not re-run against a database that already has live data
 php artisan db:seed --force
 ```
 
@@ -468,6 +475,13 @@ Deploying a staging subdomain (e.g., `stg.ledgergenie.ai`) allows safe testing o
    APP_URL=https://stg.ledgergenie.ai
    DB_DATABASE=cpaneluser_lg_staging
 
+   SESSION_DRIVER=database
+   SESSION_LIFETIME=120
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   QUEUE_FAILED_DRIVER=database-uuids
+   QUEUE_MONITOR_MAX=100
+
    MEDIA_DISK=media
    MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
    MEDIA_URL=/uploads
@@ -493,8 +507,14 @@ Set up a system Cron Job in cPanel to invoke Laravel's schedule runner every min
 2. Under **Common Settings**, select **Once Per Minute (`* * * * *`)**.
 3. Set the command to:
 
+**Production**
 ```bash
 /usr/local/bin/php /home/ledgergenie/ledgergenie/artisan schedule:run >> /dev/null 2>&1
+```
+
+**Staging**
+```bash
+/usr/local/bin/php /home/ledgergenie/ledgergenie-staging/artisan schedule:run >> /dev/null 2>&1
 ```
 *(Note: Replace `/usr/local/bin/php` with the explicit path to your cPanel PHP 8.2+ CLI binary if default PHP is different).*
 
@@ -506,19 +526,28 @@ Because standard cPanel shared hosting does not include Supervisor for daemon ma
 
 #### Strategy 1: cPanel Cron Job Worker (Recommended for Shared Hosting)
 
-Run a cron job every 5 minutes to process queued emails and exit cleanly:
+Run a cron job every 5 minutes to process queued emails and exit cleanly. Use a separate command (or a second cron) for the staging core path.
 
+**Production**
 ```bash
 /usr/local/bin/php /home/ledgergenie/ledgergenie/artisan queue:work database --stop-when-empty --tries=3 --timeout=60 >> /dev/null 2>&1
 ```
 
+**Staging**
+```bash
+/usr/local/bin/php /home/ledgergenie/ledgergenie-staging/artisan queue:work database --stop-when-empty --tries=3 --timeout=60 >> /dev/null 2>&1
+```
+
 - `--stop-when-empty`: Worker processes all active jobs in the queue and terminates immediately without consuming ongoing server memory.
 - `--tries=3`: Retries failed jobs up to 3 times before placing them in `failed_jobs`.
+- Failed jobs are stored with UUIDs (`QUEUE_FAILED_DRIVER=database-uuids`) in the `failed_jobs` table.
+- `schedule:run` already invokes `queue:monitor database:default --max=${QUEUE_MONITOR_MAX}` every minute. Inspect `failed_jobs` with `php artisan queue:failed`.
 
 #### Strategy 2: Persistent Daemon / Supervisor (For VPS / Dedicated Hosting)
 
 If your cPanel instance runs on a VPS with SSH root access, configure Supervisor (`/etc/supervisor/conf.d/ledgergenie-worker.conf`):
 
+**Production** (`/etc/supervisor/conf.d/ledgergenie-worker.conf`):
 ```ini
 [program:ledgergenie-worker]
 process_name=%(program_name)s_%(process_num)02d
@@ -529,6 +558,20 @@ user=ledgergenie
 numprocs=2
 redirect_stderr=true
 stdout_logfile=/home/ledgergenie/ledgergenie/storage/logs/worker.log
+stopwaitsecs=3600
+```
+
+**Staging** (`/etc/supervisor/conf.d/ledgergenie-staging-worker.conf`):
+```ini
+[program:ledgergenie-staging-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /home/ledgergenie/ledgergenie-staging/artisan queue:work database --sleep=3 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+user=ledgergenie
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/home/ledgergenie/ledgergenie-staging/storage/logs/worker.log
 stopwaitsecs=3600
 ```
 

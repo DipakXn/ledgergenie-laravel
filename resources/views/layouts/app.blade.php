@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ setting('seo_default_language', str_replace('_', '-', app()->getLocale())) }}" prefix="og: https://ogp.me/ns#" class="scroll-smooth">
 <head>
     {{-- Centralized Hierarchical SEO Metadata --}}
     <x-seo-head :seoable="$page ?? null" />
+
+    {{-- Analytics, verification, GTM/GA, and custom <head> scripts --}}
+    <x-layout.analytics-scripts position="head" />
 
     {{-- Preload Local Inter Fonts --}}
     <link rel="preload" href="{{ asset('fonts/inter/inter-v18-latin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -21,10 +24,33 @@
     {{-- Page-specific head content --}}
     @stack('head')
 
-    {{-- Vite Assets --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Vite Assets: global CSS/JS plus optional page-specific CSS --}}
+    @php
+        $viteAssets = ['resources/css/app.css', 'resources/js/app.js'];
+        $cssKeys = [];
+
+        if (isset($page) && is_object($page) && is_string($page->template ?? null) && preg_match('/^[a-z0-9_-]+$/i', $page->template)) {
+            $cssKeys[] = $page->template;
+        }
+
+        $routeName = request()->route()?->getName();
+        if (is_string($routeName) && preg_match('/^[a-z0-9_-]+$/i', $routeName)) {
+            $cssKeys[] = $routeName;
+        }
+
+        foreach (array_unique($cssKeys) as $cssKey) {
+            $pageCss = "resources/css/pages/{$cssKey}.css";
+            if (is_file(base_path($pageCss))) {
+                $viteAssets[] = $pageCss;
+            }
+        }
+    @endphp
+    @vite($viteAssets)
+
+    <x-layout.analytics-scripts position="head-end" />
 </head>
 <body class="antialiased min-h-screen flex flex-col" x-data>
+    <x-layout.analytics-scripts position="body-start" />
 
     {{-- Skip to main content (accessibility) --}}
     <a href="#main-content"
@@ -57,5 +83,6 @@
 
     <script defer src="https://live.chatmaven.ai/chat-bot-embed.js" data-bot-id="gKOcig956gHkofZkcbugr7HNYdmIL0Q7ZojAk575SxQ" data-api-url="https://liveapi.chatmaven.ai"></script>
 
+    <x-layout.analytics-scripts position="body-end" />
 </body>
 </html>

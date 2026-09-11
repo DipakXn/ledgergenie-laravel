@@ -1,16 +1,15 @@
 @import "tailwindcss";
 @import "intl-tel-input/styles";
 
+@source "../views/pages/**/*.blade.php";
+@source "../views/components/**/*.blade.php";
+@source "../views/layouts/**/*.blade.php";
+@source "../views/errors/**/*.blade.php";
+@source "../js/**/*.js";
+
 /* ============================================================
    Self-Hosted Local Inter Fonts (Zero FOUT / CLS)
    ============================================================ */
-@font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 300;
-    font-display: swap;
-    src: url('/fonts/inter/inter-v18-latin-400.woff2') format('woff2');
-}
 @font-face {
     font-family: 'Inter';
     font-style: normal;
@@ -97,12 +96,6 @@
    Base Styles
    ============================================================ */
 
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
 html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -117,7 +110,7 @@ body {
 }
 
 /* ============================================================
-   Typography Utilities
+   Shared Typography Utilities
    ============================================================ */
 
 .text-gradient-blue {
@@ -127,15 +120,8 @@ body {
     background-clip: text;
 }
 
-.text-gradient-green {
-    background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
 /* ============================================================
-   Background Patterns & Effects
+   Shared Background Patterns & Effects
    ============================================================ */
 
 .bg-grid-pattern {
@@ -149,26 +135,16 @@ body {
     background: linear-gradient(135deg, #0A0F1E 0%, #0D1B3E 50%, #0A1628 100%);
 }
 
-.bg-brand-gradient {
-    background: linear-gradient(135deg, #2e2e80 0%, #1f1f59 100%);
-}
-
-.glassmorphism {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.glassmorphism-dark {
-    background: rgba(10, 15, 30, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+/* Same navy gradient used on the admin login brand panel */
+.lg-navy-gradient {
+    background:
+        radial-gradient(circle at 18% 88%, rgba(76, 175, 80, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.22), transparent 32%),
+        linear-gradient(165deg, #2a2874 0%, #1c1b4d 48%, #15143a 100%);
 }
 
 /* ============================================================
-   Component Base Styles
+   Shared Component Base Styles
    ============================================================ */
 
 .btn {
@@ -184,23 +160,6 @@ body {
     white-space: nowrap;
     border-width: 2px;
     border-style: solid;
-}
-
-.btn:focus-visible {
-    outline: 2px solid #2e2e80;
-    outline-offset: 2px;
-}
-
-/* Card base */
-.card {
-    border-radius: var(--radius-xl);
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.card-hover:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover);
 }
 
 /* ============================================================
@@ -238,8 +197,63 @@ body {
     width: 100%;
 }
 
+.site-header.lg-navy-gradient:not(.site-header--solid) .nav-link {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.site-header.lg-navy-gradient:not(.site-header--solid) .nav-link:hover,
+.site-header.lg-navy-gradient:not(.site-header--solid) .nav-link.active {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.site-header.lg-navy-gradient:not(.site-header--solid) .nav-link::after {
+    background: #4caf50;
+}
+
+.site-header.lg-navy-gradient:not(.site-header--solid) .btn {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    box-shadow: none !important;
+}
+
+.site-header.site-header--solid {
+    background: #ffffff !important;
+}
+
+.site-header.site-header--solid .nav-link {
+    color: #374151 !important;
+}
+
+.site-header.site-header--solid .nav-link:hover,
+.site-header.site-header--solid .nav-link.active {
+    color: #2e2e80 !important;
+    background-color: rgba(46, 46, 128, 0.06) !important;
+}
+
+.site-header.site-header--solid .nav-link::after {
+    background: #2e2e80;
+}
+
+.site-header.site-header--solid .btn {
+    background: #2e2e80 !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 6px -1px rgba(46, 46, 128, 0.2) !important;
+}
+
+.site-header.site-header--solid .btn:hover {
+    background: #1f1f59 !important;
+    color: #ffffff !important;
+}
+
+.site-header.site-header--solid button[aria-controls="mobile-menu"] {
+    color: #374151;
+}
+
 /* ============================================================
-   Animations
+   Shared Animations
    ============================================================ */
 
 @keyframes fadeInUp {
@@ -288,16 +302,6 @@ body {
     }
 }
 
-@keyframes shimmer {
-    0% {
-        background-position: -200% center;
-    }
-
-    100% {
-        background-position: 200% center;
-    }
-}
-
 .animate-fade-in-up {
     animation: fadeInUp 0.6s ease both;
 }
@@ -314,7 +318,6 @@ body {
     animation: pulse-slow 3s ease-in-out infinite;
 }
 
-/* Stagger delays */
 .delay-100 {
     animation-delay: 0.1s;
 }
@@ -327,16 +330,8 @@ body {
     animation-delay: 0.3s;
 }
 
-.delay-400 {
-    animation-delay: 0.4s;
-}
-
-.delay-500 {
-    animation-delay: 0.5s;
-}
-
 /* ============================================================
-   Mobile Menu
+   Alpine.js cloak
    ============================================================ */
 
 [x-cloak] {
@@ -374,7 +369,7 @@ body {
 }
 
 /* ============================================================
-   intl-tel-input custom styling
+   intl-tel-input custom styling (shared forms / modals)
    ============================================================ */
 
 .iti {
@@ -383,7 +378,6 @@ body {
     font-family: var(--font-sans);
 }
 
-/* Override the flag dropdown background, borders, and rounded corners */
 .iti__country-list {
     border: 1px solid rgba(0, 0, 0, 0.08) !important;
     border-radius: var(--radius-xl) !important;
@@ -394,15 +388,12 @@ body {
     z-index: 50 !important;
 }
 
-/* Clean up search input inside dropdown */
 .iti__search-input {
     border: 1px solid #E2E8F0 !important;
     border-radius: 0.5rem !important;
     padding: 0.625rem 0.75rem 0.625rem 2.25rem !important;
-    /* Clear space for search icon */
     font-size: 0.875rem !important;
     width: calc(100% - 16px) !important;
-    /* Leave room for margins */
     margin: 8px 8px 4px 8px !important;
     box-sizing: border-box !important;
     outline: none !important;
@@ -414,7 +405,6 @@ body {
     box-shadow: 0 0 0 2px rgba(46, 46, 128, 0.15) !important;
 }
 
-/* Styling for dropdown list items */
 .iti__country {
     padding: 0.625rem 0.875rem !important;
     outline: none !important;
@@ -428,14 +418,12 @@ body {
     color: var(--color-brand-blue) !important;
 }
 
-/* Dial code alignment & styling */
 .iti__selected-dial-code {
     font-size: 0.875rem !important;
     color: #4B5563 !important;
     font-weight: 500 !important;
 }
 
-/* Arrow dropdown indicator custom styling */
 .iti__arrow {
     border-top-color: #9CA3AF !important;
     margin-left: 6px !important;
@@ -445,7 +433,6 @@ body {
     border-bottom-color: #9CA3AF !important;
 }
 
-/* Flag button styling */
 .iti__flag-container {
     padding: 2px !important;
 }

@@ -1,0 +1,39 @@
+---
+description: Strict database safeguard — never destroy, wipe, or test against real application data
+alwaysApply: true
+---
+
+# Database Safeguard
+
+Existing **local**, **staging**, and **production** database data is protected. Never delete, truncate, reset, drop, overwrite, or wipe it.
+
+## Never run (no exceptions)
+
+Do not run these — including when Laravel, Filament, Spatie, PHPUnit, or a package recommends them:
+
+- `php artisan migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`
+- `php artisan db:seed` / `--seed` / `--seeder=` when it may overwrite existing rows
+- `php artisan schema:dump` with wipe/prune, `db:wipe`, SQL `DROP DATABASE` / `DROP TABLE` / `TRUNCATE`
+- Destructive test setup against a real DB (`RefreshDatabase` is allowed **only** on the isolated test connection)
+- Any script, seeder, factory, Artisan command, or shell one-liner that removes or replaces live rows
+
+Package installers that suggest `migrate:fresh` or seeders: **stop** and tell the user. Do not run them.
+
+## Before any database-related command
+
+1. Read the full command. If it can modify data, **stop** and ask for explicit approval.
+2. Prefer read-only checks: `php artisan migrate:status`, `db:show`, `db:table`, `SELECT` / `EXPLAIN`.
+3. Additive `php artisan migrate` (no `fresh`/`refresh`/`reset`/`wipe`/`--seed`) still **requires explicit user approval** because it changes schema.
+4. Never edit `.env` / `.env.example` database credentials, `DB_URL`, or connection names unless the user explicitly asks.
+
+## Tests
+
+- PHPUnit and Feature tests must **never** use the local app DB, staging, or production.
+- Tests use `sqlite_testing` (`:memory:`) via `phpunit.xml`, or a dedicated `*_test` / `*_testing` database on localhost.
+- Runtime guards in `tests/bootstrap.php` and `tests/TestCase.php` abort if the resolved connection is not isolated.
+- Do not comment out, remove, or weaken those guards, `force="true"` env overrides, or the `sqlite_testing` connection.
+- Running `php artisan test` / `vendor/bin/phpunit` is allowed — they are locked to the isolated test DB.
+
+## If unsure
+
+Stop. Ask the user before running anything that writes to MySQL/MariaDB. Do not “just run it” to unblock setup.

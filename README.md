@@ -8,7 +8,7 @@
 [![Filament](https://img.shields.io/badge/Filament-v5-F59E0B?style=for-the-badge&logo=filament&logoColor=white)](https://filamentphp.com)
 [![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-Proprietary-lightgrey.svg?style=for-the-badge)](#license)
 
 </div>
 
@@ -23,6 +23,8 @@
 - [Configuration](#configuration)
 - [Project Structure](#project-structure)
 - [Dashboard Overview](#dashboard-overview)
+- [Testing](#testing)
+- [Database Safeguard](#database-safeguard)
 - [Performance](#performance)
 - [Development Guidelines](#development-guidelines)
 - [Future Scalability](#future-scalability)
@@ -34,16 +36,24 @@
 
 ## Project Overview
 
-LedgerGenie is a production-grade Laravel marketing website and admin platform built for an AI-powered bookkeeping SaaS. It serves as the public-facing marketing site and an internal admin control panel for managing leads, page content, SEO, and website settings.
+LedgerGenie is a production-ready Laravel marketing website and admin platform for an AI-powered bookkeeping SaaS. It serves as the public-facing marketing site and an internal admin control panel for managing leads, CMS pages, SEO, and website settings.
 
-The application is built on **Laravel 12**, powered by a **Filament v5** admin panel, and driven by a modular, extensible architecture designed to scale into a full-featured CMS with Blog, Case Studies, Newsletter, and Knowledge Base modules.
+The application runs on **Laravel 12** with a **Filament v5** admin panel and a modular layout designed to grow into a fuller CMS (Blog, Case Studies, Newsletter, Knowledge Base).
 
 ### Purpose
 
-- Convert website visitors into qualified leads (Contact, Sign In, Book Demo flows)
-- Provide administrators with a full-featured dashboard for tracking analytics, managing leads, and configuring the site
-- Deliver excellent SEO performance with a 3-tier hierarchical meta system, Open Graph support, JSON-LD schema markup, and dynamic sitemap generation
-- Achieve top PageSpeed/Core Web Vitals scores through optimized asset delivery, font preloading, image optimization, and HTTP cache headers
+- Convert visitors into qualified leads (Contact, Sign In, and Book Demo flows)
+- Give administrators a dashboard for analytics, lead management, and site configuration
+- Deliver strong SEO via a 3-tier meta system, Open Graph tags, JSON-LD schema, and a dynamic sitemap
+- Support Core Web Vitals through optimized assets, font preloading, media handling, and HTTP cache headers
+
+### Live Environments
+
+| Environment | Host | Notes |
+|---|---|---|
+| Production | `ledgergenie.ai` / `www.ledgergenie.ai` | Path resolved via `public/bootstrap-path.php` |
+| Staging | `stg.ledgergenie.ai` | Same bootstrap resolver |
+| Local | `localhost` / `127.0.0.1` | Standard Laravel root |
 
 ---
 
@@ -52,34 +62,36 @@ The application is built on **Laravel 12**, powered by a **Filament v5** admin p
 ### Backend
 | Package | Version | Purpose |
 |---|---|---|
-| [Laravel](https://laravel.com) | `^12.0` | Core application framework |
+| [Laravel](https://laravel.com) | `^12.0` | Application framework |
 | [Filament](https://filamentphp.com) | `5.0` | Admin panel & resource management |
-| [filament/spatie-laravel-media-library-plugin](https://filamentphp.com/plugins/filament-spatie-media-library) | `^5.0` | Media uploads inside Filament forms |
-| [spatie/laravel-medialibrary](https://spatie.be/docs/laravel-medialibrary) | `^11.23` | Image/file media management with conversions |
+| [filament/spatie-laravel-media-library-plugin](https://filamentphp.com/plugins/filament-spatie-media-library) | `^5.0` | Media uploads in Filament forms |
+| [spatie/laravel-medialibrary](https://spatie.be/docs/laravel-medialibrary) | `^11.23` | Media management with conversions |
 | [spatie/laravel-sitemap](https://github.com/spatie/laravel-sitemap) | `^8.0` | Dynamic XML sitemap generation |
-| [leandrocfe/filament-apex-charts](https://github.com/leandrocfe/filament-apex-charts) | `^5.1` | ApexCharts widgets in Filament dashboard |
-| [giggsey/libphonenumber-for-php](https://github.com/giggsey/libphonenumber-for-php) | `^9.0` | E.164 phone number validation |
+| [leandrocfe/filament-apex-charts](https://github.com/leandrocfe/filament-apex-charts) | `^5.1` | ApexCharts widgets on the dashboard |
+| [giggsey/libphonenumber-for-php](https://github.com/giggsey/libphonenumber-for-php) | `^9.0` | E.164 phone validation |
 | [laravel/tinker](https://github.com/laravel/tinker) | `^2.10.1` | REPL for development |
 
 ### Frontend
 | Package | Version | Purpose |
 |---|---|---|
-| [Tailwind CSS](https://tailwindcss.com) | `^4.0` | Utility-first CSS framework |
+| [Tailwind CSS](https://tailwindcss.com) | `^4.0` | Utility-first CSS |
 | [@tailwindcss/forms](https://github.com/tailwindlabs/tailwindcss-forms) | `^0.5.11` | Form element base styles |
 | [@tailwindcss/typography](https://github.com/tailwindlabs/tailwindcss-typography) | `^0.5.20` | Prose / long-form content styles |
 | [Alpine.js](https://alpinejs.dev) | `^3.14.9` | Lightweight frontend reactivity |
 | [@alpinejs/collapse](https://alpinejs.dev/plugins/collapse) | `^3.14.9` | Accordion / collapse transitions |
 | [@alpinejs/focus](https://alpinejs.dev/plugins/focus) | `^3.14.9` | Focus trapping for modals |
-| [intl-tel-input](https://intl-tel-input.com) | `^29.1.2` | International phone input with flag picker |
-| [Vite](https://vitejs.dev) | `^6.0.11` | Asset bundler & dev server |
-| [laravel-vite-plugin](https://github.com/laravel/vite-plugin) | `^1.2.0` | Laravel/Vite integration |
+| [intl-tel-input](https://intl-tel-input.com) | `^29.1.2` | International phone input with flags |
+| [Vite](https://vitejs.dev) | `^6.0.11` | Asset bundler & HMR |
+| [laravel-vite-plugin](https://github.com/laravel/vite-plugin) | `^1.2.0` | Laravel ↔ Vite integration |
 | [ApexCharts](https://apexcharts.com) | via Filament plugin | Dashboard analytics charts |
 
 ### Database & Infrastructure
-- **MySQL** — Primary relational database
-- **Laravel Queues** — Database-backed async job processing (email dispatch, log operations)
-- **Laravel Cache** — Database-backed caching for settings and dashboard stats
+- **MySQL** — Primary relational database (MariaDB 10.6+ also supported)
+- **Laravel Queues** — Database-backed async jobs (email notifications)
+- **Laravel Cache** — Database-backed cache for settings and dashboard stats
+- **Dedicated media disk** — Spatie Media Library writes to `public/uploads` (configurable via `MEDIA_*` env vars)
 - **Google reCAPTCHA v2** — Bot protection on all public forms
+- **Cloudflare-compatible** — Visitor geo via `CF-IPCountry` header when present
 
 ---
 
@@ -90,103 +102,113 @@ The application is built on **Laravel 12**, powered by a **Filament v5** admin p
 | Page | Route | Description |
 |---|---|---|
 | Home | `/` | Hero, product overview, features, testimonials, CTAs |
-| Pricing | `/pricing/` | CPA Partner & Business pricing plans with billing toggle |
+| Pricing | `/pricing/` | CPA Partner & Business plans with billing toggle |
 | Why Us | `/why-us/` | Value proposition, stats, confidence pillars, trust features |
-| Contact Us | `/contact-us/` | Two-column contact form with company info panel |
-| Privacy Policy | `/privacy-policy/` | Full legal privacy policy content |
-| Terms & Conditions | `/terms-and-conditions/` | Full legal terms content |
-| Custom 404 | auto | Branded 404 error page matching the site design |
+| Contact Us | `/contact-us/` | Contact form with company info panel |
+| Privacy Policy | `/privacy-policy/` | Legal privacy policy |
+| Terms & Conditions | `/terms-and-conditions/` | Legal terms |
+| Dynamic CMS pages | `/{slug}/` | Catch-all for published Filament CMS pages |
+| Custom 404 | auto | Branded 404 matching the site design |
+| Health check | `/up` | Laravel application health endpoint |
+| Sitemap | `/sitemap.xml` | Dynamic XML sitemap |
 
-All pages share a common `layouts/app.blade.php` layout with global Header, Mobile Menu, Sign In Modal, Book Demo Modal, and Footer components.
+All marketing pages share `layouts/app.blade.php` with global Header, Mobile Menu, Sign In Modal, Book Demo Modal, and Footer.
 
-### Authentication & Popups
+> **Hybrid page resolution:** Core routes are registered in `routes/web.php`. `PageController` loads the matching published `Page` record and maps known slugs to Blade views (`pages.home`, `pages.pricing`, etc.). Unknown published slugs fall through the `/{slug}/` catch-all.
 
-- **Sign In Popup** — Full-page Alpine.js modal with multi-step onboarding form (name, email, company, phone, services, preferred time). Submits to `/sign-in/` via rate-limited POST. Sends admin email notification on success.
-- **Book Demo Modal** — Alpine.js modal with a qualified lead form (name, email, company, phone, use case, preferred time). Submits to `/book-demo/` via rate-limited POST. Sends admin email notification on success.
+### Lead Capture Popups
+
+- **Sign In Modal** — Alpine.js multi-step form (region, user type, plan, preferred date, name, email, optional company/phone/message, consent). Submits to `POST /sign-in/` (rate-limited). Sends admin email on success.
+- **Book Demo Modal** — Alpine.js qualified lead form (region, user type, plan, preferred date/time, name, email, optional company/phone/message, consent). Submits to `POST /book-demo/` (rate-limited). Sends admin email on success.
 
 Both modals include:
 - Google reCAPTCHA v2 verification
-- E.164 phone validation via `libphonenumber`
-- International phone input with country flag picker (`intl-tel-input`)
+- Optional E.164 phone validation via `libphonenumber`
+- International phone input with country flags (`intl-tel-input`)
 - Client-side Alpine.js state management
 - Server-side `throttle:5,1` rate limiting
+- Required Terms & Privacy consent checkbox
 
 ### Admin Panel
 
-The Filament v5 admin panel is accessible at `/lg-admin` (custom path for security).
+Filament v5 panel is served at **`/lg-admin`** (custom path for security through obscurity).
 
 | Module | Navigation Group | Description |
 |---|---|---|
-| Dashboard | — | KPI stat cards + 4 ApexCharts analytics widgets |
-| Contact Leads | Leads | Full CRUD, filters by status/source/date, export |
-| Sign In Requests | Leads | Multi-step sign-in submission management |
-| Book Demo Requests | Leads | Demo request management with preferred time |
-| Pages | CMS | Full CMS page management with SEO, media, slug, status |
-| Website Settings | Administration | Grouped settings (General, SEO, Social, Analytics, Branding) |
-| System Logs | Administration | Paginated log viewer with search, level filter, date filter, download, and clear actions (super admin only) |
-| User Management | Administration | Filament user resource |
+| Dashboard | — | KPI stat cards + 4 ApexCharts widgets |
+| Contact Leads | CRM | CRUD, filters by status/source/date |
+| Sign In Requests | CRM | Sign-in submission management |
+| Book Demo Requests | CRM | Demo requests with CSV export |
+| Pages | CMS | Page CMS with SEO, media, slug, and status |
+| Website Settings | Administration | General, SEO, Social, Analytics, Branding |
+| System Logs | Administration | Log viewer with search/filters/download/clear (**super admin only**) |
+| Users | Administration | Admin user management with roles |
+
+**Roles**
+
+| Role | Access |
+|---|---|
+| `super_admin` | Full panel access, including System Logs |
+| `admin` | Panel access; System Logs restricted |
+
+Only users with `super_admin` or `admin` roles can access the Filament panel (`User::canAccessPanel()`).
 
 ### CMS — Page Management
 
-The `PageResource` provides a full content management system:
+`PageResource` provides:
 
-- **General Tab** — Title, slug (auto-generated from title), status (`draft` / `published` / `scheduled`), `published_at` scheduler
-- **SEO Tab** — Meta title, meta description, canonical URL, robots meta (`index,follow`, `noindex,nofollow`, etc.), Open Graph image (Spatie Media Library), JSON-LD schema markup textarea
-- **Media Tab** — Featured image upload (Spatie Media Library)
-- **Status Logic** — `published` scope includes both `status = published` AND `status = scheduled` where `published_at <= now()`
+- **General** — Title, auto-slug from title, status (`draft` / `published` / `scheduled`), `published_at`
+- **SEO** — Meta title/description, canonical URL, robots meta, Open Graph image (Spatie Media Library), JSON-LD schema
+- **Media** — Featured image upload
+- **Published scope** — Includes `status = published` and `status = scheduled` where `published_at <= now()`
 
 ### CMS — SEO System
 
-A 3-tier hierarchical SEO fallback system powers all page meta tags:
+3-tier hierarchical SEO fallback:
 
 ```
-Priority 1: Page-level overrides (Page model fields / custom overrides)
+Priority 1: Page-level overrides (Page model / custom overrides)
      ↓
-Priority 2: Website Settings (global SEO defaults from admin)
+Priority 2: Website Settings (global SEO defaults)
      ↓
-Priority 3: Framework defaults (hardcoded LedgerGenie fallbacks)
+Priority 3: Framework defaults (LedgerGenie fallbacks)
 ```
 
-**`SeoService`** generates a `SeoData` object consumed by the `<x-seo-head>` Blade component, which renders:
+`SeoService` builds a `SeoData` object consumed by `<x-seo-head>`, which renders:
 
-- `<title>` with site name appended intelligently
-- `<meta name="description">`
-- `<meta name="robots">`
-- `<link rel="canonical">`
-- Full Open Graph tags (`og:title`, `og:description`, `og:image`, `og:type`, `og:url`, `og:site_name`)
-- Twitter Card tags (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`)
-- JSON-LD structured data (`<script type="application/ld+json">`)
-- Favicon, Apple Touch Icon links
-- Charset, viewport meta tags
+- `<title>` (site name appended intelligently)
+- Meta description & robots
+- Canonical link
+- Open Graph tags (`og:title`, `og:description`, `og:image`, `og:type`, `og:url`, `og:site_name`)
+- Twitter Card tags
+- JSON-LD structured data
+- Favicon / Apple Touch Icon
+- Charset & viewport
 
-**Website Settings** (via `ManageWebsiteSettings`) include a dedicated SEO tab for managing global defaults for all these fields, stored in the `website_settings` table and cached for 1 hour.
+Global SEO defaults live in Website Settings and are cached for **1 hour** via the `setting()` helper.
 
 ### Analytics Dashboard
 
-The Filament dashboard includes:
-
 | Widget | Type | Description |
 |---|---|---|
-| `AnalyticsOverviewWidget` | Stats Overview (8 cards) | Total/today counts for Contact Leads, Sign In Requests, Book Demo Requests, Combined Leads, Total Visitors, Visitors Today, Published Pages, Draft Pages |
-| `LeadsOverviewChart` | ApexCharts (Bar) | Monthly breakdown of Contact, Sign In, and Book Demo leads for the past 6 months |
-| `DailyVisitorsChart` | ApexCharts (Area) | Daily unique page visits for the past 30 days |
+| `AnalyticsOverviewWidget` | Stats (8 cards) | Contact / Sign In / Book Demo / Combined leads; Total & Today visitors; Published & Draft pages |
+| `LeadsOverviewChart` | ApexCharts (Bar) | Monthly Contact, Sign In, Book Demo leads (6 months) |
+| `DailyVisitorsChart` | ApexCharts (Area) | Daily unique page visits (30 days) |
 | `LeadSourcesChart` | ApexCharts (Donut) | Lead distribution by source page |
-| `MonthlyConversionsChart` | ApexCharts (Line) | Monthly conversion trend for the past 12 months |
+| `MonthlyConversionsChart` | ApexCharts (Line) | Monthly conversion trend (12 months) |
 
-Stats are cached for 5 minutes using Laravel Cache to minimize database load.
+Dashboard stats are cached for **5 minutes**.
 
 ### Visitor Tracking
 
-The `TrackVisitor` middleware runs **after** the HTTP response is sent (via `terminate()`) to avoid any impact on page load time. It:
+`TrackVisitor` middleware runs in `terminate()` (after the response is sent):
 
-- Tracks only successful GET requests (non-admin, non-asset routes)
-- Deduplicates repeat visits from the same IP within a 15-minute cache window
-- Records: `visited_page`, `ip_address`, `country` (from Cloudflare `CF-IPCountry` header), `user_agent`, `referrer`
-- Silently swallows all exceptions to guarantee zero disruption to visitors
+- Tracks successful GET requests only (skips admin, Livewire, Filament, assets)
+- Deduplicates same IP + path within a **15-minute** cache window
+- Records `visited_page`, `ip_address`, `country` (Cloudflare `CF-IPCountry` or `X-Country`), `user_agent`, `referrer`
+- Swallows exceptions so tracking never affects visitors
 
 ### Forms & Notifications
-
-Three public forms with full validation pipelines:
 
 | Form | Endpoint | Request Class | Email Notification |
 |---|---|---|---|
@@ -194,33 +216,45 @@ Three public forms with full validation pipelines:
 | Sign In Request | `POST /sign-in/` | `StoreSignInRequest` | `SignInRequestNotification` |
 | Book Demo | `POST /book-demo/` | `StoreBookDemoRequest` | `BookDemoRequestNotification` |
 
-**Email Templates** — All three notifications use responsive, mobile-first HTML email templates (`resources/views/emails/`) with:
-- Table-based layout compatible with major email clients (Gmail, Outlook, Apple Mail)
-- Tested for 320px–480px mobile viewports
-- Inline CSS for client compatibility
-- Shared `emails/layout.blade.php` wrapper
+**Validation highlights**
 
-**Validation** includes:
-- Required field validation (name, email, company, phone, message)
-- E.164 phone format validation via custom `ValidE164Phone` rule using `libphonenumber`
-- Google reCAPTCHA v2 verification via custom `Recaptcha` rule and `RecaptchaService`
-- `throttle:5,1` rate limiting on all form POST endpoints
+- Contact: name, email, message (min 10), consent; company/phone optional
+- Sign In: region, user type (`CPA`/`Business`), plan, preferred date, name, email, consent; company/phone/message optional
+- Book Demo: same as Sign In plus required preferred time; company/phone/message optional
+- E.164 phone rule (`ValidE164Phone`) when phone is provided
+- reCAPTCHA v2 (`Recaptcha` rule + `RecaptchaService`)
+- `throttle:5,1` on all form POSTs
+
+Responsive HTML email templates live under `resources/views/emails/` with a shared `emails/layout.blade.php`.
 
 ### Security
 
-- **Custom Admin URL** — Panel served at `/lg-admin` instead of the default `/admin`
-- **Two-Factor Authentication** — Filament v5 built-in 2FA support
-- **CSRF Protection** — Laravel's `VerifyCsrfToken` middleware applied globally
-- **Rate Limiting** — All public form endpoints limited to 5 requests per minute per IP
-- **Encrypted Cookies** — `EncryptCookies` middleware active on admin panel
-- **reCAPTCHA v2** — Bot verification on Contact, Sign In, and Book Demo forms
-- **Trailing Slash Enforcement** — Custom `EnsureTrailingSlash` middleware ensures consistent canonical URL structure
-- **Session Encryption** — Database-backed sessions (configurable via `SESSION_DRIVER`)
+- Custom admin path: `/lg-admin`
+- Role-based panel access (`super_admin` / `admin`)
+- CSRF protection on web routes
+- Rate limiting on public form endpoints
+- Encrypted cookies middleware on the Filament panel
+- reCAPTCHA v2 on Contact, Sign In, and Book Demo
+- Trailing-slash enforcement via `EnsureTrailingSlash` for consistent canonical URLs
+- Database-backed sessions (`SESSION_DRIVER=database`; encryption optional via `SESSION_ENCRYPT`)
 
 ### Sitemap & Robots
 
-- **Dynamic XML Sitemap** at `/sitemap.xml` — Combines hardcoded static routes (home, pricing, why-us, contact-us, privacy-policy, terms-and-conditions) with all published CMS `Page` records, with per-URL `changefreq` and `priority` values.
-- **Trailing Slash URL Generator** — Custom `TrailingSlashUrlGenerator` service ensures all generated URLs (sitemap, canonical, redirects) consistently include trailing slashes.
+- **Dynamic XML sitemap** at `/sitemap.xml` — static marketing routes plus published CMS `Page` records, with `changefreq` and `priority`
+- **Trailing slash URL generator** — `TrailingSlashUrlGenerator` keeps sitemap, canonical, and redirects consistent
+- **`public/robots.txt`** — present in the repo; review and update before production launch (the checked-in file currently disallows crawlers site-wide while referencing the production sitemap URL)
+
+### Media Storage
+
+Uploads use a dedicated `media` filesystem disk (not the default `public` disk):
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `MEDIA_DISK` | `media` | Spatie Media Library disk name |
+| `MEDIA_ROOT` | `public/uploads` | Absolute or project-relative storage root |
+| `MEDIA_URL` | `/uploads` | Public URL prefix |
+
+`ModulePathGenerator` organizes files by model/collection (e.g. `logos/website`, `pages/{slug}/seo`). Use `php artisan media:migrate-storage` (see `MigrateMediaStorage`) when moving legacy files onto this disk.
 
 ---
 
@@ -228,17 +262,17 @@ Three public forms with full validation pipelines:
 
 ### Requirements
 
-- PHP **8.2+** with extensions: `mbstring`, `openssl`, `pdo_mysql`, `gd` or `imagick`, `intl`, `xml`, `curl`
+- PHP **8.2+** with: `mbstring`, `openssl`, `pdo_mysql`, `pdo_sqlite` (required for PHPUnit), `gd` or `imagick`, `intl`, `xml`, `curl`, `bcmath`, `fileinfo`, `zip`
 - Composer **2.x**
 - Node.js **18+** & npm
 - MySQL **8.0+** (or MariaDB 10.6+)
-- A configured SMTP mail account (Gmail, Mailgun, etc.)
+- SMTP account for lead notification emails
 
 ### Step-by-Step Setup
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/your-org/ledgergenie-laravel.git
+git clone https://github.com/DipakXn/ledgergenie-laravel.git
 cd ledgergenie-laravel
 ```
 
@@ -258,52 +292,65 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-**5. Configure your `.env` file** *(see [Configuration](#configuration) section below)*
+**5. Configure `.env`** — see [Configuration](#configuration)
 
-**6. Run database migrations**
+**6. Run migrations** *(additive only — never `migrate:fresh` / `migrate:refresh` / `db:wipe`)*
 ```bash
 php artisan migrate
 ```
 
-**7. Create the storage symlink**
+> [!CAUTION]
+> Local, staging, and production data is **protected**. Do not reset, wipe, truncate, or drop it. See [Database Safeguard](#database-safeguard).
+
+**7. Create the storage symlink** *(for Laravel’s `public` disk; Spatie media uses `public/uploads` separately)*
 ```bash
 php artisan storage:link
 ```
 
-**8. Build frontend assets**
+**8. Ensure the media uploads directory exists and is writable**
+```bash
+mkdir -p public/uploads
+```
+
+**9. Build frontend assets**
 ```bash
 npm run build
 ```
 
-**9. Create the first admin user**
+**10. Create the first admin user**
 ```bash
 php artisan make:filament-user
 ```
 
-**10. Start the development server**
+> After creating the user, set `role` to `super_admin` or `admin` in the database (or via Users in the panel once an admin exists). The users migration defaults new rows to `admin`.
+
+**11. Start the development stack**
 ```bash
 composer dev
 ```
 
 This runs four concurrent processes via `concurrently`:
-- `php artisan serve` — Laravel dev server
-- `php artisan queue:listen --tries=1` — Queue worker for async email dispatch
-- `php artisan pail --timeout=0` — Real-time log tailing
-- `npm run dev` — Vite HMR dev server
+
+| Process | Command | Purpose |
+|---|---|---|
+| server | `php artisan serve` | Laravel HTTP server |
+| queue | `php artisan queue:listen --tries=1` | Async email dispatch |
+| logs | `php artisan pail --timeout=0` | Live log tail |
+| vite | `npm run dev` | Vite HMR |
 
 ---
 
 ## Configuration
 
-All required configuration is done via the `.env` file. Copy `.env.example` and fill in the values below.
+Copy `.env.example` and set the values below.
 
 ### Application
 ```env
 APP_NAME="LedgerGenie"
-APP_ENV=local               # local | production | staging
-APP_KEY=                    # Generated by: php artisan key:generate
-APP_DEBUG=false             # Set false in production
-APP_URL=https://yourdomain.com
+APP_ENV=local               # local | staging | production
+APP_KEY=                    # php artisan key:generate
+APP_DEBUG=true              # false in production
+APP_URL=http://localhost
 ```
 
 ### Database
@@ -325,11 +372,11 @@ MAIL_USERNAME=your@gmail.com
 MAIL_PASSWORD=your_app_password
 MAIL_FROM_ADDRESS="hello@ledgergenie.ai"
 MAIL_FROM_NAME="LedgerGenie"
-MAIL_ADMIN_ADDRESS="admin@ledgergenie.ai"   # All form leads are sent here
+MAIL_ADMIN_ADDRESS="admin@ledgergenie.ai"
 ```
 
 > [!IMPORTANT]
-> `MAIL_ADMIN_ADDRESS` is a custom variable used by all three form notification controllers. It must be set for email notifications to work.
+> `MAIL_ADMIN_ADDRESS` is a custom app variable used by form notification mailables. Lead emails will not reach an inbox without it.
 
 ### Google reCAPTCHA v2
 ```env
@@ -338,24 +385,34 @@ RECAPTCHA_SECRET_KEY=your_recaptcha_secret_key
 ```
 
 > [!NOTE]
-> If `RECAPTCHA_SECRET_KEY` is left blank, reCAPTCHA verification is automatically bypassed — useful for local development. All forms still function normally.
+> If `RECAPTCHA_SECRET_KEY` is blank, verification is bypassed for local development. Forms still work.
 
-### Queue & Cache
+### Session, Cache & Queue
 ```env
-QUEUE_CONNECTION=database    # Uses the jobs table — run: php artisan queue:listen
-CACHE_STORE=database         # Uses the cache table
-SESSION_DRIVER=database      # Uses the sessions table
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+QUEUE_FAILED_DRIVER=database-uuids
+QUEUE_MONITOR_MAX=100
 ```
+
+These defaults work for Local, Staging, and Production. Required tables (`sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`) are created by the Laravel 12 migrations already in `database/migrations/`.
+
+`QUEUE_MONITOR_MAX` is the threshold for `php artisan queue:monitor` (scheduled every minute). If the database queue exceeds this many waiting jobs, Laravel dispatches a `QueueBusy` event.
 
 > [!TIP]
-> For production, consider switching `QUEUE_CONNECTION` to `redis` and `CACHE_STORE` to `redis` for significantly better throughput.
+> Redis may replace `CACHE_STORE` / `QUEUE_CONNECTION` later if it is available. Keep `SESSION_DRIVER=database` unless you intentionally move sessions.
 
-### Filesystem
+### Media & Filesystem
 ```env
-FILESYSTEM_DISK=local        # Spatie Media Library uploads stored locally
+FILESYSTEM_DISK=local
+MEDIA_DISK=media
+MEDIA_ROOT=public/uploads
+MEDIA_URL=/uploads
 ```
 
-For production with S3, configure `AWS_*` environment variables and update `FILESYSTEM_DISK=s3`.
+For S3-backed media, configure `AWS_*` and point the media disk / `MEDIA_DISK` accordingly.
 
 ---
 
@@ -364,35 +421,39 @@ For production with S3, configure `AWS_*` environment variables and update `FILE
 ```
 ledgergenie-laravel/
 ├── app/
+│   ├── Console/Commands/
+│   │   └── MigrateMediaStorage.php     # Legacy → media disk migration
 │   ├── Filament/
+│   │   ├── Components/
+│   │   │   └── MediaUpload.php         # Shared Filament media upload helper
 │   │   ├── Pages/
-│   │   │   ├── LogViewer.php           # System log viewer (super admin only)
-│   │   │   └── ManageWebsiteSettings.php  # Grouped settings form (General, SEO, Social, Branding)
+│   │   │   ├── LogViewer.php           # System logs (super admin)
+│   │   │   └── ManageWebsiteSettings.php
 │   │   ├── Resources/
 │   │   │   ├── BookDemoRequestResource.php
 │   │   │   ├── ContactLeadResource.php
-│   │   │   ├── PageResource.php        # Full CMS with SEO & media tabs
+│   │   │   ├── PageResource.php
 │   │   │   ├── SignInRequestResource.php
 │   │   │   └── UserResource.php
 │   │   └── Widgets/
-│   │       ├── AnalyticsOverviewWidget.php   # 8 KPI stat cards
-│   │       ├── DailyVisitorsChart.php        # 30-day area chart
-│   │       ├── LeadSourcesChart.php          # Donut chart by source
-│   │       ├── LeadsOverviewChart.php        # 6-month stacked bar chart
-│   │       └── MonthlyConversionsChart.php   # 12-month conversion line chart
+│   │       ├── AnalyticsOverviewWidget.php
+│   │       ├── DailyVisitorsChart.php
+│   │       ├── LeadSourcesChart.php
+│   │       ├── LeadsOverviewChart.php
+│   │       └── MonthlyConversionsChart.php
 │   ├── Helpers/
-│   │   └── settings.php                # Global setting() helper function (cached, media-aware)
+│   │   └── settings.php                # Cached setting() helper
 │   ├── Http/
 │   │   ├── Controllers/
 │   │   │   ├── BookDemoController.php
 │   │   │   ├── ContactController.php
-│   │   │   ├── PageController.php      # Dynamic CMS page resolver
+│   │   │   ├── PageController.php
 │   │   │   ├── SignInController.php
-│   │   │   └── SitemapController.php   # Dynamic XML sitemap
+│   │   │   └── SitemapController.php
 │   │   ├── Middleware/
-│   │   │   ├── EnsureTrailingSlash.php           # Redirects to trailing-slash URLs
-│   │   │   ├── SetPerformanceCacheHeaders.php     # HTTP Cache-Control headers
-│   │   │   └── TrackVisitor.php                  # Post-response page visit logging
+│   │   │   ├── EnsureTrailingSlash.php
+│   │   │   ├── SetPerformanceCacheHeaders.php
+│   │   │   └── TrackVisitor.php
 │   │   └── Requests/
 │   │       ├── ContactFormRequest.php
 │   │       ├── StoreBookDemoRequest.php
@@ -404,87 +465,68 @@ ledgergenie-laravel/
 │   ├── Models/
 │   │   ├── BookDemoRequest.php
 │   │   ├── ContactLead.php
-│   │   ├── Page.php                    # PublishableInterface, SeoableInterface, HasMedia
+│   │   ├── Page.php
 │   │   ├── PageVisit.php
 │   │   ├── SignInRequest.php
 │   │   ├── User.php
-│   │   └── WebsiteSetting.php          # HasMedia for logo/favicon/og_image
-│   ├── Modules/                        # Reserved for future feature modules
+│   │   └── WebsiteSetting.php
+│   ├── Modules/                        # Future feature modules (scaffolded)
 │   │   ├── Blog/
 │   │   ├── CaseStudies/
-│   │   ├── Common/                     # Shared contracts: PublishableInterface, CategorizableInterface, TaggableInterface
+│   │   ├── Common/Contracts/           # Publishable, Categorizable, Taggable
 │   │   ├── KnowledgeBase/
 │   │   └── Newsletter/
 │   ├── Providers/
-│   │   ├── AppServiceProvider.php      # TrailingSlashUrlGenerator binding
-│   │   └── Filament/
-│   │       └── AdminPanelProvider.php  # Filament panel config (path, colors, plugins, widgets)
+│   │   ├── AppServiceProvider.php
+│   │   └── Filament/AdminPanelProvider.php
 │   ├── Rules/
-│   │   ├── Recaptcha.php               # Custom reCAPTCHA v2 validation rule
-│   │   └── ValidE164Phone.php          # E.164 phone validation via libphonenumber
+│   │   ├── Recaptcha.php
+│   │   └── ValidE164Phone.php
 │   ├── Services/
-│   │   ├── DatePathGenerator.php       # Custom Spatie media path (by date)
-│   │   ├── LogParserService.php        # Laravel log file parser for LogViewer
-│   │   ├── MediaHelper.php             # Media URL resolution helper
-│   │   ├── RecaptchaService.php        # Google reCAPTCHA v2 HTTP verification
-│   │   ├── TrailingSlashUrlGenerator.php  # URL generator with trailing slash support
+│   │   ├── LogParserService.php
+│   │   ├── MediaHelper.php
+│   │   ├── ModulePathGenerator.php     # Spatie path layout by module/collection
+│   │   ├── RecaptchaService.php
+│   │   ├── TrailingSlashUrlGenerator.php
 │   │   └── Seo/
-│   │       ├── Contracts/
-│   │       │   └── SeoableInterface.php
-│   │       ├── Traits/
-│   │       │   └── HasSeo.php
-│   │       ├── SeoData.php             # Value object for all resolved SEO fields
-│   │       └── SeoService.php          # 3-tier hierarchical SEO resolver
-│   └── Traits/
-│       └── HasStandardMediaConversions.php  # Shared Spatie media image conversion definitions
+│   │       ├── Contracts/SeoableInterface.php
+│   │       ├── Traits/HasSeo.php
+│   │       ├── SeoData.php
+│   │       └── SeoService.php
+│   ├── Traits/
+│   │   └── HasStandardMediaConversions.php
+│   └── View/Components/
+│       └── SeoHead.php
 │
 ├── config/
-│   ├── pricing.php                     # CPA Partner & Business plan data (prices, features, billing)
-│   ├── media-library.php               # Spatie Media Library config (disk, conversions, paths)
-│   └── services.php                    # reCAPTCHA keys (RECAPTCHA_SITE_KEY / RECAPTCHA_SECRET_KEY)
+│   ├── pricing.php                     # Plan data for pricing page
+│   ├── media-library.php
+│   └── services.php                    # reCAPTCHA keys
 │
-├── database/
-│   ├── migrations/                     # 12 migrations covering all tables
-│   └── seeders/
+├── database/migrations/                # Users, cache, jobs, leads, pages, media, visits, settings
+├── public/
+│   ├── bootstrap-path.php              # Local / staging / production base path resolver
+│   ├── uploads/                        # Media disk root (gitignored contents)
+│   └── robots.txt
 │
 ├── resources/
 │   ├── css/
-│   │   ├── app.css                     # Main Tailwind CSS entry point
-│   │   └── filament/admin/theme.css    # Custom Filament admin theme
-│   ├── js/
-│   │   └── app.js                      # Alpine.js, intl-tel-input initialization
+│   │   ├── app.css
+│   │   └── filament/admin/theme.css
+│   ├── js/app.js
 │   └── views/
-│       ├── components/
-│       │   ├── contact/                # hero, features, main-form-section
-│       │   ├── emails/                 # Shared email layout component
-│       │   ├── home/                   # 17 homepage section components
-│       │   ├── layout/                 # header, footer, mobile-menu, sign-in-modal, book-demo-modal, navigation
-│       │   ├── pricing/                # hero, cpa-section, business-section, billing-terms
-│       │   ├── ui/                     # Reusable: badge, button, card, container, cta-banner, phone, pricing-card, section-heading
-│       │   ├── why-us/                 # hero, stats-section, confidence-pillars, trust-features
-│       │   ├── ledgergenie-brand.blade.php  # SVG brand logo component
-│       │   └── seo-head.blade.php      # Renders full <head> SEO tags from SeoService
-│       ├── emails/                     # Email notification templates
-│       │   ├── layout.blade.php
-│       │   ├── contact-lead.blade.php
-│       │   ├── sign-in-request.blade.php
-│       │   └── book-demo-request.blade.php
-│       ├── errors/
-│       │   └── 404.blade.php           # Branded custom 404 page
-│       ├── layouts/
-│       │   └── app.blade.php           # Master HTML layout with SEO head, fonts preload, modals
+│       ├── components/                 # layout, ui, home, pricing, why-us, contact, seo-head
+│       ├── emails/
+│       ├── errors/404.blade.php
+│       ├── layouts/app.blade.php
 │       └── pages/
-│           ├── home.blade.php
-│           ├── contact.blade.php
-│           ├── pricing.blade.php
-│           ├── privacy.blade.php
-│           ├── terms-and-conditions.blade.php
-│           └── why-us.blade.php
 │
-├── routes/
-│   └── web.php                         # All public routes + rate-limited form endpoints + CMS fallback
-│
-├── vite.config.js                      # Vite build config with manual chunks for alpine, intl-tel-input, vendor
+├── routes/web.php
+├── tests/
+│   ├── Feature/                        # Forms, emails, sitemap, trailing slash, logs, SEO-related
+│   └── Unit/                           # SeoService unit tests
+├── vite.config.js
+├── PRODUCTION_DEPLOYMENT.md            # cPanel production & staging guide
 ├── package.json
 └── composer.json
 ```
@@ -493,197 +535,230 @@ ledgergenie-laravel/
 
 ## Dashboard Overview
 
-The Filament admin panel at `/lg-admin` is organized into three navigation groups.
+Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Administration**.
 
 ### Default Dashboard
-The default dashboard page renders two rows:
 
-**Row 1 — KPI Stat Cards (`AnalyticsOverviewWidget`)**
-Eight stat cards with live counts and trend indicators, all linking to their respective Filament resource pages:
-- Total Contact Leads / Total Sign In Requests / Total Book Demo Requests / Total Leads (Combined)
-- Total Visitors / Visitors Today / Published Pages / Draft Pages
+**KPI cards (`AnalyticsOverviewWidget`)** — Contact Leads, Sign In Requests, Book Demo Requests, Combined Leads, Total Visitors, Visitors Today, Published Pages, Draft Pages.
 
-**Row 2 — Analytics Charts**
-- **Leads Overview** (stacked bar) — Monthly contact, sign-in, and book-demo lead counts for the past 6 months
-- **Daily Visitors** (area chart) — Unique tracked page visits per day for the past 30 days
-- **Lead Sources** (donut chart) — Breakdown of all leads by the source page they came from
-- **Monthly Conversions** (line chart) — Total conversion trend for the past 12 months
+**Charts**
 
-### Leads Group
-| Resource | Key Fields |
+- Leads Overview (stacked bar, 6 months)
+- Daily Visitors (area, 30 days)
+- Lead Sources (donut)
+- Monthly Conversions (line, 12 months)
+
+### CRM Group
+| Resource | Key fields |
 |---|---|
-| Contact Leads | Name, email, company, phone, message, source page, IP, status, date |
-| Sign In Requests | Name, email, company, phone, services, preferred time, status, date |
-| Book Demo Requests | Name, email, company, phone, use case, preferred time, status, date |
-
-All lead resources support: status filtering, date filtering, bulk actions, and per-record status management.
+| Contact Leads | Name, email, company, phone, message, source, IP, status, date |
+| Sign In Requests | Region, user type, plan, preferred date, name, email, company, phone, message, status |
+| Book Demo Requests | Region, user type, plan, preferred date/time, name, email, company, phone, message, status (+ CSV export) |
 
 ### CMS Group
-| Resource | Key Features |
+| Resource | Features |
 |---|---|
-| Pages | Title, slug, status (draft/published/scheduled), published_at scheduler, SEO tab (meta title, description, canonical, robots, OG image, JSON-LD schema), featured image, auto-slug generation |
+| Pages | Title, slug, draft/published/scheduled, SEO tab, featured image |
 
 ### Administration Group
 | Page | Description |
 |---|---|
-| Website Settings | Tabbed settings form: General (site name, contact, address), SEO Defaults (title, description, OG image, Twitter image, JSON-LD), Social Links (Twitter, LinkedIn, Facebook, Instagram, YouTube), Analytics (Google Tag Manager ID, GA Measurement ID), Branding (logo, favicon, apple touch icon) |
-| System Logs | Paginated log viewer with search, log level filter, date filter, download button, and clear button. Restricted to super admin users. |
-| Users | Create/edit admin users with name, email, password management |
+| Website Settings | General, SEO defaults, social links, analytics IDs, branding assets |
+| System Logs | Searchable log viewer (super admin only) |
+| Users | Name, email, password, role (`super_admin` / `admin`) |
+
+---
+
+## Testing
+
+PHPUnit feature and unit tests cover core behaviours. Tests are **hard-locked** to an isolated in-memory SQLite database (`sqlite_testing`) and must never use local, staging, or production MySQL. See [Database Safeguard](#database-safeguard).
+
+```bash
+php artisan test
+```
+
+| Area | Examples |
+|---|---|
+| Forms | `FormSubmissionTest` — validation for Contact, Sign In, Book Demo |
+| Emails | `EmailTemplatesTest` |
+| SEO | `SeoServiceTest` |
+| Sitemap | `SitemapTest` |
+| URLs | `TrailingSlashTest` |
+| Errors | `NotFoundTest` |
+| Admin | `LogViewerTest`, `SocialMediaSettingsTest`, `LogoUploadTest` |
+
+Before opening a PR, also format with Pint:
+
+```bash
+./vendor/bin/pint
+```
+
+---
+
+## Database Safeguard
+
+Existing **local**, **staging**, and **production** database data is treated as protected and must never be deleted, truncated, reset, dropped, or overwritten by agents, scripts, or “recommended” package commands.
+
+### Rules
+
+1. **Never** run destructive Artisan or SQL commands against application databases, including:
+   - `php artisan migrate:fresh`
+   - `php artisan migrate:refresh`
+   - `php artisan migrate:reset`
+   - `php artisan db:wipe`
+   - `php artisan db:seed` (or `--seed`) when it may overwrite existing rows
+   - `TRUNCATE`, `DROP TABLE`, `DROP DATABASE`, or equivalent
+2. **Never** point PHPUnit / Feature tests at the application database, staging, or production.
+3. Tests **must** use the isolated `sqlite_testing` connection (`:memory:`, configured in `phpunit.xml`) or a dedicated `*_test` / `*_testing` database on localhost.
+4. **Never** change `.env` database credentials automatically (`DB_CONNECTION`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_URL`).
+5. Additive `php artisan migrate` still requires **explicit approval** before an agent runs it, because it changes schema.
+6. Laravel, Filament, Spatie, or other package docs that suggest `migrate:fresh` / seeders do **not** override this policy. Stop and ask first.
+7. Prefer read-only verification: `php artisan migrate:status`, `php artisan db:show`, `php artisan db:table`, `SELECT`.
+
+### How tests stay isolated
+
+| Layer | What it does |
+|---|---|
+| `phpunit.xml` | Forces `APP_ENV=testing`, `DB_CONNECTION=sqlite_testing`, `DB_DATABASE=:memory:`, empty `DB_URL` (`force="true"` so shell/.env cannot leak) |
+| `config/database.php` → `sqlite_testing` | Hardcoded `:memory:` SQLite; ignores `.env` `DB_DATABASE` / `DB_URL` |
+| `tests/bootstrap.php` | Aborts PHPUnit before Laravel boots if the process env is not an isolated test DB |
+| `tests/TestCase.php` | Aborts **before** `RefreshDatabase` if the resolved connection is not isolated |
+| `.cursor/rules/database-safeguard.mdc` | Persistent Cursor agent rule (always apply) |
+
+`RefreshDatabase` in Feature tests is safe **only** because it runs against the in-memory test database, not MySQL.
+
+### Forbidden vs allowed
+
+| Forbidden | Allowed (read-only or isolated) |
+|---|---|
+| `migrate:fresh`, `migrate:refresh`, `db:wipe` | `php artisan migrate:status` |
+| Seeding production/staging/local app data | `php artisan test` / `vendor/bin/phpunit` (uses `sqlite_testing`) |
+| Tests using `.env` MySQL (`ledgergenie`) | Isolated `*_test` database on `127.0.0.1` only, if explicitly configured |
+
+If a required operation could modify or delete existing data, **stop and get explicit approval** before running it.
 
 ---
 
 ## Performance
 
-The following optimizations are implemented:
-
 ### Asset Delivery
-- **Vite code splitting** — `manualChunks` separates `alpinejs`, `intl-tel-input`, and third-party `vendor` into individual chunks for optimal browser caching
-- **ESBuild minification** with `target: 'esnext'`, `console`/`debugger` drops, and no legal comments
-- **CSS code splitting** enabled for per-page stylesheet loading
+- Vite `manualChunks` splits `alpinejs`, `intl-tel-input`, and remaining vendor code
+- ESBuild minify with `target: 'esnext'`, drops `console`/`debugger`, no legal comments
+- CSS code splitting enabled
 
 ### Font Optimization
-- Inter font is **self-hosted** (WOFF2 format) under `public/fonts/inter/` — eliminates external Google Fonts request
-- Three font weights (`400`, `600`, `700`) are **preloaded** in `<link rel="preload">` tags for zero render-blocking
+- Inter self-hosted as WOFF2 under `public/fonts/inter/`
+- Weights `400`, `600`, `700` preloaded
 
-### Image Optimization
-- Spatie Media Library with custom `HasStandardMediaConversions` trait applies standard image conversion definitions (WebP/AVIF support ready)
-- Custom `DatePathGenerator` organizes media files by date for CDN-friendly paths
-- Hero logo is **preloaded** (`fetchpriority="high"`) for LCP optimization
+### Image / Media
+- `HasStandardMediaConversions` for shared Spatie conversions
+- `ModulePathGenerator` for CDN-friendly, module-based paths
+- Hero logo preload with `fetchpriority="high"` where applicable
 
 ### HTTP Caching
-`SetPerformanceCacheHeaders` middleware applies:
-- Static assets (fonts, images, CSS, JS): `Cache-Control: public, max-age=31536000, immutable` (1 year)
-- Public Blade pages: `Cache-Control: public, max-age=3600, s-maxage=86400, must-revalidate` (1h browser / 24h CDN)
+`SetPerformanceCacheHeaders` applies:
+
+- Static assets: `Cache-Control: public, max-age=31536000, immutable`
+- Public Blade pages: `public, max-age=3600, s-maxage=86400, must-revalidate`
 
 ### Database Efficiency
-- Dashboard stats cached for **5 minutes** via `Cache::remember()`
-- Settings cached for **1 hour** via the `setting()` helper
-- Visitor tracking deduplication using **15-minute cache key** per IP+path pair
-- Visitor tracking runs **post-response** (via `middleware terminate()`) — zero impact on TTFB
+- Dashboard stats cached **5 minutes**
+- Settings cached **1 hour** via `setting()`
+- Visitor dedupe cache **15 minutes** per IP + path
+- Visitor tracking post-response — no TTFB impact
 
-### Accessibility & Core Web Vitals
-- **Skip to main content** link for keyboard/screen reader accessibility
-- `scroll-smooth` HTML class for in-page anchor navigation
-- `<main id="main-content">` landmark for ARIA compliance
-- `@tailwindcss/typography` for properly styled long-form content (Privacy Policy, Terms)
+### Accessibility
+- Skip-to-content link
+- `scroll-smooth` and `<main id="main-content">`
+- Typography plugin for long-form legal pages
 
 ---
 
 ## Development Guidelines
 
 ### Coding Standards
-- PSR-4 autoloading and PSR-12 code style enforced via **Laravel Pint** (`vendor/bin/pint`)
-- All controllers use **Form Request** classes for validation — never validate directly in controller methods
-- Custom validation rules live in `app/Rules/` and implement `ValidationRule`
+- PSR-4 / PSR-12 via **Laravel Pint**
+- Validate in Form Request classes, not controllers
+- Custom rules in `app/Rules/` implementing `ValidationRule`
+- Follow the [Database Safeguard](#database-safeguard): never wipe local/staging/production data; tests stay on isolated SQLite
 
-### SOLID Principles
-- **Single Responsibility** — Each service class has one job: `SeoService` resolves SEO data, `RecaptchaService` verifies tokens, `LogParserService` parses log files, `MediaHelper` resolves media URLs
-- **Open/Closed** — `SeoableInterface` allows any model to provide its own SEO data without modifying `SeoService`
-- **Interface Segregation** — `PublishableInterface`, `SeoableInterface`, `CategorizableInterface`, `TaggableInterface` kept as minimal focused contracts
-- **Dependency Inversion** — Controllers depend on Form Request interfaces; services are resolved via the service container
+### Architecture Notes
+- **Single responsibility** — `SeoService`, `RecaptchaService`, `LogParserService`, `MediaHelper`
+- **Open/closed** — `SeoableInterface` lets models supply SEO without changing `SeoService`
+- **Focused contracts** — `PublishableInterface`, `SeoableInterface`, `CategorizableInterface`, `TaggableInterface`
+- **DRY** — `HasSeo`, `HasStandardMediaConversions`, `setting()` helper, `<x-seo-head>`, shared UI components
 
-### DRY Architecture
-- Shared `HasSeo` trait provides `getSeoTitle()`, `getSeoDescription()`, `getSeoCanonicalUrl()` on any model implementing `SeoableInterface`
-- `HasStandardMediaConversions` trait centralizes Spatie image conversion registration across `Page` and `WebsiteSetting` models
-- `setting()` global helper provides a unified, cached API for all website settings across all Blade views
-- `<x-seo-head>` Blade component centralizes all `<head>` SEO meta rendering — no per-page duplication
-- Reusable UI components in `resources/views/components/ui/` — `badge`, `button`, `card`, `container`, `cta-banner`, `phone`, `pricing-card`, `section-heading`
+### Blade Component Namespaces
+- `<x-layout.*>` — header, footer, modals, navigation
+- `<x-ui.*>` — button, badge, card, container, CTA, phone, pricing-card, section-heading
+- `<x-home.*>` / `<x-pricing.*>` / `<x-why-us.*>` / `<x-contact.*>` — page sections
+- `<x-seo-head>` — head meta renderer
 
-### Blade Components
-Components are namespaced by feature area:
-- `<x-layout.*>` — Global layout parts (header, footer, modals, navigation)
-- `<x-ui.*>` — Generic reusable atoms (button, badge, card, etc.)
-- `<x-home.*>` — Homepage section components
-- `<x-pricing.*>` — Pricing page sections
-- `<x-why-us.*>` — Why Us page sections
-- `<x-contact.*>` — Contact page sections
-- `<x-seo-head>` — SEO metadata head renderer
-
-### Pricing Configuration
-All pricing data (plan names, prices, features, billing terms, CTAs) is stored in `config/pricing.php` — allowing plan changes without touching any Blade templates.
+### Pricing Data
+Plan names, prices, features, and billing copy live in `config/pricing.php` so marketing updates do not require Blade edits.
 
 ---
 
 ## Future Scalability
 
-The architecture is pre-structured for additional content modules. The `app/Modules/` directory contains the namespace scaffolding and common contracts ready for plug-in:
+`app/Modules/` holds scaffolding and shared contracts:
 
 | Module | Status | Description |
 |---|---|---|
 | **Blog** | Scaffolded | Articles, categories, tags, authors |
-| **Case Studies** | Scaffolded | Client success stories, industry categorization |
-| **White Papers** | Planned | Gated downloadable content |
-| **Landing Pages** | Planned | Campaign-specific CMS pages |
-| **Newsletter** | Scaffolded | Subscriber management, mailing integrations |
-| **Knowledge Base** | Scaffolded | Help docs, FAQ categories, search |
+| **Case Studies** | Scaffolded | Client success stories |
+| **Newsletter** | Scaffolded | Subscribers / mailing integrations |
+| **Knowledge Base** | Scaffolded | Help docs / FAQ |
+| **White Papers** | Planned | Gated downloads |
+| **Landing Pages** | Planned | Campaign-specific pages |
 
-The polymorphic `PublishableInterface`, `CategorizableInterface`, and `TaggableInterface` contracts in `app/Modules/Common/Contracts/` allow all future models to plug into a shared category and tag system using Laravel's morph relationships — without altering existing tables.
+Polymorphic contracts in `app/Modules/Common/Contracts/` are intended for shared category/tag systems without rewriting existing tables. See `app/Modules/README.md` for more detail.
 
 ---
 
 ## Contributing
 
-1. Fork the repository and create your feature branch from `main`:
+1. Branch from `main` (or the active integration branch):
    ```bash
    git checkout -b feature/your-feature-name
    ```
 
-2. Follow the coding standards — run Pint before pushing:
+2. Format and test (tests use isolated SQLite; never `migrate:fresh` against app databases):
    ```bash
    ./vendor/bin/pint
-   ```
-
-3. Write or update tests if applicable:
-   ```bash
    php artisan test
    ```
 
-4. Commit with a clear, descriptive message:
-   ```bash
-   git commit -m "feat: add newsletter subscriber management module"
-   ```
-
-5. Open a pull request with a description of what changed and why.
+3. Commit with a clear message and open a pull request describing **what** changed and **why**.
 
 ---
 
 ## Deployment
 
 > [!IMPORTANT]
-> For full step-by-step instructions on deploying LedgerGenie to **cPanel hosting environments** (for both **Main Domain** and **Staging Subdomain**), including folder placement, `.env` setup, database setup, storage linking, permissions, cron jobs, queues, troubleshooting, and release checklists, see the dedicated [PRODUCTION_DEPLOYMENT.md](file:///c:/Users/dipak.kavathe/Documents/GitHub/ledgergenie-laravel/PRODUCTION_DEPLOYMENT.md) guide.
+> For full **cPanel** production and staging steps (folder layout, `.env`, database, permissions, cron, queues, troubleshooting, and checklists), see **[PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)**.
 
-### Quick Production Commands
+### Multi-environment path bootstrap
+
+`public/bootstrap-path.php` resolves the Laravel base path from `HTTP_HOST` for local, `stg.ledgergenie.ai`, and `ledgergenie.ai` / `www.ledgergenie.ai`. Update that file if server absolute paths change.
+
+### Quick production commands
 
 ```bash
-# 1. Set environment
-APP_ENV=production
-APP_DEBUG=false
-
-# 2. Install production dependencies only
 composer install --no-dev --optimize-autoloader
-
-# 3. Build optimized frontend assets
 npm ci && npm run build
-
-# 4. Run migrations
 php artisan migrate --force
-
-# 5. Cache all framework configs
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 php artisan event:cache
-
-# 6. Link storage
 php artisan storage:link
-
-# 7. Start queue worker (use Supervisor in production)
-php artisan queue:work --daemon --tries=3
+php artisan queue:work database --sleep=3 --tries=3
 ```
 
-### Queue Worker (Supervisor)
+Set `APP_ENV=production` and `APP_DEBUG=false` in `.env`.
 
-Email notifications are dispatched via the database queue. Configure Supervisor to keep the queue worker running:
+### Queue worker (Supervisor example)
 
 ```ini
 [program:ledgergenie-queue]
@@ -695,53 +770,28 @@ user=www-data
 numprocs=2
 ```
 
-### Recommended Server Stack
-- **Web Server**: Nginx with PHP-FPM (or Laravel Octane for high-traffic)
-- **PHP**: 8.2+ with `opcache` enabled
-- **Database**: MySQL 8.0+ with proper indexing
-- **Cache/Queue**: Redis (recommended over database driver for production)
-- **CDN**: Cloudflare (compatible — `CF-IPCountry` header used for visitor geo-tracking)
-- **SSL**: Required — `APP_URL` must use `https://`
+On shared cPanel hosts without Supervisor, use the cron/queue patterns documented in [PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md).
+
+### Recommended server stack
+- PHP 8.2+ with OPcache
+- MySQL 8.0+
+- Apache (`mod_rewrite`) or Nginx + PHP-FPM
+- Redis for cache/queue when available
+- Cloudflare (compatible with visitor country header)
+- HTTPS required — `APP_URL` must use `https://` in production
 
 ---
 
 ## License
 
-This project is proprietary software. All rights reserved by LedgerGenie.
+This project is **proprietary software**. All rights reserved by LedgerGenie.
 
-The underlying framework (Laravel) is open-sourced software licensed under the [MIT License](https://opensource.org/licenses/MIT).
+The Laravel framework and other open-source dependencies retain their respective licenses (Laravel is [MIT](https://opensource.org/licenses/MIT)).
 
 ---
 
 <div align="center">
 
-Built with ❤️ using [Laravel](https://laravel.com) · [Filament](https://filamentphp.com) · [Tailwind CSS](https://tailwindcss.com)
+Built with Laravel · Filament · Tailwind CSS
 
 </div>
-
----
-
-## Changelog — What Changed from the Previous README
-
-### ➕ Added (New Sections)
-- **Project Overview** — LedgerGenie-specific introduction, purpose, and technology context
-- **Tech Stack** — Full tables for backend packages, frontend packages, and infrastructure with versions and links
-- **Features** — Complete documentation of all implemented features across 7 categories (Website, Auth Popups, Admin Panel, CMS, Analytics, Forms, Security, SEO)
-- **Installation** — Step-by-step with all 10 required commands
-- **Configuration** — All required `.env` variables documented with context and production notes
-- **Project Structure** — Full annotated directory tree covering every significant file
-- **Dashboard Overview** — Detailed description of all widgets, resources, and admin pages
-- **Performance** — Documents all implemented optimizations (asset splitting, font preloading, HTTP cache headers, post-response visitor tracking, stat caching)
-- **Development Guidelines** — SOLID principles, DRY architecture, Blade component conventions, coding standards
-- **Future Scalability** — Documents the modular architecture and scaffolded module directories
-- **Contributing** — Standard GitHub contribution workflow
-- **Deployment** — Production checklist, Supervisor config, recommended server stack
-- **Changelog** — Summary of what changed in this README
-
-### ✏️ Updated
-- All badges updated from generic Laravel framework badges to LedgerGenie-specific technology badges
-
-### 🗑️ Removed
-- Entire generic Laravel boilerplate README content (About Laravel, Learning Laravel, Laravel Sponsors, Premium Partners list)
-- Generic Laravel contribution and security vulnerability contact information
-- Laravel framework license section (replaced with project-specific license note)

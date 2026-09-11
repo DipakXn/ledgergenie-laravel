@@ -535,12 +535,19 @@
                         </div>
 
                         {{-- Contact Number (using intl-tel-input component UI) --}}
-                        <x-ui.phone
-                            name="book_demo_phone"
-                            id="book_demo_phone"
-                            label="Contact Number"
-                            placeholder="+1 (555) 000-0000"
-                        />
+                        <div>
+                            <x-ui.phone
+                                name="book_demo_phone"
+                                id="book_demo_phone"
+                                label="Contact Number"
+                                placeholder="+1 (555) 000-0000"
+                                x-on:input="clearError('phone')"
+                                x-on:change="clearError('phone')"
+                            />
+                            <template x-if="errors.phone">
+                                <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.phone[0]"></p>
+                            </template>
+                        </div>
                     </div>
 
                     {{-- Message / Special Instructions --}}

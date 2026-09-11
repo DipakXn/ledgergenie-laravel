@@ -39,25 +39,33 @@ class DatabaseSeeder extends Seeder
             'social_youtube'            => ['value' => 'https://youtube.com/@ledgergenie', 'group' => 'social'],
 
             // Global SEO Defaults
-            'seo_default_title'         => ['value' => 'LedgerGenie | Intelligent Bookkeeping Automation', 'group' => 'seo'],
-            'seo_default_description'   => ['value' => 'LedgerGenie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync.', 'group' => 'seo'],
+            'seo_default_title'         => ['value' => 'Ledger Genie | AI Bookkeeping Automation for CPA Firms and SMBs', 'group' => 'seo'],
+            'seo_default_description'   => ['value' => 'Built for CPA firms and growing SMBs - Ledger Genie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Manage multiple clients effortlessly.', 'group' => 'seo'],
             'seo_default_author'        => ['value' => 'LedgerGenie Team', 'group' => 'seo'],
             'seo_default_publisher'     => ['value' => 'LedgerGenie', 'group' => 'seo'],
             'seo_default_language'      => ['value' => 'en-US', 'group' => 'seo'],
             'seo_default_charset'       => ['value' => 'UTF-8', 'group' => 'seo'],
             'seo_default_viewport'      => ['value' => 'width=device-width, initial-scale=1', 'group' => 'seo'],
             'seo_theme_color'           => ['value' => '#2e2e80', 'group' => 'seo'],
+            'seo_xfn_profile'           => ['value' => 'https://gmpg.org/xfn/11', 'group' => 'seo'],
+            'seo_apple_mobile_web_app_title' => ['value' => 'Ledger Genie', 'group' => 'seo'],
 
             // Open Graph Defaults
-            'og_site_name'              => ['value' => 'LedgerGenie', 'group' => 'seo'],
+            'og_site_name'              => ['value' => 'LedgerGenie.Ai', 'group' => 'seo'],
             'og_locale'                 => ['value' => 'en_US', 'group' => 'seo'],
             'og_type'                   => ['value' => 'website', 'group' => 'seo'],
             'og_default_image_alt'      => ['value' => 'LedgerGenie - Intelligent Bookkeeping Automation', 'group' => 'seo'],
+            'og_image_width'            => ['value' => '1200', 'group' => 'seo'],
+            'og_image_height'           => ['value' => '630', 'group' => 'seo'],
 
             // Twitter Defaults
             'twitter_card_type'         => ['value' => 'summary_large_image', 'group' => 'seo'],
             'twitter_site'              => ['value' => '@ledgergenie', 'group' => 'seo'],
             'twitter_creator'           => ['value' => '@ledgergenie', 'group' => 'seo'],
+            'twitter_label1'            => ['value' => 'Written by', 'group' => 'seo'],
+            'twitter_data1'             => ['value' => 'ledgergenie_admin', 'group' => 'seo'],
+            'twitter_label2'            => ['value' => 'Time to read', 'group' => 'seo'],
+            'twitter_data2'             => ['value' => '9 minutes', 'group' => 'seo'],
 
             // Robots Directives Defaults
             'robots_default_index'      => ['value' => 'index', 'group' => 'seo'],
@@ -65,6 +73,14 @@ class DatabaseSeeder extends Seeder
             'robots_max_snippet'        => ['value' => '-1', 'group' => 'seo'],
             'robots_max_video_preview'  => ['value' => '-1', 'group' => 'seo'],
             'robots_max_image_preview'  => ['value' => 'large', 'group' => 'seo'],
+
+            // Analytics & Scripts (empty until configured in Website Settings)
+            'google_analytics_id'       => ['value' => '', 'group' => 'analytics'],
+            'google_tag_manager_id'     => ['value' => '', 'group' => 'analytics'],
+            'google_site_verification'  => ['value' => '', 'group' => 'analytics'],
+            'bing_site_verification'    => ['value' => '', 'group' => 'analytics'],
+            'custom_head_code'          => ['value' => '', 'group' => 'analytics'],
+            'custom_body_end_code'      => ['value' => '', 'group' => 'analytics'],
         ];
 
         foreach ($settings as $key => $data) {
@@ -79,9 +95,10 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Home',
                 'slug' => '/',
+                'template' => 'home',
                 'status' => 'published',
-                'meta_title' => 'LedgerGenie | AI Bookkeeping Automation & QuickBooks Sync',
-                'meta_description' => 'Transforms your accounting workflow with AI-powered automation, intelligent categorization, and seamless QuickBooks integration. Built for accountants, CPA firms, and SMBs.',
+                'meta_title' => 'Ledger Genie | AI Bookkeeping Automation for CPA Firms and SMBs',
+                'meta_description' => 'Built for CPA firms and growing SMBs - Ledger Genie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Manage multiple clients effortlessly.',
                 'canonical_url' => config('app.url') . '/',
                 'schema_markup' => '<script type="application/ld+json">
 {
@@ -103,6 +120,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Pricing',
                 'slug' => 'pricing',
+                'template' => 'pricing',
                 'status' => 'published',
                 'meta_title' => 'Plans that scale with your business | Pricing | LedgerGenie',
                 'meta_description' => 'Flexible pricing for CPA firms and end clients. Start automating your bookkeeping today with LedgerGenie.',
@@ -120,6 +138,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Why Us',
                 'slug' => 'why-us',
+                'template' => 'why-us',
                 'status' => 'published',
                 'meta_title' => 'Why Choose LedgerGenie for Bookkeeping Automation',
                 'meta_description' => 'Discover why CPA firms and SMBs choose LedgerGenie for intelligent bookkeeping automation, multi-client management, and real-time QuickBooks sync.',
@@ -127,6 +146,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Contact Us',
                 'slug' => 'contact-us',
+                'template' => 'contact',
                 'status' => 'published',
                 'meta_title' => 'Get in Touch with Our Team',
                 'meta_description' => 'Get in touch with the LedgerGenie team. Book a free demo, ask a question, or start your bookkeeping automation journey today.',
@@ -134,6 +154,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title'            => 'Privacy Policy',
                 'slug'             => 'privacy-policy',
+                'template'         => 'privacy',
                 'status'           => 'published',
                 'meta_title'       => 'Privacy Policy | LedgerGenie',
                 'meta_description' => 'Read the LedgerGenie Privacy Policy to understand how we collect, use, process, and protect your personal information.',
@@ -151,6 +172,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title'            => 'Terms & Conditions',
                 'slug'             => 'terms-and-conditions',
+                'template'         => 'terms',
                 'status'           => 'published',
                 'meta_title'       => 'Terms & Conditions | LedgerGenie',
                 'meta_description' => 'Read the LedgerGenie Terms & Conditions to understand the rules and guidelines governing the use of our platform and services.',
@@ -172,6 +194,7 @@ class DatabaseSeeder extends Seeder
                 ['slug' => $pageData['slug']],
                 [
                     'title' => $pageData['title'],
+                    'template' => $pageData['template'] ?? null,
                     'status' => $pageData['status'],
                     'meta_title' => $pageData['meta_title'],
                     'meta_description' => $pageData['meta_description'],

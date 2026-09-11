@@ -1,6 +1,9 @@
-{{-- Centralized SEO Metadata Component --}}
+{{-- Centralized SEO Metadata Component — one tag per property, no duplicates --}}
 <meta charset="{{ $seoData->charset }}">
 <meta name="viewport" content="{{ $seoData->viewport }}">
+@if(!empty($seoData->xfnProfile))
+<link rel="profile" href="{{ $seoData->xfnProfile }}">
+@endif
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="format-detection" content="telephone=no">
 <meta name="language" content="{{ $seoData->language }}">
@@ -20,14 +23,20 @@
 @if(!empty($seoData->themeColor))
 <meta name="theme-color" content="{{ $seoData->themeColor }}">
 @endif
+@if(!empty($seoData->appleMobileWebAppTitle))
+<meta name="apple-mobile-web-app-title" content="{{ $seoData->appleMobileWebAppTitle }}">
+@endif
 
 {{-- Open Graph Meta Tags --}}
+<meta property="og:locale" content="{{ $seoData->ogLocale }}">
 <meta property="og:type" content="{{ $seoData->ogType }}">
-<meta property="og:site_name" content="{{ $seoData->ogSiteName }}">
 <meta property="og:title" content="{{ $seoData->ogTitle }}">
 <meta property="og:description" content="{{ $seoData->ogDescription }}">
 <meta property="og:url" content="{{ $seoData->ogUrl }}">
-<meta property="og:locale" content="{{ $seoData->ogLocale }}">
+<meta property="og:site_name" content="{{ $seoData->ogSiteName }}">
+@if(!empty($seoData->ogUpdatedTime))
+<meta property="og:updated_time" content="{{ $seoData->ogUpdatedTime }}">
+@endif
 
 @if(!empty($seoData->ogImage))
 <meta property="og:image" content="{{ $seoData->ogImage }}">
@@ -36,27 +45,10 @@
 @endif
 <meta property="og:image:width" content="{{ $seoData->ogImageWidth }}">
 <meta property="og:image:height" content="{{ $seoData->ogImageHeight }}">
-<meta property="og:image:type" content="{{ $seoData->ogImageType }}">
 @if(!empty($seoData->ogImageAlt))
 <meta property="og:image:alt" content="{{ $seoData->ogImageAlt }}">
 @endif
-@endif
-@if(!empty($seoData->ogUpdatedTime))
-<meta property="og:updated_time" content="{{ $seoData->ogUpdatedTime }}">
-@endif
-
-{{-- Twitter Meta Tags --}}
-<meta name="twitter:card" content="{{ $seoData->twitterCard }}">
-<meta name="twitter:title" content="{{ $seoData->twitterTitle }}">
-<meta name="twitter:description" content="{{ $seoData->twitterDescription }}">
-@if(!empty($seoData->twitterImage))
-<meta name="twitter:image" content="{{ $seoData->twitterImage }}">
-@endif
-@if(!empty($seoData->twitterSite))
-<meta name="twitter:site" content="{{ $seoData->twitterSite }}">
-@endif
-@if(!empty($seoData->twitterCreator))
-<meta name="twitter:creator" content="{{ $seoData->twitterCreator }}">
+<meta property="og:image:type" content="{{ $seoData->ogImageType }}">
 @endif
 
 {{-- Article Metadata (when applicable) --}}
@@ -65,6 +57,31 @@
 @endif
 @if(!empty($seoData->articleModifiedTime))
 <meta property="article:modified_time" content="{{ $seoData->articleModifiedTime }}">
+@endif
+
+{{-- Twitter Card Meta Tags --}}
+<meta name="twitter:card" content="{{ $seoData->twitterCard }}">
+<meta name="twitter:title" content="{{ $seoData->twitterTitle }}">
+<meta name="twitter:description" content="{{ $seoData->twitterDescription }}">
+@if(!empty($seoData->twitterImage))
+<meta name="twitter:image" content="{{ $seoData->twitterImage }}">
+@if(!empty($seoData->twitterImageAlt))
+<meta name="twitter:image:alt" content="{{ $seoData->twitterImageAlt }}">
+@endif
+@endif
+@if(!empty($seoData->twitterSite))
+<meta name="twitter:site" content="{{ $seoData->twitterSite }}">
+@endif
+@if(!empty($seoData->twitterCreator))
+<meta name="twitter:creator" content="{{ $seoData->twitterCreator }}">
+@endif
+@if(!empty($seoData->twitterLabel1) && !empty($seoData->twitterData1))
+<meta name="twitter:label1" content="{{ $seoData->twitterLabel1 }}">
+<meta name="twitter:data1" content="{{ $seoData->twitterData1 }}">
+@endif
+@if(!empty($seoData->twitterLabel2) && !empty($seoData->twitterData2))
+<meta name="twitter:label2" content="{{ $seoData->twitterLabel2 }}">
+<meta name="twitter:data2" content="{{ $seoData->twitterData2 }}">
 @endif
 
 {{-- Favicon & Touch Icons --}}

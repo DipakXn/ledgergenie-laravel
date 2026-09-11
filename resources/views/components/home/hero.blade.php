@@ -2,69 +2,35 @@
      Hero Section Component (World-Class Enterprise SaaS Design)
      Reference: Section 1 of Homepage
      ============================================================ --}}
-<section class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-slate-50/50 to-white text-slate-900 pt-12 sm:pt-16 lg:pt-20 pb-16 lg:pb-24 border-b border-slate-200/60">
+<section id="site-hero" class="relative overflow-hidden lg-navy-gradient text-white pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 lg:pb-20">
 
-    {{-- 1. Subtle & Smooth Ambient Brand Color Light Orbs (No Harsh Blobs) --}}
-    {{-- Left Side: Soft Deep Blue Ambient Light --}}
-    <div class="absolute top-0 -left-20 w-[550px] h-[550px] bg-gradient-to-tr from-[#2e2e80]/10 via-indigo-100/40 to-transparent rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
-
-    {{-- Right Side: Soft Emerald Green Ambient Light --}}
-    <div class="absolute top-0 -right-20 w-[550px] h-[550px] bg-gradient-to-tl from-[#4caf50]/12 via-emerald-100/40 to-transparent rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
-
-    {{-- Center Top Soft Glow --}}
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-indigo-100/30 to-transparent rounded-full blur-[110px] pointer-events-none" aria-hidden="true"></div>
-
-    {{-- 2. Refined Flowing Oval / Arch Contour Lines --}}
-    <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden" aria-hidden="true">
-        <svg class="w-full max-w-6xl h-[600px] opacity-30" viewBox="0 0 1200 600" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="600" cy="300" rx="560" ry="270" stroke="url(#hero-contour-gradient-1)" stroke-width="1.2" stroke-dasharray="6 6" />
-            <ellipse cx="600" cy="300" rx="520" ry="240" stroke="url(#hero-contour-gradient-2)" stroke-width="1" />
+    {{-- Shared login-panel atmosphere: dots, cubes, waves --}}
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div class="home-hero-dots absolute top-6 right-8 w-40 h-28 opacity-50"></div>
+        <div class="home-hero-cube w-14 h-14 top-[18%] right-[12%] rotate-[22deg]"></div>
+        <div class="home-hero-cube w-9 h-9 top-[36%] right-[7%] -rotate-[16deg] opacity-70"></div>
+        <div class="home-hero-cube w-7 h-7 bottom-[30%] right-[20%] rotate-[28deg] opacity-55"></div>
+        <svg class="absolute left-0 right-0 bottom-0 w-full h-44" viewBox="0 0 640 220" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M-20 150C80 110 160 200 280 160C400 120 480 70 660 120" stroke="url(#home-hero-wave-1)" stroke-width="1.4" opacity="0.45"/>
+            <path d="M-20 180C90 140 190 210 310 170C430 130 520 90 660 150" stroke="url(#home-hero-wave-2)" stroke-width="1.2" opacity="0.3"/>
             <defs>
-                <linearGradient id="hero-contour-gradient-1" x1="0" y1="0" x2="1200" y2="600" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#2e2e80" stop-opacity="0.25" />
-                    <stop offset="50%" stop-color="#4747b2" stop-opacity="0.1" />
-                    <stop offset="100%" stop-color="#4caf50" stop-opacity="0.25" />
+                <linearGradient id="home-hero-wave-1" x1="0" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#7dd3fc" stop-opacity="0"/>
+                    <stop offset="0.4" stop-color="#93c5fd" stop-opacity="0.7"/>
+                    <stop offset="1" stop-color="#4caf50" stop-opacity="0"/>
                 </linearGradient>
-                <linearGradient id="hero-contour-gradient-2" x1="0" y1="600" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#2e2e80" stop-opacity="0.15" />
-                    <stop offset="100%" stop-color="#4caf50" stop-opacity="0.15" />
+                <linearGradient id="home-hero-wave-2" x1="0" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#6366f1" stop-opacity="0"/>
+                    <stop offset="0.5" stop-color="#818cf8" stop-opacity="0.6"/>
+                    <stop offset="1" stop-color="#4caf50" stop-opacity="0"/>
                 </linearGradient>
             </defs>
         </svg>
     </div>
 
-    {{-- 3. Subtle Dot Matrix Clusters --}}
-    {{-- Bottom-Left Dots --}}
-    <div class="hidden lg:grid absolute bottom-40 left-10 lg:left-16 grid-cols-4 gap-2.5 opacity-20 pointer-events-none" aria-hidden="true">
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#2e2e80]"></div>
-    </div>
-
-    {{-- Top-Right Dots --}}
-    <div class="hidden lg:grid absolute top-16 right-10 lg:right-16 grid-cols-4 gap-2.5 opacity-20 pointer-events-none" aria-hidden="true">
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-        <div class="w-1.5 h-1.5 rounded-full bg-[#4caf50]"></div>
-    </div>
+    {{-- Soft ambient glows --}}
+    <div class="absolute top-0 -left-20 w-[550px] h-[550px] bg-[#4caf50]/10 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute top-0 -right-20 w-[550px] h-[550px] bg-indigo-400/15 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
 
     {{-- 4. Clean Glassmorphic Floating Icon Cards --}}
     {{-- Left Chart Card --}}
@@ -92,26 +58,26 @@
         <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
 
             {{-- 1. Trust Eyebrow Badge --}}
-            <div class="inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-sm shadow-indigo-100/40 text-xs sm:text-sm font-semibold text-[#2e2e80] mb-8 hover:border-brand-blue/30 transition-all duration-300">
+            <div class="inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-white mb-8 hover:border-white/35 transition-all duration-300">
                 <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white font-bold text-xs shrink-0">✓</span>
-                <span class="text-slate-700">Trusted by accounting professionals worldwide</span>
-                <span class="text-slate-300">|</span>
-                <span class="text-[#2e2e80] font-bold flex items-center gap-1.5">
+                <span class="text-white/90">Trusted by accounting professionals worldwide</span>
+                <span class="text-white/30">|</span>
+                <span class="text-white font-bold flex items-center gap-1.5">
                     AI-Powered Accounting
-                    <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                    <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                     </svg>
                 </span>
             </div>
 
             {{-- 2. Main Heading --}}
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.10] mb-6">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-white leading-[1.10] mb-6">
                 Ledger <span class="text-[#4caf50] font-black">Genie</span>
-                <span class="block text-gradient-blue mt-2">Intelligent Bookkeeping Automation</span>
+                <span class="block text-white/95 mt-2">AI-Powered Bookkeeping Automation</span>
             </h1>
 
             {{-- 3. Short Description --}}
-            <p class="text-base sm:text-lg lg:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto mb-10 font-normal">
+            <p class="text-base sm:text-lg lg:text-xl text-white/75 leading-relaxed max-w-2xl mx-auto mb-10 font-normal">
                 Transforms your accounting workflow with AI-powered automation, intelligent categorization, and seamless integrations. Perfect for accountants, CPA firms, and businesses alike.
             </p>
 
@@ -129,36 +95,35 @@
 
                 <x-ui.button
                     type="button"
-                    variant="outline"
+                    variant="outline-white"
                     size="lg"
                     @click="$dispatch('open-sign-in-modal')"
-                    class="w-full sm:w-auto !border-2 !border-[#2e2e80] text-[#2e2e80] bg-white hover:bg-[#2e2e80] hover:text-white hover:!border-[#2e2e80] hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold shadow-sm"
-                    style="border: 2px solid #2e2e80;"
+                    class="w-full sm:w-auto hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold"
                 >
                     Start Your Project →
                 </x-ui.button>
             </div>
 
             {{-- 5. Trust Indicators / Integrations Bar --}}
-            <div class="pt-6 pb-4 flex flex-col items-center gap-3.5 w-full border-t border-slate-200/60">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div class="pt-6 pb-4 flex flex-col items-center gap-3.5 w-full border-t border-white/15">
+                <p class="text-xs font-bold uppercase tracking-wider text-white/50">
                     Seamless Two-Way Integration With Financial Ecosystems
                 </p>
-                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-slate-700 font-semibold text-xs sm:text-sm">
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all">
-                        <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-white font-semibold text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
+                        <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
                         <span>QuickBooks Online</span>
                     </div>
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all">
-                        <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
+                        <svg class="w-4 h-4 text-sky-300" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
                         <span>Xero Accounting</span>
                     </div>
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all">
-                        <svg class="w-4 h-4 text-indigo-600" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
+                        <svg class="w-4 h-4 text-indigo-200" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
                         <span>Bank Direct Feeds</span>
                     </div>
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all">
-                        <svg class="w-4 h-4 text-emerald-700" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
+                        <svg class="w-4 h-4 text-emerald-300" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
                         <span>Excel & CSV Rule Sync</span>
                     </div>
                 </div>
@@ -178,7 +143,7 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold text-slate-900">99.8% Accuracy</p>
-                    <p class="text-[11px] text-slate-500 font-medium">AI Rule Engine Active</p>
+                    <p class="text-[11px] text-slate-500 font-medium">AI-Powered Automation</p>
                 </div>
             </div>
 

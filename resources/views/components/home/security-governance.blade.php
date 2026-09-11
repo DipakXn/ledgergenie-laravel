@@ -2,14 +2,14 @@
      Enterprise-Grade Security Section Component
      Reference: Section 12 of Homepage
      ============================================================ --}}
-<section class="py-20 lg:py-28 bg-white border-b border-slate-100">
+<section class="py-14 sm:py-16 lg:py-20 bg-white border-b border-slate-100">
     <x-ui.container size="xl">
         
         <x-ui.section-heading
             title="Enterprise-Grade Security by Design"
             description="Built with security and compliance, it protects customer data and supports governance at every layer"
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         {{-- 6 Security Pillar Cards Grid --}}

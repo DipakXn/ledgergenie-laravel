@@ -23,6 +23,7 @@ class Page extends Model implements PublishableInterface, HasMedia, SeoableInter
     protected $fillable = [
         'title',
         'slug',
+        'template',
         'content',
         'status',
         'published_at',

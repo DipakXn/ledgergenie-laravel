@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('region', 100);
             $table->string('user_type', 50); // CPA / Business
             $table->string('plan', 150);
-            $table->date('preferred_date');
+            $table->date('preferred_date')->nullable();
             $table->string('preferred_time', 20)->nullable();
             $table->string('name', 100);
             $table->text('email'); // Supports Eloquent encrypted casting

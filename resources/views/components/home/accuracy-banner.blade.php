@@ -2,7 +2,7 @@
      Sharp Accuracy Banner Section Component
      Reference: Section 7 of Homepage
      ============================================================ --}}
-<section class="py-20 bg-surface border-b border-slate-100">
+<section class="py-10 sm:py-12 lg:py-14 bg-surface border-b border-slate-100">
     <x-ui.container size="xl">
         
         <div class="bg-gradient-to-br from-brand-blue-dark via-brand-blue to-slate-900 rounded-3xl p-8 sm:p-14 text-white shadow-2xl relative overflow-hidden border border-brand-blue/30">

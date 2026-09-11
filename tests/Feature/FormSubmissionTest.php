@@ -30,6 +30,7 @@ class FormSubmissionTest extends TestCase
         $response = $this->postJson('/sign-in/', []);
 
         $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['region', 'user_type', 'plan', 'preferred_date', 'name', 'email', 'consent', 'g-recaptcha-response']);
+        $response->assertJsonValidationErrors(['region', 'user_type', 'plan', 'name', 'email', 'consent', 'g-recaptcha-response']);
+        $response->assertJsonMissingValidationErrors(['preferred_date']);
     }
 }

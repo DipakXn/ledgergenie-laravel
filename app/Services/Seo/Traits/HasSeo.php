@@ -58,7 +58,16 @@ trait HasSeo
      */
     public function getSeoOgImageAlt(): ?string
     {
-        return !empty($this->title) ? $this->title : null;
+        if (!empty($this->og_image_alt)) {
+            return $this->og_image_alt;
+        }
+
+        $title = trim((string) ($this->title ?? ''));
+        if ($title !== '' && ! in_array(strtolower($title), ['home', 'homepage'], true)) {
+            return $title;
+        }
+
+        return null;
     }
 
     /**
@@ -74,10 +83,12 @@ trait HasSeo
      */
     public function getSeoPublishedTime(): ?string
     {
-        if (isset($this->published_at) && $this->published_at) {
-            return is_string($this->published_at)
-                ? date('c', strtotime($this->published_at))
-                : $this->published_at->toIso8601String();
+        $publishedAt = $this->published_at ?? $this->created_at ?? null;
+
+        if ($publishedAt) {
+            return is_string($publishedAt)
+                ? date('c', strtotime($publishedAt))
+                : $publishedAt->toIso8601String();
         }
 
         return null;

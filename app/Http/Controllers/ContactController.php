@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Support\PageTemplates;
 use Throwable;
 use App\Http\Requests\ContactFormRequest;
 use App\Mail\ContactLeadNotification;
@@ -19,6 +20,10 @@ class ContactController extends Controller
         $page = Page::published()
             ->where('slug', 'contact-us')
             ->first();
+
+        if ($page) {
+            return PageTemplates::render($page);
+        }
 
         return view('pages.contact', compact('page'));
     }

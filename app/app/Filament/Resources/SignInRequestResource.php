@@ -54,12 +54,11 @@ class SignInRequestResource extends Resource
         return $schema
             ->components([
                 Section::make('Onboarding Details (Step 1)')
-                    ->columns(3)
+                    ->columns(2)
                     ->schema([
                         TextEntry::make('region')->label('Region / Country'),
                         TextEntry::make('user_type')->label('User Type')->badge(),
                         TextEntry::make('plan')->label('Selected Plan'),
-                        TextEntry::make('preferred_date')->label('Preferred Date')->date('d-M-Y'),
                         TextEntry::make('created_at')->label('Submitted At')->dateTime(),
                     ]),
                 Section::make('Contact Details (Step 2)')
@@ -130,11 +129,6 @@ class SignInRequestResource extends Resource
 
                 TextColumn::make('region')
                     ->label('Region')
-                    ->sortable(),
-
-                TextColumn::make('preferred_date')
-                    ->label('Preferred Date')
-                    ->date('d-M-Y')
                     ->sortable(),
 
                 IconColumn::make('is_read')

@@ -70,7 +70,6 @@ class EmailTemplatesTest extends TestCase
             'region' => 'United Kingdom / Europe',
             'user_type' => 'Small / Medium Business',
             'plan' => 'Enterprise Plan',
-            'preferred_date' => now()->addDays(5),
             'name' => 'Alex Johnson',
             'email' => 'alex.johnson.customercare@enterprisesolutions.global',
             'company' => 'Global Logistics Tech Ltd',
@@ -87,6 +86,7 @@ class EmailTemplatesTest extends TestCase
         $this->assertStringContainsString('Sign In / Onboarding Lead', $renderedHtml);
         $this->assertStringContainsString('Alex Johnson', $renderedHtml);
         $this->assertStringContainsString('alex.johnson.customercare@enterprisesolutions.global', $renderedHtml);
+        $this->assertStringNotContainsString('Preferred Date', $renderedHtml);
         $this->assertStringContainsString('word-break: break-word;', $renderedHtml);
         $this->assertStringContainsString('role="presentation"', $renderedHtml);
     }

@@ -15,7 +15,7 @@
             <li>
                 <a
                     href="{{ route($link['route']) }}"
-                    class="nav-link px-4 py-2 rounded-lg text-sm lg:text-base font-semibold {{ Request::routeIs($link['route']) ? 'text-brand-blue active' : 'text-gray-700 hover:text-brand-blue hover:bg-brand-blue/5' }} transition-colors duration-200"
+                    class="nav-link px-4 py-2 rounded-lg text-sm lg:text-base font-semibold {{ Request::routeIs($link['route']) ? 'active' : '' }} transition-colors duration-200"
                     @if(Request::routeIs($link['route'])) aria-current="page" @endif
                 >
                     {{ $link['label'] }}

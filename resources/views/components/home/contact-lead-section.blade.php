@@ -2,12 +2,12 @@
      Contact / Lead Section Component
      Reference: Section 17 of Homepage
      ============================================================ --}}
-<section id="contact-lead-section" class="relative py-20 lg:py-28 bg-gradient-to-b from-slate-50 via-indigo-50/20 to-white border-b border-slate-200/70 scroll-mt-20 overflow-hidden">
+<section id="contact-lead-section" class="relative py-14 sm:py-16 lg:py-20 bg-gradient-to-b from-slate-50 via-indigo-50/20 to-white border-b border-slate-200/70 scroll-mt-20 overflow-hidden">
 
     {{-- Decorative Ambient Light Glows --}}
     <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-green/10 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
     <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-brand-blue/10 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute inset-0 bg-grid-pattern opacity-20 pointer-events-none" style="mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-grid-pattern opacity-20 pointer-events-none home-lead-grid-mask" aria-hidden="true"></div>
 
     <x-ui.container size="xl" class="relative z-10">
         
@@ -15,14 +15,14 @@
             title="Have some questions?"
             description="Simple, efficient, intelligent bookkeeping tailored for your growth"
             align="center"
-            class="mb-10 lg:mb-12"
+            class="mb-8 sm:mb-10"
         />
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-6xl mx-auto items-stretch">
             
             {{-- Left Column: Copy & Value Checklist --}}
-            <div class="lg:col-span-5 flex flex-col justify-between space-y-8">
-                <div class="space-y-6">
+            <div class="lg:col-span-5 flex flex-col space-y-8">
+                <div class="space-y-1">
                     
                     {{-- Eyebrow badge --}}
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs font-bold text-emerald-700 shadow-2xs">
@@ -102,15 +102,15 @@
             <div class="lg:col-span-7 bg-white/95 backdrop-blur-xl p-6 sm:p-8 lg:p-10 rounded-3xl border border-slate-200/90 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.12)] relative">
 
                 {{-- Form Top Header Badge --}}
-                <div class="flex items-center justify-between pb-6 mb-6 border-b border-slate-100">
+                <div class="flex items-center pb-6 mb-6 border-b border-slate-100">
                     <div>
-                        <h4 class="text-lg font-extrabold text-slate-900">Request a Free Consultation</h4>
+                        <h3 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight">Request a Free Consultation</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Fill in your details and our team will get in touch shortly.</p>
                     </div>
-                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200/60">
+                    <!-- <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200/60">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         Advisors Online
-                    </span>
+                    </span> -->
                 </div>
 
                 {{-- Success Session Alert (Inside Card) --}}
@@ -153,7 +153,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                         <div>
-                            <label for="home_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                            <!-- <label for="home_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name <span class="text-rose-500">*</span></label> -->
                             <input
                                 type="text"
                                 id="home_name"
@@ -161,7 +161,7 @@
                                 value="{{ old('name') }}"
                                 required
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue transition-all shadow-2xs"
-                                placeholder="John Doe"
+                                placeholder="Full Name"
                             >
                             @error('name')
                                 <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -169,7 +169,7 @@
                         </div>
 
                         <div>
-                            <label for="home_email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+                            <!-- <label for="home_email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Address <span class="text-rose-500">*</span></label> -->
                             <input
                                 type="email"
                                 id="home_email"
@@ -177,7 +177,7 @@
                                 value="{{ old('email') }}"
                                 required
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue transition-all shadow-2xs"
-                                placeholder="john@company.com"
+                                placeholder="Email Address"
                             >
                             @error('email')
                                 <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -187,19 +187,19 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                         <div>
-                            <label for="home_company" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Company Name</label>
+                            <!-- <label for="home_company" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Company Name</label> -->
                             <input
                                 type="text"
                                 id="home_company"
                                 name="company"
                                 value="{{ old('company') }}"
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue transition-all shadow-2xs"
-                                placeholder="Acme Inc."
+                                placeholder="Company Name"
                             >
                         </div>
 
                         <div>
-                            <label for="home_phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
+                            <!-- <label for="home_phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label> -->
                             <x-ui.phone 
                                 name="phone"
                                 id="home_phone"
@@ -210,7 +210,7 @@
                     </div>
 
                     <div>
-                        <label for="home_message" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Your Message <span class="text-rose-500">*</span></label>
+                        <!-- <label for="home_message" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Your Message <span class="text-rose-500">*</span></label> -->
                         <textarea
                             id="home_message"
                             name="message"
