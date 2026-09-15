@@ -2,7 +2,7 @@
     title="Sign In / Onboarding Lead"
     badge="New Onboarding Request"
     subtitle="A new client has completed the 2-step onboarding modal on LedgerGenie."
-    intro="Hi Admin, a new project onboarding request was submitted. Below are the details:"
+    intro="Hi Admin, a new project onboarding request was submitted. Below are the details and API signup outcome:"
     headerBgStart="#2e2e80"
     headerBgEnd="#1f1f59"
     badgeBg="rgba(76, 175, 80, 0.25)"
@@ -38,6 +38,50 @@
             </td>
         </tr>
     </table>
+
+    @if(!empty($apiOutcome))
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="responsive-table" style="border: 1px solid #e8eaf0; border-radius: 8px; overflow: hidden; margin-bottom: 24px; border-collapse: separate; border-spacing: 0; width: 100%;">
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top;">
+                Trial Intent
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937;">
+                {{ !empty($apiOutcome['trial_intent']) ? 'Free trial' : 'Paid signup' }}
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; border-bottom: 1px solid #e8eaf0; vertical-align: top;">
+                API Status
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937;">
+                {{ !empty($apiOutcome['successful']) ? 'Success' : 'Failed' }}
+                @if(!empty($apiOutcome['http_status']))
+                    (HTTP {{ $apiOutcome['http_status'] }})
+                @endif
+            </td>
+        </tr>
+        @if(!empty($apiOutcome['error_code']) || !empty($apiOutcome['error_message']))
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; vertical-align: top;">
+                API Error
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937;">
+                {{ trim(($apiOutcome['error_code'] ?? '') . ' ' . ($apiOutcome['error_message'] ?? '')) }}
+            </td>
+        </tr>
+        @endif
+        @if(!empty($apiOutcome['session_id']))
+        <tr>
+            <td class="field-label-cell" width="140" style="background-color: #f8f9fc; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 14px 16px; border-right: 1px solid #e8eaf0; vertical-align: top;">
+                Checkout Session
+            </td>
+            <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937;">
+                {{ $apiOutcome['session_id'] }}
+            </td>
+        </tr>
+        @endif
+    </table>
+    @endif
 
     <!-- Section 2: Step 2 — Contact Details -->
     <div style="font-size: 13px; font-weight: 700; color: #2e2e80; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">

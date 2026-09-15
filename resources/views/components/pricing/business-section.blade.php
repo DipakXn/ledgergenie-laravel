@@ -117,7 +117,11 @@
                                 type="button"
                                 variant="{{ $plan['highlighted'] ? 'secondary' : 'outline' }}"
                                 size="md"
-                                @click="$dispatch('open-sign-in-modal')"
+                                @click="$dispatch('open-sign-in-modal', {
+                                    startTrial: false,
+                                    userType: 'Business',
+                                    planCode: '{{ match($plan['id']) { 'starter' => 'biz_starter', 'standard' => 'biz_standard', 'growth' => 'biz_growth', 'enterprise' => 'biz_enterprise', default => '' } }}'
+                                })"
                                 class="w-full justify-center shadow-sm hover:scale-[1.02] transition-transform duration-200"
                             >
                                 {{ $plan['cta_label'] }}

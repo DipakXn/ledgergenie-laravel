@@ -3,7 +3,7 @@
     x-show="open"
     x-cloak
     @keydown.escape.window="closeModal()"
-    @open-sign-in-modal.window="openModal()"
+    @open-sign-in-modal.window="openModal($event.detail)"
     class="fixed inset-0 z-50 overflow-y-auto"
     role="dialog"
     aria-modal="true"
@@ -470,18 +470,22 @@
                             </template>
                         </div>
 
-                        {{-- Company Name (Optional) --}}
+                        {{-- Company Name --}}
                         <div>
                             <label for="modal_company" class="block text-sm font-medium text-gray-800 mb-1.5">
-                                Company Name
+                                Company Name <span class="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
                                 id="modal_company"
                                 x-model="form.company"
+                                @input="clearError('company')"
                                 placeholder="Company Name"
                                 class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
                             >
+                            <template x-if="errors.company">
+                                <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.company[0]"></p>
+                            </template>
                         </div>
 
                         {{-- Contact Number (using intl-tel-input component UI) --}}
@@ -498,6 +502,23 @@
                                 <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.phone[0]"></p>
                             </template>
                         </div>
+                    </div>
+
+                    {{-- Preferred Start Date (Business free trial only) --}}
+                    <div x-show="needsPreferredDate" x-cloak>
+                        <label for="modal_preferred_date" class="block text-sm font-medium text-gray-800 mb-1.5">
+                            Preferred Start Date <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="date"
+                            id="modal_preferred_date"
+                            x-model="form.preferredDate"
+                            @change="clearError('preferred_date')"
+                            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
+                        >
+                        <template x-if="errors.preferred_date">
+                            <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.preferred_date[0]"></p>
+                        </template>
                     </div>
 
                     {{-- Message / Special Instructions --}}
@@ -575,7 +596,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </template>
-                            <span x-text="loading ? 'Launching...' : 'Launch Project Request'"></span>
+                            <span x-text="loading ? (redirecting ? 'Redirecting to checkout...' : 'Launching...') : 'Launch Project Request'"></span>
                         </button>
                     </div>
 
@@ -630,10 +651,15 @@ function signInModal() {
         open: false,
         step: 1,
         loading: false,
+        redirecting: false,
         serverError: '',
         errors: {},
         recaptchaWidgetId: null,
         recaptchaToken: '',
+        startTrial: null,
+        cpaPlans: [],
+        businessPlans: [],
+        plansLoading: false,
 
         init() {
             this.$watch('step', (val) => {
@@ -642,6 +668,10 @@ function signInModal() {
                         this.initRecaptcha();
                     });
                 }
+            });
+
+            this.$watch('form.userType', () => {
+                this.loadPlans(false);
             });
         },
 
@@ -676,18 +706,6 @@ function signInModal() {
             }
         },
 
-        cpaPlans: [
-            { value: 'CPA Partner Monthly – $15 / client / month', label: 'CPA Partner Monthly – $15 / client / month' },
-            { value: 'CPA Partner Annual – $12 / client / month', label: 'CPA Partner Annual – $12 / client / month (Billed annually)' },
-            { value: 'CPA Enterprise – Custom Pricing', label: 'CPA Enterprise – Custom Pricing' }
-        ],
-
-        businessPlans: [
-            { value: 'Business Starter – $49 / month', label: 'Business Starter – $49 / month' },
-            { value: 'Business Pro – $99 / month', label: 'Business Pro – $99 / month' },
-            { value: 'Business Custom – Enterprise Plan', label: 'Business Custom – Enterprise Plan' }
-        ],
-
         form: {
             region: '',
             userType: 'CPA',
@@ -696,6 +714,7 @@ function signInModal() {
             email: '',
             company: '',
             phone: '',
+            preferredDate: '',
             message: '',
             consent: true
         },
@@ -704,27 +723,96 @@ function signInModal() {
             return this.form.userType === 'CPA' ? this.cpaPlans : this.businessPlans;
         },
 
+        get needsPreferredDate() {
+            return this.startTrial === true &&
+                this.form.userType === 'Business' &&
+                this.form.plan === 'biz_starter';
+        },
+
         get canGoNext() {
             return this.form.region.trim() !== '' &&
                    this.form.userType.trim() !== '' &&
-                   this.form.plan.trim() !== '';
+                   this.form.plan.trim() !== '' &&
+                   !this.plansLoading;
         },
 
         get canSubmit() {
-            return this.form.name.trim() !== '' &&
+            const baseReady = this.form.name.trim() !== '' &&
                    this.form.email.trim() !== '' &&
-                   this.form.consent === true;
+                   this.form.company.trim() !== '' &&
+                   this.form.consent === true &&
+                   this.startTrial !== null;
+
+            if (!baseReady) return false;
+
+            if (this.needsPreferredDate) {
+                return this.form.preferredDate.trim() !== '';
+            }
+
+            return true;
+        },
+
+        async loadPlans(refresh = false) {
+            this.plansLoading = true;
+
+            try {
+                const url = new URL('{{ route("sign-in.plans") }}', window.location.origin);
+                url.searchParams.set('user_type', this.form.userType);
+                if (refresh) {
+                    url.searchParams.set('refresh', '1');
+                }
+
+                const response = await fetch(url.toString(), {
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                const data = await response.json();
+                const plans = Array.isArray(data.plans) ? data.plans : [];
+                const mapped = plans.map(plan => ({
+                    value: plan.plan_code,
+                    label: plan.label
+                }));
+
+                if (this.form.userType === 'CPA') {
+                    this.cpaPlans = mapped;
+                } else {
+                    this.businessPlans = mapped;
+                }
+
+                if (this.form.plan && !mapped.some(p => p.value === this.form.plan)) {
+                    this.form.plan = '';
+                }
+            } catch (e) {
+                this.serverError = 'Unable to load plans. Please try again.';
+            } finally {
+                this.plansLoading = false;
+            }
         },
 
         onUserTypeChange() {
             this.clearError('user_type');
             this.clearError('plan');
             this.form.plan = '';
+            this.form.preferredDate = '';
         },
 
-        openModal() {
+        openModal(detail = null) {
             this.open = true;
             document.body.style.overflow = 'hidden';
+
+            if (detail && typeof detail === 'object') {
+                if (detail.userType) {
+                    this.form.userType = detail.userType;
+                }
+                if (typeof detail.startTrial === 'boolean') {
+                    this.startTrial = detail.startTrial;
+                }
+                if (detail.planCode) {
+                    this.form.plan = detail.planCode;
+                }
+            }
+
+            this.loadPlans(false);
         },
 
         closeModal() {
@@ -754,8 +842,10 @@ function signInModal() {
         resetForm() {
             this.step = 1;
             this.loading = false;
+            this.redirecting = false;
             this.serverError = '';
             this.errors = {};
+            this.startTrial = null;
             this.resetRecaptcha();
             this.form = {
                 region: '',
@@ -765,13 +855,19 @@ function signInModal() {
                 email: '',
                 company: '',
                 phone: '',
+                preferredDate: '',
                 message: '',
                 consent: true
             };
         },
 
         async submitForm() {
-            if (!this.canSubmit) return;
+            if (!this.canSubmit || this.loading) return;
+
+            if (this.startTrial === null) {
+                this.serverError = 'Please start signup from a plan or trial button on the pricing page.';
+                return;
+            }
 
             this.loading = true;
             this.serverError = '';
@@ -811,6 +907,8 @@ function signInModal() {
                 region: this.form.region,
                 user_type: this.form.userType,
                 plan: this.form.plan,
+                start_trial: this.startTrial,
+                preferred_date: this.needsPreferredDate ? this.form.preferredDate : '',
                 name: this.form.name,
                 email: this.form.email,
                 company: this.form.company,
@@ -833,23 +931,42 @@ function signInModal() {
 
                 const data = await response.json();
 
-                if (response.ok && data.success) {
-                    this.step = 'success';
-                } else if (response.status === 422) {
+                if (response.ok && data.success && data.redirect_url) {
+                    this.redirecting = true;
+                    window.location.href = data.redirect_url;
+                    return;
+                }
+
+                if (data.redirect_url && data.reason === 'active_subscription') {
+                    window.location.href = data.redirect_url;
+                    return;
+                }
+
+                if (response.status === 422) {
                     this.errors = data.errors || {};
                     if (this.errors['g-recaptcha-response']) {
                         this.resetRecaptcha();
                     }
-                    if (this.errors.region || this.errors.user_type || this.errors.plan) {
+                    if (this.errors.region || this.errors.user_type || this.errors.plan || this.errors.start_trial) {
                         this.step = 1;
+                    }
+                    if (Object.keys(this.errors).length === 0 && data.message) {
+                        this.serverError = data.message;
                     }
                 } else {
                     this.serverError = data.message || 'An unexpected error occurred. Please try again.';
                 }
+
+                if (data.reload_plans) {
+                    await this.loadPlans(true);
+                    this.step = 1;
+                }
             } catch (err) {
                 this.serverError = 'Unable to connect to server. Please check your internet connection.';
             } finally {
-                this.loading = false;
+                if (!this.redirecting) {
+                    this.loading = false;
+                }
             }
         }
     };

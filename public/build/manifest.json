@@ -17,12 +17,12 @@
     "src": "node_modules/intl-tel-input/dist/img/flags@2x.webp"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D7frvlh5.css",
+    "file": "assets/app-Bv8qApis.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-B9cglzAk.css",
+    "file": "assets/theme-D9QIg9hz.css",
     "src": "resources/css/filament/admin/theme.css",
     "isEntry": true
   },

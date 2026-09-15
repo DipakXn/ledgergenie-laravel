@@ -1075,3 +1075,106 @@ html.dark body.lg-login-page.fi-body {
         font-size: 1.28rem !important;
     }
 }
+
+/* ==========================================================================
+   SMTP Settings — top tabs, status banners, and log readability
+   ========================================================================== */
+
+.lg-smtp-page .fi-page-main-sub-navigation-mobile-menu-render-hook-ctn,
+.lg-smtp-page .fi-page-sub-navigation-dropdown {
+    display: none !important;
+}
+
+.lg-smtp-page .fi-page-sub-navigation-tabs.fi-tabs,
+.lg-smtp-page.fi-page-has-sub-navigation-top .fi-page-sub-navigation-tabs {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-bottom: 0.15rem;
+    margin-bottom: 0.25rem;
+}
+
+.lg-smtp-page .fi-tabs-item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.lg-smtp-status-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--lg-radius-md);
+    border: 1px solid var(--lg-border-subtle);
+    background: var(--lg-bg-surface);
+    box-shadow: var(--lg-shadow-card);
+}
+
+.lg-smtp-status-banner__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.lg-smtp-status-banner__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lg-text-main);
+}
+
+.lg-smtp-status-banner__summary {
+    font-size: 0.75rem;
+    color: var(--lg-text-muted);
+}
+
+.lg-smtp-status-banner--active {
+    border-color: rgba(16, 185, 129, 0.28);
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.lg-smtp-status-banner--active .lg-smtp-status-banner__dot {
+    background: var(--lg-success);
+}
+
+.lg-smtp-status-banner--env {
+    border-color: rgba(59, 130, 246, 0.24);
+    background: rgba(59, 130, 246, 0.07);
+}
+
+.lg-smtp-status-banner--env .lg-smtp-status-banner__dot {
+    background: var(--lg-info);
+}
+
+.lg-smtp-test-note {
+    margin: 0 0 1.15rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--lg-text-muted);
+}
+
+.lg-smtp-form .fi-fo-fieldset {
+    margin-top: 0.25rem;
+}
+
+.lg-smtp-email-body {
+    overflow: hidden;
+    padding: 0;
+    border-radius: var(--lg-radius-md);
+    border: 1px solid var(--lg-border-subtle);
+    background: var(--lg-bg-app);
+}
+
+.lg-smtp-email-frame {
+    display: block;
+    width: 100%;
+    min-height: 32rem;
+    height: 36rem;
+    border: 0;
+    background: #ffffff;
+}

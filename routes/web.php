@@ -24,6 +24,11 @@ Route::get('/contact-us/', [ContactController::class, 'index'])->name('contact')
 Route::get('/privacy-policy/', [PageController::class, 'show'])->name('privacy');
 Route::get('/terms-and-conditions/', [PageController::class, 'show'])->name('terms');
 
+// Rate-limited sign-in plan lookup (server-side proxy to LedgerGenie API)
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('/sign-in/plans/', [SignInController::class, 'plans'])->name('sign-in.plans');
+});
+
 // Rate-limited form submission endpoints to prevent spam & DDoS attacks
 Route::middleware('throttle:5,1')->group(function () {
     Route::post('/contact-us/', [ContactController::class, 'store'])->name('contact.store');

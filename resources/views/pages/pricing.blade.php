@@ -26,7 +26,7 @@
             title="Ready to automate your bookkeeping?"
             subtitle="Choose the perfect plan for your needs. Start with a free trial and upgrade as you grow."
             primaryLabel="Start Free Trial"
-            primaryClick="$dispatch('open-sign-in-modal')"
+            primaryClick="$dispatch('open-sign-in-modal', { startTrial: true, userType: 'CPA', planCode: 'cpa_monthly' })"
             secondaryLabel="Schedule a Demo"
             secondaryClick="$dispatch('open-book-demo-modal')"
         >
