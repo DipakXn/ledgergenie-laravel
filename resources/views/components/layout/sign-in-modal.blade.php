@@ -521,32 +521,17 @@
                         </template>
                     </div>
 
-                    {{-- Message / Special Instructions --}}
-                    <div>
-                        <label for="modal_message" class="block text-sm font-medium text-gray-800 mb-1.5">
-                            Message / Special Instructions
-                        </label>
-                        <textarea
-                            id="modal_message"
-                            x-model="form.message"
-                            rows="3"
-                            placeholder="Tell us about your project requirements, scope, or specific bookkeeping goals..."
-                            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all resize-none"
-                        ></textarea>
-                    </div>
-
-                    {{-- Google reCAPTCHA Container --}}
-                    <div class="border border-gray-200 rounded-2xl p-4 bg-gray-50/50 flex flex-col items-center justify-center min-h-[90px]">
-                        @if(config('services.recaptcha.site_key'))
-                            <div class="sign-in-recaptcha-container"></div>
-                        @else
-                            <div class="text-xs text-gray-500 text-center flex items-center gap-2">
-                                <span>🤖 Google reCAPTCHA verified</span>
-                            </div>
-                        @endif
-                        <template x-if="errors['g-recaptcha-response']">
-                            <p class="mt-2 text-xs text-red-600 break-words break-all" x-text="errors['g-recaptcha-response'][0]"></p>
-                        </template>
+                    {{-- Honeypot: hidden from humans, bots that fill it are rejected --}}
+                    <div aria-hidden="true" class="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">
+                        <label for="modal_website">Website</label>
+                        <input
+                            type="text"
+                            id="modal_website"
+                            name="website"
+                            tabindex="-1"
+                            autocomplete="off"
+                            x-model="form.website"
+                        >
                     </div>
 
                     {{-- Terms & Conditions Checkbox --}}
@@ -596,7 +581,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </template>
-                            <span x-text="loading ? (redirecting ? 'Redirecting to checkout...' : 'Launching...') : 'Launch Project Request'"></span>
+                            <span x-text="loading ? (redirecting ? 'Redirecting to checkout...' : 'Continuing...') : 'Continue to Checkout'"></span>
                         </button>
                     </div>
 
@@ -654,57 +639,10 @@ function signInModal() {
         redirecting: false,
         serverError: '',
         errors: {},
-        recaptchaWidgetId: null,
-        recaptchaToken: '',
-        startTrial: null,
+        startTrial: false,
         cpaPlans: [],
         businessPlans: [],
         plansLoading: false,
-
-        init() {
-            this.$watch('step', (val) => {
-                if (val === 2) {
-                    this.$nextTick(() => {
-                        this.initRecaptcha();
-                    });
-                }
-            });
-
-            this.$watch('form.userType', () => {
-                this.loadPlans(false);
-            });
-        },
-
-        initRecaptcha() {
-            if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.render === 'function') {
-                const container = this.$el.querySelector('.sign-in-recaptcha-container');
-                if (container && container.children.length === 0) {
-                    try {
-                        this.recaptchaWidgetId = grecaptcha.render(container, {
-                            'sitekey': '{{ config("services.recaptcha.site_key") }}',
-                            'callback': (token) => {
-                                this.recaptchaToken = token;
-                                this.clearError('g-recaptcha-response');
-                            },
-                            'expired-callback': () => {
-                                this.recaptchaToken = '';
-                            }
-                        });
-                    } catch (e) {
-                        // Fallback
-                    }
-                }
-            }
-        },
-
-        resetRecaptcha() {
-            this.recaptchaToken = '';
-            if (this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
-                try {
-                    grecaptcha.reset(this.recaptchaWidgetId);
-                } catch (e) {}
-            }
-        },
 
         form: {
             region: '',
@@ -715,7 +653,7 @@ function signInModal() {
             company: '',
             phone: '',
             preferredDate: '',
-            message: '',
+            website: '',
             consent: true
         },
 
@@ -732,18 +670,21 @@ function signInModal() {
         get canGoNext() {
             return this.form.region.trim() !== '' &&
                    this.form.userType.trim() !== '' &&
-                   this.form.plan.trim() !== '' &&
-                   !this.plansLoading;
+                   this.form.plan.trim() !== '';
         },
 
         get canSubmit() {
-            const baseReady = this.form.name.trim() !== '' &&
+            const baseReady = this.form.region.trim() !== '' &&
+                   this.form.userType.trim() !== '' &&
+                   this.form.plan.trim() !== '' &&
+                   this.form.name.trim() !== '' &&
                    this.form.email.trim() !== '' &&
                    this.form.company.trim() !== '' &&
-                   this.form.consent === true &&
-                   this.startTrial !== null;
+                   this.form.consent === true;
 
-            if (!baseReady) return false;
+            if (!baseReady) {
+                return false;
+            }
 
             if (this.needsPreferredDate) {
                 return this.form.preferredDate.trim() !== '';
@@ -752,36 +693,63 @@ function signInModal() {
             return true;
         },
 
-        async loadPlans(refresh = false) {
+        mapPlanOptions(plans) {
+            return (Array.isArray(plans) ? plans : []).map(plan => ({
+                value: plan.plan_code,
+                label: plan.label
+            }));
+        },
+
+        async fetchPlansFor(userType, refresh = false) {
+            const url = new URL('{{ route("sign-in.plans") }}', window.location.origin);
+            url.searchParams.set('user_type', userType);
+            if (refresh) {
+                url.searchParams.set('refresh', '1');
+            }
+
+            const response = await fetch(url.toString(), {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+
+            return this.mapPlanOptions(data.plans);
+        },
+
+        ensureSelectedPlanIsValid() {
+            const mapped = this.availablePlans;
+            if (this.form.plan && !mapped.some(p => p.value === this.form.plan)) {
+                this.form.plan = '';
+            }
+        },
+
+        async preloadPlans(refresh = false) {
+            const needsCpa = refresh || this.cpaPlans.length === 0;
+            const needsBusiness = refresh || this.businessPlans.length === 0;
+
+            if (!needsCpa && !needsBusiness) {
+                this.ensureSelectedPlanIsValid();
+                return;
+            }
+
             this.plansLoading = true;
 
             try {
-                const url = new URL('{{ route("sign-in.plans") }}', window.location.origin);
-                url.searchParams.set('user_type', this.form.userType);
-                if (refresh) {
-                    url.searchParams.set('refresh', '1');
+                const tasks = [];
+
+                if (needsCpa) {
+                    tasks.push(this.fetchPlansFor('CPA', refresh).then((plans) => {
+                        this.cpaPlans = plans;
+                    }));
                 }
 
-                const response = await fetch(url.toString(), {
-                    headers: { 'Accept': 'application/json' }
-                });
-
-                const data = await response.json();
-                const plans = Array.isArray(data.plans) ? data.plans : [];
-                const mapped = plans.map(plan => ({
-                    value: plan.plan_code,
-                    label: plan.label
-                }));
-
-                if (this.form.userType === 'CPA') {
-                    this.cpaPlans = mapped;
-                } else {
-                    this.businessPlans = mapped;
+                if (needsBusiness) {
+                    tasks.push(this.fetchPlansFor('Business', refresh).then((plans) => {
+                        this.businessPlans = plans;
+                    }));
                 }
 
-                if (this.form.plan && !mapped.some(p => p.value === this.form.plan)) {
-                    this.form.plan = '';
-                }
+                await Promise.all(tasks);
+                this.ensureSelectedPlanIsValid();
             } catch (e) {
                 this.serverError = 'Unable to load plans. Please try again.';
             } finally {
@@ -794,11 +762,13 @@ function signInModal() {
             this.clearError('plan');
             this.form.plan = '';
             this.form.preferredDate = '';
+            this.ensureSelectedPlanIsValid();
         },
 
         openModal(detail = null) {
             this.open = true;
             document.body.style.overflow = 'hidden';
+            this.startTrial = false;
 
             if (detail && typeof detail === 'object') {
                 if (detail.userType) {
@@ -812,7 +782,7 @@ function signInModal() {
                 }
             }
 
-            this.loadPlans(false);
+            this.preloadPlans(false);
         },
 
         closeModal() {
@@ -826,9 +796,6 @@ function signInModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
-                this.$nextTick(() => {
-                    this.initRecaptcha();
-                });
             }
         },
 
@@ -845,8 +812,7 @@ function signInModal() {
             this.redirecting = false;
             this.serverError = '';
             this.errors = {};
-            this.startTrial = null;
-            this.resetRecaptcha();
+            this.startTrial = false;
             this.form = {
                 region: '',
                 userType: 'CPA',
@@ -856,18 +822,13 @@ function signInModal() {
                 company: '',
                 phone: '',
                 preferredDate: '',
-                message: '',
+                website: '',
                 consent: true
             };
         },
 
         async submitForm() {
             if (!this.canSubmit || this.loading) return;
-
-            if (this.startTrial === null) {
-                this.serverError = 'Please start signup from a plan or trial button on the pricing page.';
-                return;
-            }
 
             this.loading = true;
             this.serverError = '';
@@ -876,47 +837,22 @@ function signInModal() {
             const hiddenPhone = document.getElementById('modal_phone');
             const phoneVal = hiddenPhone ? hiddenPhone.value : this.form.phone;
 
-            let recaptchaToken = this.recaptchaToken;
-
-            if (!recaptchaToken) {
-                const recaptchaInput = this.$el.querySelector('textarea[name="g-recaptcha-response"], .g-recaptcha-response');
-                if (recaptchaInput && recaptchaInput.value) {
-                    recaptchaToken = recaptchaInput.value;
-                }
-            }
-
-            if (!recaptchaToken && this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
-                try {
-                    recaptchaToken = grecaptcha.getResponse(this.recaptchaWidgetId);
-                } catch (e) {}
-            }
-
-            if (!recaptchaToken && typeof grecaptcha !== 'undefined') {
-                try {
-                    recaptchaToken = grecaptcha.getResponse();
-                } catch (e) {
-                    recaptchaToken = '';
-                }
-            }
-
-            if (!recaptchaToken && !'{{ config("services.recaptcha.site_key") }}') {
-                recaptchaToken = 'dev-bypassed-token';
-            }
-
             const payload = {
                 region: this.form.region,
                 user_type: this.form.userType,
                 plan: this.form.plan,
-                start_trial: this.startTrial,
                 preferred_date: this.needsPreferredDate ? this.form.preferredDate : '',
                 name: this.form.name,
                 email: this.form.email,
                 company: this.form.company,
                 phone: phoneVal,
-                message: this.form.message,
                 consent: this.form.consent ? '1' : '',
-                'g-recaptcha-response': recaptchaToken
+                website: this.form.website || ''
             };
+
+            if (this.startTrial === true) {
+                payload.start_trial = true;
+            }
 
             try {
                 const response = await fetch('{{ route("sign-in.store") }}', {
@@ -944,9 +880,6 @@ function signInModal() {
 
                 if (response.status === 422) {
                     this.errors = data.errors || {};
-                    if (this.errors['g-recaptcha-response']) {
-                        this.resetRecaptcha();
-                    }
                     if (this.errors.region || this.errors.user_type || this.errors.plan || this.errors.start_trial) {
                         this.step = 1;
                     }
@@ -958,7 +891,7 @@ function signInModal() {
                 }
 
                 if (data.reload_plans) {
-                    await this.loadPlans(true);
+                    await this.preloadPlans(true);
                     this.step = 1;
                 }
             } catch (err) {

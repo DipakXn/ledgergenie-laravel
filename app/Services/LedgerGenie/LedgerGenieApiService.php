@@ -94,6 +94,14 @@ class LedgerGenieApiService
         return false;
     }
 
+    public function isTrialEligiblePlan(string $userType, string $planCode): bool
+    {
+        $modelType = $this->modelTypeForUserType($userType);
+        $eligiblePlan = config("ledgergenie.trial_plan_codes.{$modelType}");
+
+        return is_string($eligiblePlan) && $eligiblePlan === $planCode;
+    }
+
     public function invalidatePlansCache(string $userType): void
     {
         Cache::forget('ledgergenie.plans.' . $this->modelTypeForUserType($userType));

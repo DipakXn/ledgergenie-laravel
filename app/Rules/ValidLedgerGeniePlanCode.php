@@ -4,13 +4,23 @@ namespace App\Rules;
 
 use App\Services\LedgerGenie\LedgerGenieApiService;
 use Closure;
-use Illuminate\Contracts\Validation\DataAware;
+use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-class ValidLedgerGeniePlanCode implements DataAware, ValidationRule
+class ValidLedgerGeniePlanCode implements ValidationRule, DataAwareRule
 {
+    /**
+     * @var array<string, mixed>
+     */
     protected array $data = [];
 
+    public function __construct(
+        protected LedgerGenieApiService $api,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function setData(array $data): static
     {
         $this->data = $data;
@@ -20,16 +30,22 @@ class ValidLedgerGeniePlanCode implements DataAware, ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $userType = (string) ($this->data['user_type'] ?? '');
-
-        if ($userType === '') {
+        if (! is_string($value) || $value === '') {
             return;
         }
 
-        $service = app(LedgerGenieApiService::class);
+        $userType = is_string($this->data['user_type'] ?? null)
+            ? $this->data['user_type']
+            : '';
 
-        if (! $service->planCodeIsValid($userType, (string) $value)) {
-            $fail('The selected plan is not available. Please choose another plan.');
+        if ($userType === '') {
+            $fail('Please select a user type before choosing a plan.');
+
+            return;
+        }
+
+        if (! $this->api->planCodeIsValid($userType, $value)) {
+            $fail('The selected plan is not available for the chosen user type.');
         }
     }
 }

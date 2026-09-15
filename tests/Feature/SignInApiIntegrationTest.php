@@ -19,10 +19,10 @@ class SignInApiIntegrationTest extends TestCase
 
         Mail::fake();
         Cache::flush();
+        Http::preventStrayRequests();
 
         config([
-            'services.recaptcha.secret_key' => null,
-            'ledgergenie.api_base_url'      => 'https://us.ledgergenie.ai/api',
+            'ledgergenie.api_base_url'       => 'https://us.ledgergenie.ai/api',
             'ledgergenie.signup_success_url' => 'https://us.ledgergenie.ai/signup/complete?session_id={CHECKOUT_SESSION_ID}',
             'ledgergenie.signup_cancel_url'  => 'https://us.ledgergenie.ai/signup/canceled',
         ]);
@@ -78,17 +78,15 @@ class SignInApiIntegrationTest extends TestCase
     protected function basePayload(array $overrides = []): array
     {
         return array_merge([
-            'region'               => 'United States',
-            'user_type'            => 'CPA',
-            'plan'                 => 'cpa_monthly',
-            'start_trial'          => false,
-            'name'                 => 'Jane Smith',
-            'email'                => 'jane@example.com',
-            'company'              => 'Acme Inc',
-            'phone'                => '+14155552671',
-            'message'              => 'Local CRM note',
-            'consent'              => '1',
-            'g-recaptcha-response' => 'dev-bypassed-token',
+            'region'    => 'United States',
+            'user_type' => 'CPA',
+            'plan'      => 'cpa_monthly',
+            'name'      => 'Jane Smith',
+            'email'     => 'jane@example.com',
+            'company'   => 'Acme Inc',
+            'phone'     => '+14155552671',
+            'consent'   => '1',
+            'website'   => '',
         ], $overrides);
     }
 
@@ -325,11 +323,109 @@ class SignInApiIntegrationTest extends TestCase
         $this->assertSame(1, SignInRequest::count());
     }
 
-    public function test_sign_in_requires_company_and_start_trial(): void
+    public function test_sign_in_requires_core_fields_but_not_recaptcha_or_trial_cta(): void
     {
         $response = $this->postJson('/sign-in/', []);
 
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['region', 'user_type', 'plan', 'start_trial', 'name', 'email', 'company', 'consent', 'g-recaptcha-response']);
+            ->assertJsonValidationErrors(['region', 'user_type', 'plan', 'name', 'email', 'company', 'consent'])
+            ->assertJsonMissingValidationErrors(['start_trial', 'g-recaptcha-response', 'phone', 'preferred_date']);
+    }
+
+    public function test_generic_paid_signup_omits_start_trial_when_flag_absent(): void
+    {
+        $this->fakePlans();
+
+        Http::fake([
+            'https://us.ledgergenie.ai/api/public/plans*' => Http::response([
+                'success' => true,
+                'data'    => [['plan_code' => 'cpa_monthly', 'plan_name' => 'CPA Monthly', 'billing_cycle' => 'monthly', 'amount' => '15.00', 'currency' => 'USD', 'trial_enabled' => true]],
+            ], 200),
+            'https://us.ledgergenie.ai/api/public/signup/cpa' => Http::response([
+                'success'      => true,
+                'checkout_url' => 'https://checkout.stripe.com/c/pay/cs_test_generic_cpa',
+                'session_id'   => 'cs_test_generic_cpa',
+                'plan_code'    => 'cpa_monthly',
+                'is_trial'     => false,
+            ], 200),
+        ]);
+
+        $payload = $this->basePayload();
+        unset($payload['start_trial']);
+
+        $response = $this->postJson('/sign-in/', $payload);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('redirect_url', 'https://checkout.stripe.com/c/pay/cs_test_generic_cpa');
+
+        Http::assertSent(function ($request) {
+            if ($request->url() !== 'https://us.ledgergenie.ai/api/public/signup/cpa') {
+                return false;
+            }
+
+            $body = $request->data();
+
+            return ($body['plan_code'] ?? null) === 'cpa_monthly'
+                && ! array_key_exists('start_trial', $body)
+                && ! array_key_exists('website', $body)
+                && ! array_key_exists('g-recaptcha-response', $body);
+        });
+    }
+
+    public function test_generic_business_paid_signup_omits_start_trial(): void
+    {
+        $this->fakePlans();
+
+        Http::fake([
+            'https://us.ledgergenie.ai/api/public/plans*' => Http::response([
+                'success' => true,
+                'data'    => [['plan_code' => 'biz_growth', 'plan_name' => 'Business Growth', 'billing_cycle' => 'monthly', 'amount' => '540.00', 'currency' => 'USD', 'trial_enabled' => false]],
+            ], 200),
+            'https://us.ledgergenie.ai/api/public/signup/business' => Http::response([
+                'success'      => true,
+                'checkout_url' => 'https://checkout.stripe.com/c/pay/cs_test_generic_biz',
+                'session_id'   => 'cs_test_generic_biz',
+                'plan_code'    => 'biz_growth',
+                'is_trial'     => false,
+            ], 200),
+        ]);
+
+        $payload = $this->basePayload([
+            'user_type' => 'Business',
+            'plan'      => 'biz_growth',
+        ]);
+        unset($payload['start_trial']);
+
+        $response = $this->postJson('/sign-in/', $payload);
+
+        $response->assertOk()
+            ->assertJsonPath('redirect_url', 'https://checkout.stripe.com/c/pay/cs_test_generic_biz');
+
+        Http::assertSent(function ($request) {
+            if ($request->url() !== 'https://us.ledgergenie.ai/api/public/signup/business') {
+                return false;
+            }
+
+            $body = $request->data();
+
+            return ($body['plan_code'] ?? null) === 'biz_growth'
+                && ! array_key_exists('start_trial', $body)
+                && ! array_key_exists('preferred_start_date', $body);
+        });
+    }
+
+    public function test_honeypot_rejects_bots_without_calling_signup(): void
+    {
+        $this->fakePlans();
+
+        $response = $this->postJson('/sign-in/', $this->basePayload([
+            'website' => 'https://spam.example',
+        ]));
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['website']);
+
+        $this->assertSame(0, SignInRequest::count());
     }
 }

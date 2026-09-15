@@ -51,7 +51,7 @@ class SignInController extends Controller
     public function store(StoreSignInRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $startTrial = (bool) $validated['start_trial'];
+        $startTrial = (bool) ($validated['start_trial'] ?? false);
         $planCode = $validated['plan'];
         $userType = $validated['user_type'];
 
@@ -166,7 +166,7 @@ class SignInController extends Controller
             'cancel_url'      => config('ledgergenie.signup_cancel_url'),
         ];
 
-        if ($validated['start_trial']) {
+        if (! empty($validated['start_trial'])) {
             $payload['start_trial'] = true;
         }
 
