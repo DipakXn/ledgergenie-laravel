@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Page;
+use App\Models\WebsiteSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,7 +13,6 @@ class SitemapTest extends TestCase
 
     public function test_sitemap_returns_successful_xml_response(): void
     {
-        // Create a published dynamic page
         Page::create([
             'title'        => 'Custom Feature Page',
             'slug'         => 'custom-feature',
@@ -31,5 +31,33 @@ class SitemapTest extends TestCase
         $this->assertStringContainsString('/why-us/', $content);
         $this->assertStringContainsString('/contact-us/', $content);
         $this->assertStringContainsString('/custom-feature/', $content);
+    }
+
+    public function test_custom_sitemap_xml_overrides_dynamic_generation(): void
+    {
+        $customXml = '<?xml version="1.0" encoding="UTF-8"?><urlset><url><loc>https://example.test/custom/</loc></url></urlset>';
+        WebsiteSetting::set('sitemap_xml', $customXml, 'seo');
+
+        $response = $this->get('/sitemap.xml');
+
+        $response->assertOk();
+        $this->assertStringContainsString('https://example.test/custom/', $response->getContent());
+        $this->assertStringNotContainsString('/pricing/', $response->getContent());
+    }
+
+    public function test_noindex_pages_are_excluded_from_dynamic_sitemap(): void
+    {
+        Page::create([
+            'title'        => 'Hidden Page',
+            'slug'         => 'hidden-page',
+            'status'       => 'published',
+            'published_at' => now(),
+            'robots_meta'  => 'noindex, follow',
+        ]);
+
+        $response = $this->get('/sitemap.xml');
+
+        $response->assertOk();
+        $this->assertStringNotContainsString('/hidden-page/', $response->getContent());
     }
 }

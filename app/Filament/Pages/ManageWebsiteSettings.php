@@ -159,6 +159,8 @@ class ManageWebsiteSettings extends Page
             'robots_max_snippet'        => $settings['robots_max_snippet']        ?? '-1',
             'robots_max_video_preview'  => $settings['robots_max_video_preview']  ?? '-1',
             'robots_max_image_preview'  => $settings['robots_max_image_preview']  ?? 'large',
+            'robots_txt'                => $settings['robots_txt']                ?? '',
+            'sitemap_xml'               => $settings['sitemap_xml']               ?? '',
 
             // Analytics & Scripts
             'google_analytics_id'       => $settings['google_analytics_id']       ?? '',
@@ -503,6 +505,32 @@ class ManageWebsiteSettings extends Page
                                             ->default('large')
                                             ->columnSpanFull(),
                                     ]),
+
+                                Section::make('Custom Crawler Files')
+                                    ->description('Paste custom robots.txt or sitemap.xml to override automatic generation. Leave empty to use the dynamic version.')
+                                    ->schema([
+                                        Textarea::make('robots_txt')
+                                            ->label('Custom robots.txt')
+                                            ->rows(10)
+                                            ->maxLength(65535)
+                                            ->columnSpanFull()
+                                            ->extraInputAttributes([
+                                                'class' => 'font-mono text-sm',
+                                                'spellcheck' => 'false',
+                                            ])
+                                            ->helperText('When set, this replaces the auto-generated robots.txt. You can also place a static file at public/robots.txt.'),
+
+                                        Textarea::make('sitemap_xml')
+                                            ->label('Custom sitemap.xml')
+                                            ->rows(10)
+                                            ->maxLength(65535)
+                                            ->columnSpanFull()
+                                            ->extraInputAttributes([
+                                                'class' => 'font-mono text-sm',
+                                                'spellcheck' => 'false',
+                                            ])
+                                            ->helperText('When set, this replaces the auto-generated sitemap. You can also place a static file at public/sitemap.xml.'),
+                                    ]),
                             ]),
 
                         // TAB 5: ANALYTICS & SCRIPTS
@@ -659,6 +687,8 @@ class ManageWebsiteSettings extends Page
             'robots_max_snippet'        => 'seo',
             'robots_max_video_preview'  => 'seo',
             'robots_max_image_preview'  => 'seo',
+            'robots_txt'                => 'seo',
+            'sitemap_xml'               => 'seo',
 
             'google_analytics_id'       => 'analytics',
             'google_tag_manager_id'     => 'analytics',

@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookDemoController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -13,8 +14,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Dynamic XML Sitemap
+// Crawler files — custom admin/public content overrides dynamic generation
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
 
 // Core public pages routed dynamically but maintaining backwards-compatible route names
 Route::get('/', [PageController::class, 'show'])->name('home');
