@@ -7,7 +7,9 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use App\Models\WebsiteSetting;
+use App\Services\ApplicationCacheService;
 use App\Services\MediaHelper;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -33,6 +35,58 @@ class ManageWebsiteSettings extends Page
     protected string $view = 'filament.pages.manage-website-settings';
 
     public array $data = [];
+
+    public static function canClearApplicationCache(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && in_array($user->role ?? null, ['super_admin', 'admin'], true);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('clearCache')
+                ->label('Clear Cache')
+                ->icon('heroicon-o-arrow-path')
+                ->color('warning')
+                ->visible(fn (): bool => static::canClearApplicationCache())
+                ->requiresConfirmation()
+                ->modalHeading('Clear application cache?')
+                ->modalDescription('This removes all cached application data from the configured cache store. Sessions, jobs, database content, and other non-cache tables are not affected.')
+                ->modalSubmitActionLabel('Yes, clear cache')
+                ->action(fn () => $this->clearApplicationCache()),
+        ];
+    }
+
+    public function clearApplicationCache(): void
+    {
+        if (! static::canClearApplicationCache()) {
+            Notification::make()
+                ->title('You are not authorized to clear the application cache.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        try {
+            app(ApplicationCacheService::class)->clearApplicationCache();
+
+            Notification::make()
+                ->title('Application cache cleared successfully')
+                ->success()
+                ->send();
+        } catch (\Throwable $e) {
+            report($e);
+
+            Notification::make()
+                ->title('Failed to clear cache')
+                ->body('Please try again or check the application logs.')
+                ->danger()
+                ->send();
+        }
+    }
 
     public function mount(): void
     {
