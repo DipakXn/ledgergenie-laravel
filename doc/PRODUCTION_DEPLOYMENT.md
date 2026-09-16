@@ -441,6 +441,8 @@ php artisan filament:upgrade
 php artisan filament:optimize
 ```
 
+> **Admin vs deploy:** Step 7 rebuilds route, config, view, and event caches for production performance. Day-to-day admins can clear **application cache** and **compiled views** from **Website Settings** in `/lg-admin` without SSH. Route and config clears stay CLI-only — see [Laravel_Cron_Jobs.md](Laravel_Cron_Jobs.md).
+
 ---
 
 ## 6. Staging Environment Setup
@@ -595,6 +597,7 @@ Complete this verification protocol immediately following every production relea
 - [ ] **Filament Login**: Visit `https://ledgergenie.ai/lg-admin` and verify login page displays with LedgerGenie logo and styling.
 - [ ] **Dashboard Widgets**: Log in and verify that `AnalyticsOverviewWidget` stat cards and all four ApexCharts widgets load without error.
 - [ ] **Settings Form**: Navigate to **Administration** -> **Website Settings**. Save a setting and verify image uploads (Logo, Favicon) update correctly.
+- [ ] **Cache Maintenance**: On **Website Settings**, confirm **Clear Cache** and **Clear Compiled Views** appear for admin users (compiled-views button requires writable `storage/framework/views/` and `bootstrap/cache/`). Test one action and verify a row is created in `maintenance_action_logs`.
 - [ ] **System Logs**: Navigate to **Administration** -> **System Logs** and ensure the log parser renders log entries.
 
 ### Forms & Async Mail Verification
@@ -682,7 +685,29 @@ php artisan filament:optimize
 
 ---
 
-### Issue 6: Trailing Slash Infinite Redirect Loop
+### Issue 6: Cache Maintenance Fails or `maintenance_action_logs` Errors in System Logs
+
+**Symptoms:** Log Viewer shows `SQLSTATE[42S02]: Base table or view not found: 1146 Table '...maintenance_action_logs' doesn't exist` when using **Clear Cache** or **Clear Compiled Views**.
+
+**Root Cause:** The `maintenance_action_logs` migration was not applied on that environment.
+
+**Solution:**
+1. SSH into the environment and run:
+   ```bash
+   cd /home/ledgergenie/ledgergenie-staging
+   /usr/local/bin/ea-php84 artisan migrate --path=database/migrations/2026_09_16_000001_create_maintenance_action_logs_table.php --force
+   ```
+2. Confirm the table exists:
+   ```bash
+   /usr/local/bin/ea-php84 artisan migrate:status | grep maintenance_action_logs
+   ```
+3. Retry the admin action and verify a row appears in `maintenance_action_logs`.
+
+> **Note:** Current application code clears cache/views successfully even when the audit table is missing. Older deployments may have shown a failure notification because audit logging ran in the same error handler as the clear operation.
+
+---
+
+### Issue 7: Trailing Slash Infinite Redirect Loop
 
 **Root Cause**: Conflict between server `.htaccess` rules and Laravel `EnsureTrailingSlash` middleware.
 
@@ -760,7 +785,7 @@ php artisan down --secret="lg-maintenance-key"
 # 2. Upload updated files / pull git changes
 # git pull origin main
 
-# 3. Run database migrations
+# 3. Run database migrations (includes maintenance_action_logs for admin cache audit)
 php artisan migrate --force
 
 # 4. Clear and rebuild framework caches
@@ -780,6 +805,30 @@ Set up automated daily database backups via cPanel Cron Job to preserve data:
 
 ```bash
 mysqldump -u cpaneluser_lguser -p'SecureProductionPassword123!' cpaneluser_ledgergenie | gzip > /home/username/backups/db_backup_$(date +\%Y\%m\%d_\%H\%M\%S).sql.gz
+```
+
+### Admin Cache Maintenance (Website Settings)
+
+Admins (`admin`, `super_admin`) can clear caches from **Administration → Website Settings** without SSH:
+
+| Action | Scope | Audit table |
+|---|---|---|
+| Clear Cache | Application cache (`cache` table) | `maintenance_action_logs` |
+| Clear Compiled Views | `storage/framework/views/` | `maintenance_action_logs` |
+
+Route, config, and compiled services/packages clears remain **CLI-only** during deploy or cron (`route:clear`, `config:clear`, `optimize:clear`). Do not expose a bundled “clear everything” button in admin.
+
+**Required migration:** Run `php artisan migrate --force` after deploying code that includes `2026_09_16_000001_create_maintenance_action_logs_table.php`. Without this table, cache/view clears still succeed, but audit rows are not stored (a warning is written to `laravel.log` instead).
+
+Ensure `storage/` and `bootstrap/cache/` are `775` so the **Clear Compiled Views** button is visible under the web server user.
+
+Query recent maintenance actions:
+
+```sql
+SELECT action, user_email, environment, ip_address, created_at
+FROM maintenance_action_logs
+ORDER BY created_at DESC
+LIMIT 20;
 ```
 
 ### Log Maintenance & Cleanup

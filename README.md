@@ -140,7 +140,7 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Sign In Requests | CRM | Sign-in submission management |
 | Book Demo Requests | CRM | Demo requests with CSV export |
 | Pages | CMS | Page CMS with SEO, media, slug, and status |
-| Website Settings | Administration | General, SEO, Social, Analytics, Branding |
+| Website Settings | Administration | General, SEO, Social, Analytics, Branding; **Clear Cache** and **Clear Compiled Views** maintenance actions |
 | System Logs | Administration | Log viewer with search/filters/download/clear (**super admin only**) |
 | Users | Administration | Admin user management with roles |
 
@@ -152,6 +152,27 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | `admin` | Panel access; System Logs restricted |
 
 Only users with `super_admin` or `admin` roles can access the Filament panel (`User::canAccessPanel()`).
+
+### Admin — Cache Maintenance (Website Settings)
+
+Two **separate** header actions on **Administration → Website Settings**. Each requires confirmation and is audited on success.
+
+| Action | Who can use it | What it clears | What it does **not** clear |
+|---|---|---|---|
+| **Clear Cache** | `admin`, `super_admin` | Application cache (`cache` DB table via `Cache::flush()`) | Sessions, jobs, `cache_locks`, CMS data, route/config/view caches |
+| **Clear Compiled Views** | `admin`, `super_admin` (when paths are writable) | Compiled Blade files (`view:clear` → `storage/framework/views/`) | Application cache, routes, config, events, Filament caches |
+
+**Audit trail:** After a successful clear, the app attempts to record the action in `maintenance_action_logs` (user, email, action, environment, IP, timestamp).
+
+**Prerequisite migration:** The audit table is created by `2026_09_16_000001_create_maintenance_action_logs_table.php`. Run `php artisan migrate` on each environment (local, staging, production) before using these buttons. Verify with `php artisan migrate:status`.
+
+**Resilient behaviour:** Cache and view clears succeed even if the audit table is missing or the audit insert fails. A warning is written to `storage/logs/laravel.log` instead; the admin still sees a success notification for the clear itself.
+
+**Filesystem guard:** **Clear Compiled Views** is hidden unless the web user can write to `storage/framework/views/` and `bootstrap/cache/` (common cPanel requirement).
+
+**CLI / ops only (not in admin UI):** Route cache (`route:clear`), configuration cache (`config:clear`), and compiled services/packages are handled via Artisan during deploy or cron — see [Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md). Config, route, and services clears are **super-admin ops tasks** when run manually on the server.
+
+> The `cache` table must be dedicated to this application. `Cache::flush()` removes all rows in the configured default cache store; `CACHE_PREFIX` does not limit flush scope.
 
 ### CMS — Page Management
 
@@ -428,7 +449,7 @@ ledgergenie-laravel/
 │   │   │   └── MediaUpload.php         # Shared Filament media upload helper
 │   │   ├── Pages/
 │   │   │   ├── LogViewer.php           # System logs (super admin)
-│   │   │   └── ManageWebsiteSettings.php
+│   │   │   └── ManageWebsiteSettings.php  # Website settings + cache maintenance actions
 │   │   ├── Resources/
 │   │   │   ├── BookDemoRequestResource.php
 │   │   │   ├── ContactLeadResource.php
@@ -468,6 +489,7 @@ ledgergenie-laravel/
 │   │   ├── Page.php
 │   │   ├── PageVisit.php
 │   │   ├── SignInRequest.php
+│   │   ├── MaintenanceActionLog.php    # Audit log for admin cache maintenance
 │   │   ├── User.php
 │   │   └── WebsiteSetting.php
 │   ├── Modules/                        # Future feature modules (scaffolded)
@@ -483,6 +505,11 @@ ledgergenie-laravel/
 │   │   ├── Recaptcha.php
 │   │   └── ValidE164Phone.php
 │   ├── Services/
+│   │   ├── ApplicationCacheService.php
+│   │   ├── Maintenance/
+│   │   │   ├── CompiledViewsService.php
+│   │   │   ├── MaintenanceAuditLogger.php
+│   │   │   └── MaintenancePathGuard.php
 │   │   ├── LogParserService.php
 │   │   ├── MediaHelper.php
 │   │   ├── ModulePathGenerator.php     # Spatie path layout by module/collection
@@ -503,7 +530,7 @@ ledgergenie-laravel/
 │   ├── media-library.php
 │   └── services.php                    # reCAPTCHA keys
 │
-├── database/migrations/                # Users, cache, jobs, leads, pages, media, visits, settings
+├── database/migrations/                # Users, cache, jobs, leads, pages, media, visits, settings, maintenance_action_logs
 ├── public/
 │   ├── bootstrap-path.php              # Local / staging / production base path resolver
 │   ├── uploads/                        # Media disk root (gitignored contents)
@@ -563,7 +590,7 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 ### Administration Group
 | Page | Description |
 |---|---|
-| Website Settings | General, SEO defaults, social links, analytics IDs, branding assets |
+| Website Settings | General, SEO defaults, social links, analytics IDs, branding assets; **Clear Cache** / **Clear Compiled Views** |
 | System Logs | Searchable log viewer (super admin only) |
 | Users | Name, email, password, role (`super_admin` / `admin`) |
 
@@ -585,7 +612,7 @@ php artisan test
 | Sitemap | `SitemapTest` |
 | URLs | `TrailingSlashTest` |
 | Errors | `NotFoundTest` |
-| Admin | `LogViewerTest`, `SocialMediaSettingsTest`, `LogoUploadTest` |
+| Admin | `LogViewerTest`, `SocialMediaSettingsTest`, `LogoUploadTest`, `ClearApplicationCacheTest`, `ClearCompiledViewsTest` |
 
 Before opening a PR, also format with Pint:
 
@@ -666,6 +693,7 @@ If a required operation could modify or delete existing data, **stop and get exp
 - Settings cached **1 hour** via `setting()`
 - Visitor dedupe cache **15 minutes** per IP + path
 - Visitor tracking post-response — no TTFB impact
+- Admins can invalidate application cache and compiled views from **Website Settings** (see [Admin — Cache Maintenance](#admin--cache-maintenance-website-settings))
 
 ### Accessibility
 - Skip-to-content link

@@ -6,8 +6,12 @@ use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use App\Models\MaintenanceActionLog;
 use App\Models\WebsiteSetting;
 use App\Services\ApplicationCacheService;
+use App\Services\Maintenance\CompiledViewsService;
+use App\Services\Maintenance\MaintenanceAuditLogger;
+use App\Services\Maintenance\MaintenancePathGuard;
 use App\Services\MediaHelper;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -36,11 +40,22 @@ class ManageWebsiteSettings extends Page
 
     public array $data = [];
 
-    public static function canClearApplicationCache(): bool
+    public static function canPerformMaintenanceActions(): bool
     {
         $user = auth()->user();
 
         return $user !== null && in_array($user->role ?? null, ['super_admin', 'admin'], true);
+    }
+
+    public static function canClearApplicationCache(): bool
+    {
+        return static::canPerformMaintenanceActions();
+    }
+
+    public static function canClearCompiledViews(): bool
+    {
+        return static::canPerformMaintenanceActions()
+            && app(MaintenancePathGuard::class)->canRunCompiledViewClear();
     }
 
     protected function getHeaderActions(): array
@@ -56,6 +71,17 @@ class ManageWebsiteSettings extends Page
                 ->modalDescription('This removes all cached application data from the configured cache store. Sessions, jobs, database content, and other non-cache tables are not affected.')
                 ->modalSubmitActionLabel('Yes, clear cache')
                 ->action(fn () => $this->clearApplicationCache()),
+
+            Action::make('clearCompiledViews')
+                ->label('Clear Compiled Views')
+                ->icon('heroicon-o-document-text')
+                ->color('warning')
+                ->visible(fn (): bool => static::canClearCompiledViews())
+                ->requiresConfirmation()
+                ->modalHeading('Clear compiled views?')
+                ->modalDescription('This removes compiled Blade files from storage so templates are rebuilt on the next request. Application cache, routes, config, and database content are not affected.')
+                ->modalSubmitActionLabel('Yes, clear compiled views')
+                ->action(fn () => $this->clearCompiledViews()),
         ];
     }
 
@@ -72,11 +98,6 @@ class ManageWebsiteSettings extends Page
 
         try {
             app(ApplicationCacheService::class)->clearApplicationCache();
-
-            Notification::make()
-                ->title('Application cache cleared successfully')
-                ->success()
-                ->send();
         } catch (\Throwable $e) {
             report($e);
 
@@ -85,7 +106,55 @@ class ManageWebsiteSettings extends Page
                 ->body('Please try again or check the application logs.')
                 ->danger()
                 ->send();
+
+            return;
         }
+
+        app(MaintenanceAuditLogger::class)->log(
+            MaintenanceActionLog::ACTION_APPLICATION_CACHE,
+            auth()->user(),
+        );
+
+        Notification::make()
+            ->title('Application cache cleared successfully')
+            ->success()
+            ->send();
+    }
+
+    public function clearCompiledViews(): void
+    {
+        if (! static::canClearCompiledViews()) {
+            Notification::make()
+                ->title('You are not authorized to clear compiled views, or the server cannot write to the required directories.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        try {
+            app(CompiledViewsService::class)->clearCompiledViews();
+        } catch (\Throwable $e) {
+            report($e);
+
+            Notification::make()
+                ->title('Failed to clear compiled views')
+                ->body('Please try again or check the application logs.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        app(MaintenanceAuditLogger::class)->log(
+            MaintenanceActionLog::ACTION_COMPILED_VIEWS,
+            auth()->user(),
+        );
+
+        Notification::make()
+            ->title('Compiled views cleared successfully')
+            ->success()
+            ->send();
     }
 
     public function mount(): void

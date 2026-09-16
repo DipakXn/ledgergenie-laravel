@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ManageWebsiteSettings;
+use App\Models\MaintenanceActionLog;
 use App\Models\Page;
 use App\Models\User;
 use App\Models\WebsiteSetting;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Mockery;
 use RuntimeException;
@@ -40,6 +42,13 @@ class ClearApplicationCacheTest extends TestCase
             ->callAction('clearCache');
 
         $this->assertSame(0, DB::table('cache')->count());
+
+        $this->assertDatabaseHas('maintenance_action_logs', [
+            'action' => MaintenanceActionLog::ACTION_APPLICATION_CACHE,
+            'user_id' => $user->id,
+            'user_email' => $user->email,
+            'environment' => 'testing',
+        ]);
     }
 
     public function test_super_admin_can_clear_application_cache(): void
@@ -142,6 +151,21 @@ class ClearApplicationCacheTest extends TestCase
         $this->assertTrue(Cache::has('setting:site_name'));
     }
 
+    public function test_clear_cache_succeeds_when_audit_table_is_missing(): void
+    {
+        Cache::put('setting:site_name', 'cached-site-name', 3600);
+        Schema::drop('maintenance_action_logs');
+
+        $user = User::factory()->create(['role' => 'admin']);
+
+        Livewire::actingAs($user)
+            ->test(ManageWebsiteSettings::class)
+            ->callAction('clearCache')
+            ->assertNotified('Application cache cleared successfully');
+
+        $this->assertFalse(Cache::has('setting:site_name'));
+    }
+
     public function test_clear_cache_failure_is_logged_without_exposing_exception_message(): void
     {
         Cache::put('setting:site_name', 'cached-site-name', 3600);
@@ -161,6 +185,7 @@ class ClearApplicationCacheTest extends TestCase
             ->assertNotified('Failed to clear cache');
 
         $this->assertTrue(Cache::has('setting:site_name'));
+        $this->assertDatabaseCount('maintenance_action_logs', 0);
         Exceptions::assertReported(RuntimeException::class);
     }
 
