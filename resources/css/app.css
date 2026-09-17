@@ -171,7 +171,7 @@ body {
     font-weight: 500;
     color: #374151;
     text-decoration: none;
-    padding: 0.25rem 0.25rem;
+    padding: 0.5rem 1.25rem;
     transition: color 0.2s ease;
 }
 
@@ -250,6 +250,136 @@ body {
 
 .site-header.site-header--solid button[aria-controls="mobile-menu"] {
     color: #374151;
+}
+
+/* Product mega menu toggle */
+.product-nav-toggle {
+    cursor: pointer;
+    background: transparent;
+    font: inherit;
+}
+
+.product-nav-toggle--open,
+.product-nav-toggle[aria-expanded="true"] {
+    background-color: rgba(46, 46, 128, 0.06);
+    border-color: rgba(46, 46, 128, 0.14) !important;
+    color: #2e2e80;
+}
+
+.site-header.lg-navy-gradient:not(.site-header--solid) .product-nav-toggle--open,
+.site-header.lg-navy-gradient:not(.site-header--solid) .product-nav-toggle[aria-expanded="true"],
+.site-header.site-header--product-open .product-nav-toggle--open,
+.site-header.site-header--product-open .product-nav-toggle[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff;
+}
+
+/* Product toggle uses a dedicated caret element — no underline pseudo */
+.product-nav-toggle::after {
+    display: none !important;
+}
+
+.product-nav-caret {
+    position: absolute;
+    left: 50%;
+    bottom: -22px;
+    z-index: 50;
+    width: 14px;
+    height: 14px;
+    background: #ffffff;
+    transform: translateX(-50%) rotate(45deg);
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    border-left: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: -2px -2px 4px rgba(10, 15, 30, 0.06);
+    pointer-events: none;
+}
+
+.site-header.site-header--product-open {
+    background: linear-gradient(135deg, #1f1f59 0%, #2e2e80 50%, #1a1a4d 100%) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: none !important;
+}
+
+.site-header.site-header--product-open .nav-link {
+    color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.site-header.site-header--product-open .nav-link:hover,
+.site-header.site-header--product-open .nav-link.active {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.site-header.site-header--product-open .nav-link::after {
+    background: #4caf50;
+}
+
+.site-header.site-header--product-open .btn {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    box-shadow: none !important;
+}
+
+/* Product mega menu panel */
+.product-mega-menu__panel {
+    animation: fadeInUp 0.22s ease-out;
+}
+
+.product-mega-menu__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.product-mega-menu__cell {
+    border-right: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+}
+
+.product-mega-menu__cell:nth-child(2n) {
+    border-right: none;
+}
+
+.product-mega-menu__cell:nth-child(n + 5) {
+    border-bottom: none;
+}
+
+@media (min-width: 1280px) {
+    .product-mega-menu__cell {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+.product-mega-menu__icon--blue {
+    background: rgba(46, 46, 128, 0.08);
+    color: #2e2e80;
+}
+
+.product-mega-menu__icon--green {
+    background: rgba(76, 175, 80, 0.12);
+    color: #388e3c;
+}
+
+.product-mega-menu__icon--purple {
+    background: rgba(109, 40, 217, 0.1);
+    color: #6d28d9;
+}
+
+.product-mega-menu__annotation {
+    font-family: 'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive;
+    transform: rotate(-8deg);
+}
+
+.product-mega-menu__promo {
+    background-color: #1a1a5e;
+    background-image:
+        linear-gradient(145deg, #141448 0%, #2e2e80 42%, #3535a0 100%),
+        radial-gradient(circle at 88% 12%, rgba(76, 175, 80, 0.22), transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(99, 102, 241, 0.18), transparent 48%);
 }
 
 /* ============================================================

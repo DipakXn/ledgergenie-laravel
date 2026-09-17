@@ -49,7 +49,7 @@
 
     <x-layout.analytics-scripts position="head-end" />
 </head>
-<body class="antialiased min-h-screen flex flex-col" x-data>
+<body class="antialiased min-h-screen flex flex-col" x-data="productSectionNav()" x-init="init()" @keydown.escape.window="$store.productMenu.open && $store.productMenu.close()">
     <x-layout.analytics-scripts position="body-start" />
 
     {{-- Skip to main content (accessibility) --}}

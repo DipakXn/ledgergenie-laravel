@@ -2,7 +2,7 @@
      Trusted Results Section Component
      Reference: Section 3 of Homepage
      ============================================================ --}}
-<section class="py-14 sm:py-16 lg:py-20 bg-surface border-b border-slate-100 relative overflow-hidden">
+<section id="trusted-results" class="py-14 sm:py-16 lg:py-20 bg-surface border-b border-slate-100 relative overflow-hidden scroll-mt-16 lg:scroll-mt-20">
 
     {{-- Background subtle ambient glow --}}
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[350px] bg-gradient-to-r from-brand-blue/5 via-indigo-100/20 to-brand-green/5 blur-[120px] pointer-events-none" aria-hidden="true"></div>

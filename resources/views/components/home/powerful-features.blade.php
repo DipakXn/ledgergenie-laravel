@@ -2,7 +2,7 @@
      Powerful Features Section Component
      Reference: Section 4 of Homepage
      ============================================================ --}}
-<section class="py-14 sm:py-16 lg:py-20 bg-white border-b border-slate-100">
+<section id="powerful-features" class="py-14 sm:py-16 lg:py-20 bg-white border-b border-slate-100 scroll-mt-16 lg:scroll-mt-20">
     <x-ui.container size="xl">
         
         <x-ui.section-heading
