@@ -75,7 +75,7 @@
                             type="button"
                             variant="secondary"
                             size="md"
-                            @click="$dispatch('open-sign-in-modal', { startTrial: true, userType: 'CPA', planCode: 'cpa_monthly' })"
+                            @click="$dispatch('open-free-trial-modal', { userType: 'CPA' })"
                             class="w-full sm:w-auto shadow-md shadow-brand-green/20 hover:scale-[1.03] transition-transform duration-200"
                         >
                             <span>{{ $cpaStarter['cta_label'] }}</span>
@@ -174,7 +174,7 @@
                     type="button"
                     variant="secondary"
                     size="lg"
-                    @click="$dispatch('open-sign-in-modal', { startTrial: false, userType: 'CPA', planCode: 'cpa_monthly' })"
+                    @click="$dispatch('open-sign-in-modal', { userType: 'CPA', planCode: 'cpa_monthly' })"
                     class="w-full justify-center shadow-lg shadow-brand-green/20 hover:scale-[1.02] transition-transform duration-200"
                 >
                     {{ $cpaPartnerMonthly['cta_label'] }}
@@ -239,7 +239,7 @@
                     type="button"
                     variant="secondary"
                     size="lg"
-                    @click="$dispatch('open-sign-in-modal', { startTrial: false, userType: 'CPA', planCode: 'cpa_yearly' })"
+                    @click="$dispatch('open-sign-in-modal', { userType: 'CPA', planCode: 'cpa_yearly' })"
                     class="w-full justify-center shadow-lg shadow-brand-green/25 hover:scale-[1.02] transition-transform duration-200"
                 >
                     {{ $cpaPartnerAnnual['cta_label'] }}

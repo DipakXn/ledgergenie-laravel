@@ -218,7 +218,7 @@ export function observePhoneInputs() {
         }
     });
 
-    ['open-sign-in-modal', 'open-book-demo-modal'].forEach((eventName) => {
+    ['open-sign-in-modal', 'open-free-trial-modal', 'open-book-demo-modal'].forEach((eventName) => {
         window.addEventListener(eventName, () => {
             init(document);
             if (eventName === 'open-book-demo-modal') {

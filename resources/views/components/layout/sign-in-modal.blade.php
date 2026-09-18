@@ -504,23 +504,6 @@
                         </div>
                     </div>
 
-                    {{-- Preferred Start Date (Business free trial only) --}}
-                    <div x-show="needsPreferredDate" x-cloak>
-                        <label for="modal_preferred_date" class="block text-sm font-medium text-gray-800 mb-1.5">
-                            Preferred Start Date <span class="text-red-500">*</span>
-                        </label>
-                        <input
-                            type="date"
-                            id="modal_preferred_date"
-                            x-model="form.preferredDate"
-                            @change="clearError('preferred_date')"
-                            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
-                        >
-                        <template x-if="errors.preferred_date">
-                            <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.preferred_date[0]"></p>
-                        </template>
-                    </div>
-
                     {{-- Honeypot: hidden from humans, bots that fill it are rejected --}}
                     <div aria-hidden="true" class="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">
                         <label for="modal_website">Website</label>
@@ -639,7 +622,6 @@ function signInModal() {
         redirecting: false,
         serverError: '',
         errors: {},
-        startTrial: false,
         cpaPlans: [],
         businessPlans: [],
         plansLoading: false,
@@ -652,19 +634,12 @@ function signInModal() {
             email: '',
             company: '',
             phone: '',
-            preferredDate: '',
             website: '',
             consent: true
         },
 
         get availablePlans() {
             return this.form.userType === 'CPA' ? this.cpaPlans : this.businessPlans;
-        },
-
-        get needsPreferredDate() {
-            return this.startTrial === true &&
-                this.form.userType === 'Business' &&
-                this.form.plan === 'biz_starter';
         },
 
         get canGoNext() {
@@ -682,15 +657,7 @@ function signInModal() {
                    this.form.company.trim() !== '' &&
                    this.form.consent === true;
 
-            if (!baseReady) {
-                return false;
-            }
-
-            if (this.needsPreferredDate) {
-                return this.form.preferredDate.trim() !== '';
-            }
-
-            return true;
+            return baseReady;
         },
 
         mapPlanOptions(plans) {
@@ -761,28 +728,23 @@ function signInModal() {
             this.clearError('user_type');
             this.clearError('plan');
             this.form.plan = '';
-            this.form.preferredDate = '';
             this.ensureSelectedPlanIsValid();
         },
 
-        openModal(detail = null) {
+        async openModal(detail = null) {
             this.open = true;
             document.body.style.overflow = 'hidden';
-            this.startTrial = false;
 
-            if (detail && typeof detail === 'object') {
-                if (detail.userType) {
-                    this.form.userType = detail.userType;
-                }
-                if (typeof detail.startTrial === 'boolean') {
-                    this.startTrial = detail.startTrial;
-                }
-                if (detail.planCode) {
-                    this.form.plan = detail.planCode;
-                }
+            if (detail && typeof detail === 'object' && detail.userType) {
+                this.form.userType = detail.userType;
             }
 
-            this.preloadPlans(false);
+            await this.preloadPlans(false);
+
+            if (detail && typeof detail === 'object' && detail.planCode) {
+                this.form.plan = detail.planCode;
+                this.ensureSelectedPlanIsValid();
+            }
         },
 
         closeModal() {
@@ -812,7 +774,6 @@ function signInModal() {
             this.redirecting = false;
             this.serverError = '';
             this.errors = {};
-            this.startTrial = false;
             this.form = {
                 region: '',
                 userType: 'CPA',
@@ -821,7 +782,6 @@ function signInModal() {
                 email: '',
                 company: '',
                 phone: '',
-                preferredDate: '',
                 website: '',
                 consent: true
             };
@@ -841,7 +801,6 @@ function signInModal() {
                 region: this.form.region,
                 user_type: this.form.userType,
                 plan: this.form.plan,
-                preferred_date: this.needsPreferredDate ? this.form.preferredDate : '',
                 name: this.form.name,
                 email: this.form.email,
                 company: this.form.company,
@@ -849,10 +808,6 @@ function signInModal() {
                 consent: this.form.consent ? '1' : '',
                 website: this.form.website || ''
             };
-
-            if (this.startTrial === true) {
-                payload.start_trial = true;
-            }
 
             try {
                 const response = await fetch('{{ route("sign-in.store") }}', {
@@ -880,7 +835,7 @@ function signInModal() {
 
                 if (response.status === 422) {
                     this.errors = data.errors || {};
-                    if (this.errors.region || this.errors.user_type || this.errors.plan || this.errors.start_trial) {
+                    if (this.errors.region || this.errors.user_type || this.errors.plan) {
                         this.step = 1;
                     }
                     if (Object.keys(this.errors).length === 0 && data.message) {

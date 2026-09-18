@@ -67,10 +67,30 @@ class StoreSignInRequest extends FormRequest
 
             $api = app(LedgerGenieApiService::class);
 
+            $expectedPlan = match ($userType) {
+                'CPA' => config('ledgergenie.trial_plan_codes.cpa'),
+                'Business' => config('ledgergenie.trial_plan_codes.business'),
+                default => null,
+            };
+
+            if ($expectedPlan !== null && $planCode !== $expectedPlan) {
+                $validator->errors()->add(
+                    'plan',
+                    'The selected plan does not match this free trial account type.'
+                );
+            }
+
             if (! $api->isTrialEligiblePlan($userType, $planCode)) {
                 $validator->errors()->add(
                     'start_trial',
                     'A free trial is only available for the CPA Monthly or Business Starter plan.'
+                );
+            }
+
+            if ($userType === 'CPA' && $this->filled('preferred_date')) {
+                $validator->errors()->add(
+                    'preferred_date',
+                    'Preferred start date is not required for CPA free trials.'
                 );
             }
         });

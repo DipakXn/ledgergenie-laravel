@@ -118,7 +118,6 @@
                                 variant="{{ $plan['highlighted'] ? 'secondary' : 'outline' }}"
                                 size="md"
                                 @click="$dispatch('open-sign-in-modal', {
-                                    startTrial: false,
                                     userType: 'Business',
                                     planCode: '{{ match($plan['id']) { 'starter' => 'biz_starter', 'standard' => 'biz_standard', 'growth' => 'biz_growth', 'enterprise' => 'biz_enterprise', default => '' } }}'
                                 })"

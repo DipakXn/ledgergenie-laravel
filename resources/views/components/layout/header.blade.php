@@ -54,7 +54,7 @@
                     type="button"
                     variant="primary"
                     size="sm"
-                    @click="$store.productMenu.close(); $dispatch('open-sign-in-modal', { startTrial: true, userType: 'CPA', planCode: 'cpa_monthly' })"
+                    @click="$store.productMenu.close(); $dispatch('open-free-trial-modal', { userType: 'CPA' })"
                     ::class="(isOverHero || $store.productMenu.open)
                         ? '!bg-white/10 !text-white !border-white/35 hover:!bg-white/20 hover:!border-white/50 shadow-none'
                         : '!bg-brand-blue !text-white !border-transparent hover:!bg-brand-blue-dark'"

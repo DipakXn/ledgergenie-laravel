@@ -58,8 +58,11 @@
     {{-- Mobile Menu --}}
     <x-layout.mobile-menu />
 
-    {{-- Sign In / Onboarding Modal --}}
+    {{-- Paid Signup Modal --}}
     <x-layout.sign-in-modal />
+
+    {{-- Free Trial Modal --}}
+    <x-layout.free-trial-modal />
 
     {{-- Book a Demo Modal --}}
     <x-layout.book-demo-modal />
