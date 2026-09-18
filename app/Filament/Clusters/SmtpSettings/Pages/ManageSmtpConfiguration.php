@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Fieldset;
@@ -43,6 +44,17 @@ class ManageSmtpConfiguration extends Page
     protected ?string $subheading = 'Configure outgoing mail delivery. Dynamic SMTP replaces .env only while it is enabled.';
 
     public array $data = [];
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('saveSettings')
+                ->label('Save SMTP Settings')
+                ->icon('heroicon-o-check')
+                ->color('primary')
+                ->action('save'),
+        ];
+    }
 
     public function mount(): void
     {

@@ -11,6 +11,7 @@ use App\Services\Mail\OutboundMail;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -40,6 +41,17 @@ class TestSmtp extends Page
     protected ?string $subheading = 'Send a test message immediately. This action is never queued.';
 
     public array $data = [];
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('sendTestEmail')
+                ->label('Send test email')
+                ->icon('heroicon-o-paper-airplane')
+                ->color('primary')
+                ->action('sendTest'),
+        ];
+    }
 
     public function mount(): void
     {

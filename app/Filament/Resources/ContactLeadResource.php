@@ -7,7 +7,6 @@ use Filament\Schemas\Components\Section;
 use libphonenumber\PhoneNumberUtil;
 use Throwable;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Actions\ViewAction;
 use Filament\Actions\Action;
@@ -16,7 +15,7 @@ use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\ContactLeadResource\Pages\ListContactLeads;
 use App\Filament\Resources\ContactLeadResource\Pages\ViewContactLead;
-use App\Filament\Resources\ContactLeadResource\Pages;
+use App\Filament\Support\AdminUi;
 use App\Models\ContactLead;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
@@ -34,6 +33,13 @@ class ContactLeadResource extends Resource
     protected static string | \UnitEnum | null $navigationGroup = 'CRM';
 
     protected static ?int $navigationSort = 1;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email', 'company'];
+    }
 
     public static function getNavigationBadge(): ?string
     {
@@ -102,15 +108,13 @@ class ContactLeadResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')
-                    ->label('Name')
-                    ->searchable()
-                    ->sortable(),
+                AdminUi::nameColumn(),
 
                 TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
-                    ->copyable(),
+                    ->copyable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('company')
                     ->label('Company')
@@ -122,13 +126,7 @@ class ContactLeadResource extends Resource
                     ->badge()
                     ->color('gray'),
 
-                IconColumn::make('is_read')
-                    ->label('Status')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-check-circle')
-                    ->falseIcon('heroicon-o-envelope')
-                    ->trueColor('success')
-                    ->falseColor('danger'),
+                AdminUi::readStatusColumn(),
 
                 TextColumn::make('created_at')
                     ->label('Received')

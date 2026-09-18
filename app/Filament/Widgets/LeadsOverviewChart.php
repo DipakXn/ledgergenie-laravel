@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Support\ChartTheme;
 use App\Models\BookDemoRequest;
 use App\Models\ContactLead;
 use App\Models\SignInRequest;
@@ -127,16 +128,10 @@ class LeadsOverviewChart extends ApexChartWidget
             }
         }
 
-        return [
+        return ChartTheme::base([
             'chart' => [
                 'type' => 'area',
                 'height' => 320,
-                'toolbar' => [
-                    'show' => false,
-                ],
-                'zoom' => [
-                    'enabled' => false,
-                ],
             ],
             'series' => [
                 [
@@ -152,13 +147,13 @@ class LeadsOverviewChart extends ApexChartWidget
                     'data' => $bookDemoSeries,
                 ],
             ],
-            'colors' => ['#2e2e80', '#0ea5e9', '#f59e0b'],
+            'colors' => ChartTheme::seriesColors(),
             'fill' => [
                 'type' => 'gradient',
                 'gradient' => [
                     'shadeIntensity' => 1,
-                    'opacityFrom' => 0.4,
-                    'opacityTo' => 0.05,
+                    'opacityFrom' => 0.28,
+                    'opacityTo' => 0.04,
                     'stops' => [0, 90, 100],
                 ],
             ],
@@ -168,39 +163,10 @@ class LeadsOverviewChart extends ApexChartWidget
             ],
             'xaxis' => [
                 'categories' => $categories,
-                'labels' => [
-                    'style' => [
-                        'fontFamily' => 'inherit',
-                    ],
-                ],
-            ],
-            'yaxis' => [
-                'min' => 0,
-                'labels' => [
-                    'style' => [
-                        'fontFamily' => 'inherit',
-                    ],
-                ],
-            ],
-            'legend' => [
-                'position' => 'top',
-                'horizontalAlign' => 'right',
-                'fontFamily' => 'inherit',
-            ],
-            'tooltip' => [
-                'theme' => 'dark',
-                'shared' => true,
-                'intersect' => false,
             ],
             'noData' => [
                 'text' => 'No conversion data recorded for the selected timeframe.',
-                'align' => 'center',
-                'verticalAlign' => 'middle',
-                'style' => [
-                    'color' => '#64748b',
-                    'fontSize' => '14px',
-                ],
             ],
-        ];
+        ]);
     }
 }

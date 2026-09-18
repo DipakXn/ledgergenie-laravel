@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\SignInRequestResource\Pages\ListSignInRequests;
 use App\Filament\Resources\SignInRequestResource\Pages\ViewSignInRequest;
+use App\Filament\Support\AdminUi;
 use App\Models\SignInRequest;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -14,7 +15,6 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -33,6 +33,13 @@ class SignInRequestResource extends Resource
     protected static string | \UnitEnum | null $navigationGroup = 'CRM';
 
     protected static ?int $navigationSort = 2;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name'];
+    }
 
     public static function getNavigationBadge(): ?string
     {
@@ -107,15 +114,13 @@ class SignInRequestResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')
-                    ->label('Name')
-                    ->searchable()
-                    ->sortable(),
+                AdminUi::nameColumn(),
 
                 TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
-                    ->copyable(),
+                    ->copyable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('user_type')
                     ->label('User Type')
@@ -131,13 +136,7 @@ class SignInRequestResource extends Resource
                     ->label('Region')
                     ->sortable(),
 
-                IconColumn::make('is_read')
-                    ->label('Status')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-check-circle')
-                    ->falseIcon('heroicon-o-clock')
-                    ->trueColor('success')
-                    ->falseColor('danger'),
+                AdminUi::readStatusColumn(),
 
                 TextColumn::make('created_at')
                     ->label('Received')

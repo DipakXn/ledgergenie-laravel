@@ -14,6 +14,7 @@ use App\Services\Maintenance\MaintenanceAuditLogger;
 use App\Services\Maintenance\MaintenancePathGuard;
 use App\Services\MediaHelper;
 use Filament\Actions\Action;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -34,6 +35,8 @@ class ManageWebsiteSettings extends Page
     protected static string | \UnitEnum | null $navigationGroup = 'Administration';
 
     protected static ?int $navigationSort = 20;
+
+    protected ?string $subheading = 'Manage your website configuration, SEO, analytics and more.';
 
     protected string $view = 'filament.pages.manage-website-settings';
 
@@ -60,6 +63,11 @@ class ManageWebsiteSettings extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('saveSettings')
+                ->label('Save Changes')
+                ->icon('heroicon-o-check')
+                ->color('primary')
+                ->action('save'),
             Action::make('clearCache')
                 ->label('Clear Cache')
                 ->icon('heroicon-o-arrow-path')
@@ -390,10 +398,11 @@ class ManageWebsiteSettings extends Page
                                             ->default('width=device-width, initial-scale=1')
                                             ->required(),
 
-                                        TextInput::make('seo_theme_color')
+                                        ColorPicker::make('seo_theme_color')
                                             ->label('Theme Color')
                                             ->default('#2e2e80')
-                                            ->placeholder('#2e2e80'),
+                                            ->hex()
+                                            ->helperText('Used for browser chrome and theme-color meta.'),
 
                                         TextInput::make('seo_xfn_profile')
                                             ->label('XFN Profile URL')

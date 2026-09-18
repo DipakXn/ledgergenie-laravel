@@ -28,12 +28,12 @@
     "src": "node_modules/intl-tel-input/dist/img/flags@2x.webp"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Nsj8RCYT.css",
+    "file": "assets/app-CxHKFeB6.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-D9QIg9hz.css",
+    "file": "assets/theme-tF5bBi2v.css",
     "src": "resources/css/filament/admin/theme.css",
     "isEntry": true
   },

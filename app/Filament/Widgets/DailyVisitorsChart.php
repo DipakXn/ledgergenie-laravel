@@ -2,9 +2,12 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Support\ChartTheme;
 use App\Models\Page;
 use App\Models\PageVisit;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Leandrocfe\FilamentApexCharts\Widgets\ApexChartWidget;
 
@@ -29,6 +32,19 @@ class DailyVisitorsChart extends ApexChartWidget
      * Default Filter Value
      */
     public ?string $filter = 'all';
+
+    protected function getHeading(): null|string|Htmlable
+    {
+        return 'Visitor Analytics';
+    }
+
+    protected function getSubheading(): null|string|Htmlable
+    {
+        $totals = Cache::get('filament_dashboard_visitor_totals');
+        $all = $totals['all'] ?? PageVisit::count();
+
+        return number_format($all).' unique tracked page views';
+    }
 
     /**
      * Dynamically populate page options from Page Management
@@ -97,15 +113,16 @@ class DailyVisitorsChart extends ApexChartWidget
             $data[] = (int) ($visitCounts[$formattedDate] ?? 0);
         }
 
-        return [
+        return ChartTheme::base([
             'chart' => [
-                'type' => 'area',
+                'type' => 'bar',
                 'height' => 300,
-                'toolbar' => [
-                    'show' => false,
-                ],
-                'zoom' => [
-                    'enabled' => false,
+            ],
+            'plotOptions' => [
+                'bar' => [
+                    'columnWidth' => '42%',
+                    'borderRadius' => 6,
+                    'borderRadiusApplication' => 'end',
                 ],
             ],
             'series' => [
@@ -114,54 +131,28 @@ class DailyVisitorsChart extends ApexChartWidget
                     'data' => $data,
                 ],
             ],
-            'colors' => ['#10b981'],
+            'colors' => ['#4caf50'],
             'fill' => [
                 'type' => 'gradient',
                 'gradient' => [
                     'shadeIntensity' => 1,
-                    'opacityFrom' => 0.45,
-                    'opacityTo' => 0.05,
-                    'stops' => [0, 90, 100],
+                    'opacityFrom' => 0.95,
+                    'opacityTo' => 0.65,
+                    'stops' => [0, 100],
                 ],
             ],
             'stroke' => [
-                'curve' => 'smooth',
-                'width' => 2.5,
+                'show' => false,
             ],
             'xaxis' => [
                 'categories' => $categories,
-                'labels' => [
-                    'style' => [
-                        'fontFamily' => 'inherit',
-                    ],
-                ],
             ],
-            'yaxis' => [
-                'min' => 0,
-                'labels' => [
-                    'style' => [
-                        'fontFamily' => 'inherit',
-                    ],
-                ],
-            ],
-            'markers' => [
-                'size' => 3,
-                'colors' => ['#10b981'],
-                'strokeColors' => '#ffffff',
-                'strokeWidth' => 2,
-            ],
-            'tooltip' => [
-                'theme' => 'dark',
+            'legend' => [
+                'show' => false,
             ],
             'noData' => [
                 'text' => 'No visitor data recorded for the selected page.',
-                'align' => 'center',
-                'verticalAlign' => 'middle',
-                'style' => [
-                    'color' => '#64748b',
-                    'fontSize' => '14px',
-                ],
             ],
-        ];
+        ]);
     }
 }

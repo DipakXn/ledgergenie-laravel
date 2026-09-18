@@ -44,6 +44,13 @@ class PageResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'slug'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema

@@ -3,14 +3,39 @@
 namespace App\Filament\Resources\BookDemoRequestResource\Pages;
 
 use App\Filament\Resources\BookDemoRequestResource;
+use App\Filament\Resources\BookDemoRequestResource\Widgets\BookDemoRequestStats;
 use App\Models\BookDemoRequest;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Contracts\Support\Htmlable;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListBookDemoRequests extends ListRecords
 {
     protected static string $resource = BookDemoRequestResource::class;
+
+    public function getSubheading(): string | Htmlable | null
+    {
+        return 'Demo bookings submitted from the website.';
+    }
+
+    /**
+     * @return int | array<string, int | null>
+     */
+    public function getHeaderWidgetsColumns(): int | array
+    {
+        return 4;
+    }
+
+    /**
+     * @return array<class-string>
+     */
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            BookDemoRequestStats::class,
+        ];
+    }
 
     protected function getHeaderActions(): array
     {

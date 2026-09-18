@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Support\ChartTheme;
 use App\Models\BookDemoRequest;
 use App\Models\ContactLead;
 use App\Models\SignInRequest;
@@ -22,7 +23,7 @@ class LeadSourcesChart extends ApexChartWidget
     /**
      * Sort Order
      */
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 5;
 
     /**
      * Chart options configuration
@@ -38,17 +39,17 @@ class LeadSourcesChart extends ApexChartWidget
 
         $hasData = array_sum($series) > 0;
 
-        return [
+        return ChartTheme::base([
             'chart' => [
                 'type' => 'donut',
                 'height' => 300,
             ],
             'series' => $hasData ? $series : [0, 0, 0],
             'labels' => $labels,
-            'colors' => ['#2e2e80', '#0ea5e9', '#f59e0b'],
+            'colors' => ChartTheme::seriesColors(),
             'legend' => [
                 'position' => 'bottom',
-                'fontFamily' => 'inherit',
+                'horizontalAlign' => 'center',
             ],
             'dataLabels' => [
                 'enabled' => true,
@@ -56,21 +57,20 @@ class LeadSourcesChart extends ApexChartWidget
                     'enabled' => false,
                 ],
             ],
-            'tooltip' => [
-                'theme' => 'dark',
-                'y' => [
-                    'formatter' => null,
+            'stroke' => [
+                'width' => 2,
+                'colors' => ['#ffffff'],
+            ],
+            'plotOptions' => [
+                'pie' => [
+                    'donut' => [
+                        'size' => '68%',
+                    ],
                 ],
             ],
             'noData' => [
                 'text' => 'No inbound lead data available.',
-                'align' => 'center',
-                'verticalAlign' => 'middle',
-                'style' => [
-                    'color' => '#64748b',
-                    'fontSize' => '14px',
-                ],
             ],
-        ];
+        ]);
     }
 }
