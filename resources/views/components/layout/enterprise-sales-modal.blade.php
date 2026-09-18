@@ -39,8 +39,8 @@
 
                 <button
                     type="button"
-                    @click="closeModal()"
-                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer z-10"
+                    @click.stop="closeModal()"
+                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer z-20"
                     aria-label="Close modal"
                 >
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -48,7 +48,7 @@
                     </svg>
                 </button>
 
-                <div class="relative z-10">
+                <div class="relative z-10 pr-12">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="inline-flex p-2.5 rounded-2xl bg-white/10 backdrop-blur-md text-white border border-white/20 shadow-xs shrink-0">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
