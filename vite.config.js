@@ -33,6 +33,7 @@ export default defineConfig({
         minify: 'esbuild',
         cssCodeSplit: true,
         cssMinify: true,
+        sourcemap: false,
         chunkSizeWarningLimit: 1000,
         esbuild: {
             drop: ['console', 'debugger'],

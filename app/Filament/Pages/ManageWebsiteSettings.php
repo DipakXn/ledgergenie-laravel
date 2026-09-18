@@ -6,8 +6,15 @@ use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use App\Models\MaintenanceActionLog;
 use App\Models\WebsiteSetting;
+use App\Services\ApplicationCacheService;
+use App\Services\Maintenance\CompiledViewsService;
+use App\Services\Maintenance\MaintenanceAuditLogger;
+use App\Services\Maintenance\MaintenancePathGuard;
 use App\Services\MediaHelper;
+use Filament\Actions\Action;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -15,7 +22,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ManageWebsiteSettings extends Page
@@ -30,9 +36,133 @@ class ManageWebsiteSettings extends Page
 
     protected static ?int $navigationSort = 20;
 
+    protected ?string $subheading = 'Manage your website configuration, SEO, analytics and more.';
+
     protected string $view = 'filament.pages.manage-website-settings';
 
     public array $data = [];
+
+    public static function canPerformMaintenanceActions(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null && in_array($user->role ?? null, ['super_admin', 'admin'], true);
+    }
+
+    public static function canClearApplicationCache(): bool
+    {
+        return static::canPerformMaintenanceActions();
+    }
+
+    public static function canClearCompiledViews(): bool
+    {
+        return static::canPerformMaintenanceActions()
+            && app(MaintenancePathGuard::class)->canRunCompiledViewClear();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('saveSettings')
+                ->label('Save Changes')
+                ->icon('heroicon-o-check')
+                ->color('primary')
+                ->action('save'),
+            Action::make('clearCache')
+                ->label('Clear Cache')
+                ->icon('heroicon-o-arrow-path')
+                ->color('warning')
+                ->visible(fn (): bool => static::canClearApplicationCache())
+                ->requiresConfirmation()
+                ->modalHeading('Clear application cache?')
+                ->modalDescription('This removes all cached application data from the configured cache store. Sessions, jobs, database content, and other non-cache tables are not affected.')
+                ->modalSubmitActionLabel('Yes, clear cache')
+                ->action(fn () => $this->clearApplicationCache()),
+
+            Action::make('clearCompiledViews')
+                ->label('Clear Compiled Views')
+                ->icon('heroicon-o-document-text')
+                ->color('warning')
+                ->visible(fn (): bool => static::canClearCompiledViews())
+                ->requiresConfirmation()
+                ->modalHeading('Clear compiled views?')
+                ->modalDescription('This removes compiled Blade files from storage so templates are rebuilt on the next request. Application cache, routes, config, and database content are not affected.')
+                ->modalSubmitActionLabel('Yes, clear compiled views')
+                ->action(fn () => $this->clearCompiledViews()),
+        ];
+    }
+
+    public function clearApplicationCache(): void
+    {
+        if (! static::canClearApplicationCache()) {
+            Notification::make()
+                ->title('You are not authorized to clear the application cache.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        try {
+            app(ApplicationCacheService::class)->clearApplicationCache();
+        } catch (\Throwable $e) {
+            report($e);
+
+            Notification::make()
+                ->title('Failed to clear cache')
+                ->body('Please try again or check the application logs.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        app(MaintenanceAuditLogger::class)->log(
+            MaintenanceActionLog::ACTION_APPLICATION_CACHE,
+            auth()->user(),
+        );
+
+        Notification::make()
+            ->title('Application cache cleared successfully')
+            ->success()
+            ->send();
+    }
+
+    public function clearCompiledViews(): void
+    {
+        if (! static::canClearCompiledViews()) {
+            Notification::make()
+                ->title('You are not authorized to clear compiled views, or the server cannot write to the required directories.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        try {
+            app(CompiledViewsService::class)->clearCompiledViews();
+        } catch (\Throwable $e) {
+            report($e);
+
+            Notification::make()
+                ->title('Failed to clear compiled views')
+                ->body('Please try again or check the application logs.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        app(MaintenanceAuditLogger::class)->log(
+            MaintenanceActionLog::ACTION_COMPILED_VIEWS,
+            auth()->user(),
+        );
+
+        Notification::make()
+            ->title('Compiled views cleared successfully')
+            ->success()
+            ->send();
+    }
 
     public function mount(): void
     {
@@ -105,6 +235,8 @@ class ManageWebsiteSettings extends Page
             'robots_max_snippet'        => $settings['robots_max_snippet']        ?? '-1',
             'robots_max_video_preview'  => $settings['robots_max_video_preview']  ?? '-1',
             'robots_max_image_preview'  => $settings['robots_max_image_preview']  ?? 'large',
+            'robots_txt'                => $settings['robots_txt']                ?? '',
+            'sitemap_xml'               => $settings['sitemap_xml']               ?? '',
 
             // Analytics & Scripts
             'google_analytics_id'       => $settings['google_analytics_id']       ?? '',
@@ -266,10 +398,11 @@ class ManageWebsiteSettings extends Page
                                             ->default('width=device-width, initial-scale=1')
                                             ->required(),
 
-                                        TextInput::make('seo_theme_color')
+                                        ColorPicker::make('seo_theme_color')
                                             ->label('Theme Color')
                                             ->default('#2e2e80')
-                                            ->placeholder('#2e2e80'),
+                                            ->hex()
+                                            ->helperText('Used for browser chrome and theme-color meta.'),
 
                                         TextInput::make('seo_xfn_profile')
                                             ->label('XFN Profile URL')
@@ -449,6 +582,32 @@ class ManageWebsiteSettings extends Page
                                             ->default('large')
                                             ->columnSpanFull(),
                                     ]),
+
+                                Section::make('Custom Crawler Files')
+                                    ->description('Paste custom robots.txt or sitemap.xml to override automatic generation. Leave empty to use the dynamic version.')
+                                    ->schema([
+                                        Textarea::make('robots_txt')
+                                            ->label('Custom robots.txt')
+                                            ->rows(10)
+                                            ->maxLength(65535)
+                                            ->columnSpanFull()
+                                            ->extraInputAttributes([
+                                                'class' => 'font-mono text-sm',
+                                                'spellcheck' => 'false',
+                                            ])
+                                            ->helperText('When set, this replaces the auto-generated robots.txt. You can also place a static file at public/robots.txt.'),
+
+                                        Textarea::make('sitemap_xml')
+                                            ->label('Custom sitemap.xml')
+                                            ->rows(10)
+                                            ->maxLength(65535)
+                                            ->columnSpanFull()
+                                            ->extraInputAttributes([
+                                                'class' => 'font-mono text-sm',
+                                                'spellcheck' => 'false',
+                                            ])
+                                            ->helperText('When set, this replaces the auto-generated sitemap. You can also place a static file at public/sitemap.xml.'),
+                                    ]),
                             ]),
 
                         // TAB 5: ANALYTICS & SCRIPTS
@@ -605,6 +764,8 @@ class ManageWebsiteSettings extends Page
             'robots_max_snippet'        => 'seo',
             'robots_max_video_preview'  => 'seo',
             'robots_max_image_preview'  => 'seo',
+            'robots_txt'                => 'seo',
+            'sitemap_xml'               => 'seo',
 
             'google_analytics_id'       => 'analytics',
             'google_tag_manager_id'     => 'analytics',
@@ -618,13 +779,8 @@ class ManageWebsiteSettings extends Page
             WebsiteSetting::set($key, $data[$key] ?? null, $group);
         }
 
-        // Flush all setting caches
-        foreach (array_keys($settingsMap) as $key) {
-            Cache::forget("setting:{$key}");
-        }
         foreach ($mediaKeys as $key) {
-            Cache::forget("setting:{$key}");
-            Cache::forget("setting:{$key}_url"); // also flush the _url variant
+            WebsiteSetting::flushSettingsCache($key);
         }
 
         Notification::make()

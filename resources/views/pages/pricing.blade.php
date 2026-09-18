@@ -26,7 +26,7 @@
             title="Ready to automate your bookkeeping?"
             subtitle="Choose the perfect plan for your needs. Start with a free trial and upgrade as you grow."
             primaryLabel="Start Free Trial"
-            primaryClick="$dispatch('open-sign-in-modal')"
+            primaryClick="$dispatch('open-free-trial-modal', { userType: 'CPA' })"
             secondaryLabel="Schedule a Demo"
             secondaryClick="$dispatch('open-book-demo-modal')"
         >
@@ -36,8 +36,8 @@
                     @click="$dispatch('open-sign-in-modal')"
                     class="inline-flex items-center gap-2 text-sm text-blue-200 hover:text-white font-medium transition-colors underline decoration-blue-400/50 underline-offset-4"
                 >
-                    <span>Already have an account or looking to request access?</span>
-                    <span class="font-semibold text-brand-green-light">Start Now here &rarr;</span>
+                <span>If you need to request access to this platform or service,</span>
+                <span class="font-semibold text-brand-green-light">Click here to get started now &rarr;</span>
                 </button>
             </div>
         </x-ui.cta-banner>

@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\SignInRequestResource\Pages\ListSignInRequests;
 use App\Filament\Resources\SignInRequestResource\Pages\ViewSignInRequest;
+use App\Filament\Support\AdminUi;
 use App\Models\SignInRequest;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -14,7 +15,6 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -33,6 +33,13 @@ class SignInRequestResource extends Resource
     protected static string | \UnitEnum | null $navigationGroup = 'CRM';
 
     protected static ?int $navigationSort = 2;
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name'];
+    }
 
     public static function getNavigationBadge(): ?string
     {
@@ -56,9 +63,11 @@ class SignInRequestResource extends Resource
                 Section::make('Onboarding Details (Step 1)')
                     ->columns(2)
                     ->schema([
-                        TextEntry::make('region')->label('Region / Country'),
+                        TextEntry::make('region')->label('Region / Country')->placeholder('—'),
                         TextEntry::make('user_type')->label('User Type')->badge(),
-                        TextEntry::make('plan')->label('Selected Plan'),
+                        TextEntry::make('plan')
+                            ->label('Selected Plan')
+                            ->formatStateUsing(fn (?string $state, SignInRequest $record) => $record->planDisplayLabel()),
                         TextEntry::make('created_at')->label('Submitted At')->dateTime(),
                     ]),
                 Section::make('Contact Details (Step 2)')
@@ -85,7 +94,7 @@ class SignInRequestResource extends Resource
                                 }
                             }),
                     ]),
-                Section::make('Special Instructions / Message')
+                Section::make('Message / Requirements')
                     ->schema([
                         TextEntry::make('message')->label('')->placeholder('No message provided.')->columnSpanFull(),
                     ]),
@@ -107,15 +116,13 @@ class SignInRequestResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')
-                    ->label('Name')
-                    ->searchable()
-                    ->sortable(),
+                AdminUi::nameColumn(),
 
                 TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
-                    ->copyable(),
+                    ->copyable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('user_type')
                     ->label('User Type')
@@ -125,19 +132,14 @@ class SignInRequestResource extends Resource
                 TextColumn::make('plan')
                     ->label('Plan')
                     ->limit(30)
-                    ->tooltip(fn (SignInRequest $record) => $record->plan),
+                    ->formatStateUsing(fn (?string $state, SignInRequest $record) => $record->planDisplayLabel())
+                    ->tooltip(fn (SignInRequest $record) => $record->planDisplayLabel()),
 
                 TextColumn::make('region')
                     ->label('Region')
                     ->sortable(),
 
-                IconColumn::make('is_read')
-                    ->label('Status')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-check-circle')
-                    ->falseIcon('heroicon-o-clock')
-                    ->trueColor('success')
-                    ->falseColor('danger'),
+                AdminUi::readStatusColumn(),
 
                 TextColumn::make('created_at')
                     ->label('Received')

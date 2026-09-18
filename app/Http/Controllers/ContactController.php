@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Page;
 use App\Support\PageTemplates;
 use Throwable;
+use App\Enums\NotificationKey;
 use App\Http\Requests\ContactFormRequest;
 use App\Mail\ContactLeadNotification;
 use App\Models\ContactLead;
+use App\Services\Mail\MailErrorSanitizer;
+use App\Services\Mail\NotificationRecipientResolver;
+use App\Services\Mail\OutboundMail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class ContactController extends Controller
@@ -18,6 +21,7 @@ class ContactController extends Controller
     public function index(): View
     {
         $page = Page::published()
+            ->with('media')
             ->where('slug', 'contact-us')
             ->first();
 
@@ -43,12 +47,14 @@ class ContactController extends Controller
         // Send admin notification — wrapped in try/catch so a mail failure
         // never disrupts the visitor's successful form submission.
         try {
-            Mail::to(config('mail.admin_address'))
-                ->send(new ContactLeadNotification($lead));
+            app(OutboundMail::class)->send(
+                app(NotificationRecipientResolver::class)->admin(NotificationKey::Contact),
+                new ContactLeadNotification($lead)
+            );
         } catch (Throwable $e) {
             Log::error('ContactLeadNotification mail failed', [
                 'lead_id' => $lead->id,
-                'error'   => $e->getMessage(),
+                'error'   => app(MailErrorSanitizer::class)->sanitize($e),
             ]);
         }
 

@@ -44,8 +44,8 @@
 
                 <button
                     type="button"
-                    @click="closeModal()"
-                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer z-10"
+                    @click.stop="closeModal()"
+                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer z-20"
                     aria-label="Close modal"
                 >
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -53,7 +53,7 @@
                     </svg>
                 </button>
 
-                <div class="relative z-10">
+                <div class="relative z-10 pr-12">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="inline-flex p-2.5 rounded-2xl bg-white/15 backdrop-blur-md text-white border border-white/20 shadow-xs shrink-0">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -540,7 +540,7 @@
                                 name="book_demo_phone"
                                 id="book_demo_phone"
                                 label="Contact Number"
-                                placeholder="+1 (555) 000-0000"
+                                placeholder="000-000-0000"
                                 x-on:input="clearError('phone')"
                                 x-on:change="clearError('phone')"
                             />
@@ -731,26 +731,41 @@ function bookDemoModal() {
             });
         },
 
-        initRecaptcha() {
-            if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.render === 'function') {
-                const container = this.$el.querySelector('.book-demo-recaptcha-container');
-                if (container && container.children.length === 0) {
-                    try {
-                        this.recaptchaWidgetId = grecaptcha.render(container, {
-                            'sitekey': '{{ config("services.recaptcha.site_key") }}',
-                            'callback': (token) => {
-                                this.recaptchaToken = token;
-                                this.clearError('g-recaptcha-response');
-                            },
-                            'expired-callback': () => {
-                                this.recaptchaToken = '';
-                            }
-                        });
-                    } catch (e) {
-                        // Fallback if already rendered
-                    }
-                }
+        async initRecaptcha() {
+            if (typeof window.loadRecaptcha === 'function') {
+                try {
+                    await window.loadRecaptcha();
+                } catch (e) {}
             }
+
+            const tryRender = (attempts = 0) => {
+                if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.render === 'function') {
+                    const container = this.$el.querySelector('.book-demo-recaptcha-container');
+                    if (container && container.children.length === 0) {
+                        try {
+                            this.recaptchaWidgetId = grecaptcha.render(container, {
+                                'sitekey': '{{ config("services.recaptcha.site_key") }}',
+                                'callback': (token) => {
+                                    this.recaptchaToken = token;
+                                    this.clearError('g-recaptcha-response');
+                                },
+                                'expired-callback': () => {
+                                    this.recaptchaToken = '';
+                                }
+                            });
+                        } catch (e) {
+                            // Fallback if already rendered
+                        }
+                    }
+                    return;
+                }
+
+                if (attempts < 40) {
+                    setTimeout(() => tryRender(attempts + 1), 50);
+                }
+            };
+
+            tryRender();
         },
 
         resetRecaptcha() {
@@ -815,6 +830,9 @@ function bookDemoModal() {
         openModal() {
             this.open = true;
             document.body.style.overflow = 'hidden';
+            if (typeof window.loadRecaptcha === 'function') {
+                window.loadRecaptcha();
+            }
         },
 
         closeModal() {

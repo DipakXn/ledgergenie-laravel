@@ -41,17 +41,23 @@
     --lg-secondary-light: rgba(76, 175, 80, 0.12);
     --lg-secondary-glow: rgba(76, 175, 80, 0.25);
 
-    /* Light Theme Neutral Surface Stack */
-    --lg-bg-app: #f8fafc;
+    /* Split-chrome surfaces: navy sidebar + light canvas */
+    --lg-bg-app: #f4f6fb;
     --lg-bg-surface: #ffffff;
-    --lg-bg-sidebar: #ffffff;
-    --lg-bg-header: rgba(255, 255, 255, 0.85);
-    --lg-bg-hover: rgba(241, 245, 249, 0.8);
-    --lg-border-subtle: rgba(226, 232, 240, 0.8);
-    --lg-border-medium: #cbd5e1;
+    --lg-bg-sidebar: #0f1540;
+    --lg-bg-header: #ffffff;
+    --lg-bg-hover: #f1f5f9;
+    --lg-border-subtle: rgba(15, 23, 42, 0.06);
+    --lg-border-medium: #d8dee8;
     --lg-text-main: #0f172a;
     --lg-text-muted: #64748b;
     --lg-text-inverse: #ffffff;
+
+    --lg-sidebar-text: rgba(255, 255, 255, 0.78);
+    --lg-sidebar-muted: rgba(255, 255, 255, 0.46);
+    --lg-sidebar-hover: rgba(255, 255, 255, 0.08);
+    --lg-sidebar-active: rgba(255, 255, 255, 0.14);
+    --lg-sidebar-border: rgba(255, 255, 255, 0.08);
 
     /* Functional Palette */
     --lg-success: #10b981;
@@ -60,22 +66,21 @@
     --lg-info: #3b82f6;
 
     /* Elevation & Shadows */
-    --lg-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 6px 16px -4px rgba(0, 0, 0, 0.03);
+    --lg-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -16px rgba(15, 23, 42, 0.12);
     --lg-shadow-dropdown: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
 
     /* Radii */
     --lg-radius-sm: 0.375rem;
-    --lg-radius-md: 0.5rem;
-    --lg-radius-lg: 0.75rem;
-    --lg-radius-xl: 1rem;
+    --lg-radius-md: 0.625rem;
+    --lg-radius-lg: 1rem;
+    --lg-radius-xl: 1.25rem;
 }
 
 .dark {
-    /* Dark Theme Neutral Surface Stack (Linear/Vercel Dark Mode) */
     --lg-bg-app: #090d16;
     --lg-bg-surface: #0f172a;
-    --lg-bg-sidebar: #0b1120;
-    --lg-bg-header: rgba(11, 17, 32, 0.85);
+    --lg-bg-sidebar: #0f1540;
+    --lg-bg-header: #0b1120;
     --lg-bg-hover: rgba(30, 41, 59, 0.7);
     --lg-border-subtle: rgba(255, 255, 255, 0.07);
     --lg-border-medium: rgba(255, 255, 255, 0.14);
@@ -100,6 +105,46 @@ body.fi-body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+.fi-main,
+.fi-main-ctn,
+.fi-page {
+    background-color: var(--lg-bg-app) !important;
+}
+
+.fi-page-header-main-ctn,
+.fi-page-main {
+    gap: 1.5rem;
+}
+
+.fi-header {
+    margin-bottom: 0.25rem;
+}
+
+.fi-header-heading {
+    font-size: 1.65rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.03em !important;
+    color: var(--lg-text-main) !important;
+    line-height: 1.2 !important;
+}
+
+.fi-header-subheading {
+    margin-top: 0.35rem !important;
+    font-size: 0.9rem !important;
+    font-weight: 400 !important;
+    color: var(--lg-text-muted) !important;
+    line-height: 1.45 !important;
+}
+
+.lg-dash-kicker {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--lg-text-muted);
+    letter-spacing: -0.01em;
+    margin-bottom: 0.2rem;
+}
+
 /* Webkit Custom Minimal Scrollbars */
 ::-webkit-scrollbar {
     width: 6px;
@@ -118,11 +163,23 @@ body.fi-body {
    Sidebar Customization (Compact, High-Density SaaS Layout)
    ========================================================================== */
 
-/* Outer Sidebar Container */
+/* Outer Sidebar Container — always navy */
 .fi-sidebar {
-    --sidebar-width: 15.5rem;
+    --sidebar-width: 15.75rem;
     background-color: var(--lg-bg-sidebar) !important;
-    border-right: 1px solid var(--lg-border-subtle) !important;
+    border-right: 1px solid var(--lg-sidebar-border) !important;
+    color: var(--lg-sidebar-text) !important;
+}
+
+.fi-sidebar .fi-icon-btn,
+.fi-sidebar .fi-icon-btn svg,
+.fi-sidebar .fi-sidebar-open-btn,
+.fi-sidebar .fi-sidebar-close-btn {
+    color: var(--lg-sidebar-text) !important;
+}
+
+.fi-sidebar .fi-icon-btn:hover {
+    background-color: var(--lg-sidebar-hover) !important;
 }
 
 /* Sidebar Header Container */
@@ -133,9 +190,10 @@ body.fi-body {
 
 /* Respect Filament's lg:hidden on desktop when topbar is present to prevent duplicate logo */
 .fi-sidebar-header {
-    border-bottom: 1px solid var(--lg-border-subtle) !important;
-    padding: 0.75rem 0.875rem !important;
-    min-height: 3.5rem !important;
+    border-bottom: 1px solid var(--lg-sidebar-border) !important;
+    padding: 0.85rem 0.9rem !important;
+    min-height: 4rem !important;
+    background: transparent !important;
 }
 
 /* Brand Logo Sizing & Constraints */
@@ -194,14 +252,14 @@ body.fi-body {
 
 /* Section Headings (CRM, CMS, Administration) */
 .fi-sidebar-group-label {
-    font-size: 0.65rem !important; /* 10.4px micro uppercase */
+    font-size: 0.6875rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.08em !important;
-    color: var(--lg-text-muted) !important;
+    color: var(--lg-sidebar-muted) !important;
     margin: 0 !important;
     padding: 0 !important;
-    opacity: 0.75;
+    opacity: 1;
     line-height: 1 !important;
 }
 
@@ -230,24 +288,24 @@ body.fi-body {
 .fi-sidebar-item-button,
 .fi-sidebar-item > a,
 .fi-sidebar-item > button {
-    height: 2.25rem !important; /* 36px exact uniform height */
-    min-height: 2.25rem !important;
-    max-height: 2.25rem !important;
+    height: 2.35rem !important;
+    min-height: 2.35rem !important;
+    max-height: 2.35rem !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
-    padding-left: 0.625rem !important; /* 10px horizontal padding */
-    padding-right: 0.625rem !important;
+    padding-left: 0.7rem !important;
+    padding-right: 0.7rem !important;
     margin: 0 !important;
     display: flex !important;
     align-items: center !important;
-    gap: 0.5rem !important; /* 8px 8-px grid system gap */
-    border-radius: var(--lg-radius-md) !important; /* 6px radius */
-    color: var(--lg-text-muted) !important;
-    font-size: 0.8125rem !important; /* 13px crisp text */
+    gap: 0.55rem !important;
+    border-radius: 0.7rem !important;
+    color: var(--lg-sidebar-text) !important;
+    font-size: 0.8125rem !important;
     font-weight: 500 !important;
     line-height: 1 !important;
     text-decoration: none !important;
-    transition: all 120ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition: background-color 140ms ease, color 140ms ease !important;
     position: relative !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
@@ -255,22 +313,21 @@ body.fi-body {
 
 /* Navigation Item Icon */
 .fi-sidebar-item-icon {
-    width: 1rem !important; /* 16px x 16px icon */
-    height: 1rem !important;
+    width: 1.05rem !important;
+    height: 1.05rem !important;
     flex-shrink: 0 !important;
-    color: var(--lg-text-muted) !important;
+    color: var(--lg-sidebar-muted) !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    transition: color 120ms ease, transform 120ms ease !important;
+    transition: color 140ms ease !important;
 }
 
-/* Navigation Item Text Label */
 .fi-sidebar-item-label {
     font-size: 0.8125rem !important;
     font-weight: 500 !important;
     line-height: 1 !important;
-    color: var(--lg-text-muted) !important;
+    color: inherit !important;
     align-self: center;
     white-space: nowrap;
     overflow: hidden;
@@ -288,23 +345,23 @@ body.fi-body {
 .fi-sidebar-item-button:hover,
 .fi-sidebar-item > a:hover,
 .fi-sidebar-item > button:hover {
-    background-color: var(--lg-bg-hover) !important;
-    color: var(--lg-primary) !important;
+    background-color: var(--lg-sidebar-hover) !important;
+    color: #ffffff !important;
 }
 
 .fi-sidebar-item-btn:hover .fi-sidebar-item-icon,
 .fi-sidebar-item-button:hover .fi-sidebar-item-icon,
 .fi-sidebar-item > a:hover .fi-sidebar-item-icon,
 .fi-sidebar-item > button:hover .fi-sidebar-item-icon {
-    color: var(--lg-primary) !important;
+    color: #ffffff !important;
 }
 
 .dark .fi-sidebar-item-btn:hover,
 .dark .fi-sidebar-item-button:hover,
 .dark .fi-sidebar-item > a:hover,
 .dark .fi-sidebar-item > button:hover {
-    background-color: var(--lg-bg-hover) !important;
-    color: var(--lg-secondary) !important;
+    background-color: var(--lg-sidebar-hover) !important;
+    color: #ffffff !important;
 }
 
 .dark .fi-sidebar-item-btn:hover .fi-sidebar-item-icon,
@@ -314,27 +371,25 @@ body.fi-body {
     color: var(--lg-secondary) !important;
 }
 
-/* Active Sidebar Item Styling (Compact Prominent Pill) */
+/* Active Sidebar Item Styling (filled pill on navy) */
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
 .fi-sidebar-item.fi-active > a,
 .fi-sidebar-item.fi-active > button,
 .fi-sidebar-item-active > .fi-sidebar-item-btn,
 .fi-sidebar-item-active > a,
 .fi-sidebar-item-active > button {
-    background-color: rgba(46, 46, 128, 0.08) !important;
-    color: var(--lg-primary) !important;
+    background-color: var(--lg-sidebar-active) !important;
+    color: #ffffff !important;
     font-weight: 600 !important;
-    border-left: 3px solid var(--lg-primary) !important;
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
-    box-shadow: inset 0 0 0 1px rgba(46, 46, 128, 0.12) !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
 }
 
 .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
 .fi-sidebar-item.fi-active .fi-sidebar-item-label,
 .fi-sidebar-item-active .fi-sidebar-item-icon,
 .fi-sidebar-item-active .fi-sidebar-item-label {
-    color: var(--lg-primary) !important;
+    color: #ffffff !important;
 }
 
 .dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
@@ -343,11 +398,11 @@ body.fi-body {
 .dark .fi-sidebar-item-active > .fi-sidebar-item-btn,
 .dark .fi-sidebar-item-active > a,
 .dark .fi-sidebar-item-active > button {
-    background-color: rgba(76, 175, 80, 0.12) !important;
-    color: var(--lg-secondary) !important;
+    background-color: var(--lg-sidebar-active) !important;
+    color: #ffffff !important;
     font-weight: 600 !important;
-    border-left: 3px solid var(--lg-secondary) !important;
-    box-shadow: inset 0 0 0 1px rgba(76, 175, 80, 0.2) !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
 }
 
 .dark .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
@@ -379,9 +434,27 @@ body.fi-body {
 
 .fi-topbar {
     background-color: var(--lg-bg-header) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border-bottom: 1px solid var(--lg-border-subtle) !important;
+    min-height: 4rem !important;
+    box-shadow: none !important;
+}
+
+.fi-topbar .fi-icon-btn {
+    border-radius: 9999px !important;
+}
+
+.fi-global-search-field .fi-input-wrp,
+.fi-topbar .fi-input-wrp {
+    border-radius: 9999px !important;
+    background: var(--lg-bg-app) !important;
+    min-height: 2.5rem;
+}
+
+.fi-user-menu .fi-avatar,
+.fi-avatar {
+    border-radius: 9999px !important;
 }
 
 .fi-breadcrumbs-item-label {
@@ -396,7 +469,9 @@ body.fi-body {
 .fi-section, 
 .fi-ta-ctn, 
 .fi-wi-stats-overview-stat,
-.fi-card {
+.fi-card,
+.fi-wi,
+.filament-apex-charts-card {
     background-color: var(--lg-bg-surface) !important;
     border: 1px solid var(--lg-border-subtle) !important;
     border-radius: var(--lg-radius-lg) !important;
@@ -410,13 +485,101 @@ body.fi-body {
     border-color: var(--lg-border-medium) !important;
 }
 
+.fi-wi-stats-overview {
+    margin-bottom: 0.25rem;
+}
+
+.fi-wi-stats-overview-stat {
+    padding: 1.15rem 1.2rem !important;
+    overflow: hidden;
+}
+
+.fi-wi-stats-overview-stat-label-ctn {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.65rem !important;
+    margin-bottom: 0.85rem !important;
+}
+
+.fi-wi-stats-overview-stat-label-ctn .fi-icon,
+.fi-wi-stats-overview-stat-label-ctn svg {
+    width: 1.05rem !important;
+    height: 1.05rem !important;
+}
+
+.fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0.75rem !important;
+    background: var(--lg-primary-light) !important;
+    color: var(--lg-primary) !important;
+    flex-shrink: 0;
+}
+
+.fi-wi-stats-overview-stat.fi-color-info .fi-wi-stats-overview-stat-label-ctn .fi-icon,
+.fi-wi-stats-overview-stat.fi-info .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    background: rgba(14, 165, 233, 0.12) !important;
+    color: #0284c7 !important;
+}
+
+.fi-wi-stats-overview-stat.fi-color-warning .fi-wi-stats-overview-stat-label-ctn .fi-icon,
+.fi-wi-stats-overview-stat.fi-warning .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #d97706 !important;
+}
+
+.fi-wi-stats-overview-stat.fi-color-success .fi-wi-stats-overview-stat-label-ctn .fi-icon,
+.fi-wi-stats-overview-stat.fi-success .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    background: var(--lg-secondary-light) !important;
+    color: var(--lg-secondary) !important;
+}
+
+.fi-wi-stats-overview-stat.fi-color-danger .fi-wi-stats-overview-stat-label-ctn .fi-icon,
+.fi-wi-stats-overview-stat.fi-danger .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: var(--lg-danger) !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    color: var(--lg-text-muted) !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.85rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.03em !important;
+    color: var(--lg-text-main) !important;
+    line-height: 1.1 !important;
+}
+
+.fi-wi-stats-overview-stat-description {
+    margin-top: 0.45rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+}
+
+.fi-wi-stats-overview-stat.fi-color-primary .fi-wi-stats-overview-stat-label-ctn .fi-icon,
+.fi-wi-stats-overview-stat.fi-primary .fi-wi-stats-overview-stat-label-ctn svg {
+    color: var(--lg-primary);
+}
+
 .fi-section-header {
     border-bottom: 1px solid var(--lg-border-subtle) !important;
-    padding: 1.25rem 1.5rem !important;
+    padding: 1.1rem 1.25rem !important;
+}
+
+.fi-section-content-ctn,
+.fi-section-content {
+    padding: 1.1rem 1.25rem !important;
 }
 
 .fi-section-header-title {
-    font-size: 1.125rem !important;
+    font-size: 1rem !important;
     font-weight: 600 !important;
     letter-spacing: -0.015em !important;
 }
@@ -487,7 +650,8 @@ body.fi-body {
     background-color: var(--lg-bg-surface) !important;
     border: 1px solid var(--lg-border-subtle) !important;
     border-radius: var(--lg-radius-md) !important;
-    box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.02) !important;
+    box-shadow: none !important;
+    min-height: 2.6rem;
     transition: all 150ms ease-in-out !important;
 }
 
@@ -521,15 +685,20 @@ button[role="switch"][aria-checked="true"] {
     overflow: hidden !important;
 }
 
+.fi-ta-header-toolbar {
+    padding: 0.85rem 1rem !important;
+    gap: 0.75rem !important;
+}
+
 .fi-ta-header-cell {
-    background-color: var(--lg-bg-hover) !important;
-    font-size: 0.75rem !important;
+    background-color: #f8fafc !important;
+    font-size: 0.72rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.05em !important;
     color: var(--lg-text-muted) !important;
-    padding-top: 0.75rem !important;
-    padding-bottom: 0.75rem !important;
+    padding-top: 0.8rem !important;
+    padding-bottom: 0.8rem !important;
     border-bottom: 1px solid var(--lg-border-subtle) !important;
 }
 
@@ -543,9 +712,21 @@ button[role="switch"][aria-checked="true"] {
 
 .fi-ta-cell {
     font-size: 0.875rem !important;
-    padding-top: 0.875rem !important;
-    padding-bottom: 0.875rem !important;
+    padding-top: 0.95rem !important;
+    padding-bottom: 0.95rem !important;
     border-bottom: 1px solid var(--lg-border-subtle) !important;
+    vertical-align: middle !important;
+}
+
+.fi-pagination {
+    padding: 0.75rem 1rem !important;
+}
+
+.fi-pagination-item-btn[aria-current="page"],
+.fi-pagination-item.fi-active .fi-pagination-item-btn {
+    background: var(--lg-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--lg-primary) !important;
 }
 
 /* ==========================================================================
@@ -598,6 +779,193 @@ button[role="switch"][aria-checked="true"] {
     border-radius: var(--lg-radius-lg) !important;
     border: 1px solid var(--lg-border-subtle) !important;
     box-shadow: var(--lg-shadow-dropdown) !important;
+}
+
+/* ==========================================================================
+   Brand mark (sidebar navy vs topbar light)
+   ========================================================================== */
+
+.lg-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-height: 2.25rem;
+    overflow: hidden;
+}
+
+.lg-brand-logo-plate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.4rem;
+    background: #ffffff;
+    border-radius: 0.55rem;
+    line-height: 0;
+}
+
+.lg-brand-wordmark {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--lg-primary);
+}
+
+.lg-brand-genie {
+    color: var(--lg-secondary);
+}
+
+.fi-sidebar .lg-brand-wordmark {
+    color: #ffffff;
+}
+
+.fi-sidebar .lg-brand-mark {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+}
+
+/* ==========================================================================
+   Person cells, avatars, status pills
+   ========================================================================== */
+
+.lg-person-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+}
+
+.lg-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgba(46, 46, 128, 0.1);
+    color: var(--lg-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.lg-person-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.1rem;
+}
+
+.lg-person-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lg-text-main);
+    line-height: 1.25;
+}
+
+.lg-person-email {
+    font-size: 0.75rem;
+    color: var(--lg-text-muted);
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lg-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* ==========================================================================
+   Tabs as icon pills (settings, pages, SMTP)
+   ========================================================================== */
+
+.fi-tabs {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding: 0.3rem !important;
+    margin-bottom: 1rem;
+    background: var(--lg-bg-app) !important;
+    border: 1px solid var(--lg-border-subtle) !important;
+    border-radius: 0.9rem !important;
+}
+
+.fi-tabs-item,
+.fi-tabs-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    border-radius: 0.65rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    min-height: 2.4rem;
+}
+
+.fi-tabs-item.fi-active,
+.fi-tabs-item-active,
+.fi-tabs-tab.fi-active {
+    background: var(--lg-bg-surface) !important;
+    color: var(--lg-primary) !important;
+    box-shadow: var(--lg-shadow-card) !important;
+    font-weight: 600 !important;
+}
+
+.fi-fo-file-upload,
+.filepond--root {
+    border-radius: var(--lg-radius-md);
+}
+
+.filepond--panel-root {
+    border: 1px dashed var(--lg-border-medium) !important;
+    background: var(--lg-bg-app) !important;
+    border-radius: var(--lg-radius-md) !important;
+}
+
+.fi-fo-color-picker,
+.fi-color-picker {
+    max-width: 14rem;
+}
+
+/* ==========================================================================
+   Responsive admin shell
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+    .fi-header-heading {
+        font-size: 1.35rem !important;
+    }
+
+    .fi-wi-stats-overview-stat-value {
+        font-size: 1.5rem !important;
+    }
+
+    .fi-page-header-main-ctn,
+    .fi-page-main {
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .fi-header {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.75rem;
+    }
+
+    .fi-header-actions-ctn {
+        justify-content: flex-start !important;
+        flex-wrap: wrap;
+    }
+
+    .fi-wi-stats-overview-stat {
+        padding: 1rem !important;
+    }
 }
 
 /* ==========================================================================
@@ -1074,4 +1442,107 @@ html.dark body.lg-login-page.fi-body {
     .lg-login-page .fi-simple-header-heading {
         font-size: 1.28rem !important;
     }
+}
+
+/* ==========================================================================
+   SMTP Settings — top tabs, status banners, and log readability
+   ========================================================================== */
+
+.lg-smtp-page .fi-page-main-sub-navigation-mobile-menu-render-hook-ctn,
+.lg-smtp-page .fi-page-sub-navigation-dropdown {
+    display: none !important;
+}
+
+.lg-smtp-page .fi-page-sub-navigation-tabs.fi-tabs,
+.lg-smtp-page.fi-page-has-sub-navigation-top .fi-page-sub-navigation-tabs {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-bottom: 0.15rem;
+    margin-bottom: 0.25rem;
+}
+
+.lg-smtp-page .fi-tabs-item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.lg-smtp-status-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--lg-radius-md);
+    border: 1px solid var(--lg-border-subtle);
+    background: var(--lg-bg-surface);
+    box-shadow: var(--lg-shadow-card);
+}
+
+.lg-smtp-status-banner__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.lg-smtp-status-banner__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lg-text-main);
+}
+
+.lg-smtp-status-banner__summary {
+    font-size: 0.75rem;
+    color: var(--lg-text-muted);
+}
+
+.lg-smtp-status-banner--active {
+    border-color: rgba(16, 185, 129, 0.28);
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.lg-smtp-status-banner--active .lg-smtp-status-banner__dot {
+    background: var(--lg-success);
+}
+
+.lg-smtp-status-banner--env {
+    border-color: rgba(59, 130, 246, 0.24);
+    background: rgba(59, 130, 246, 0.07);
+}
+
+.lg-smtp-status-banner--env .lg-smtp-status-banner__dot {
+    background: var(--lg-info);
+}
+
+.lg-smtp-test-note {
+    margin: 0 0 1.15rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--lg-text-muted);
+}
+
+.lg-smtp-form .fi-fo-fieldset {
+    margin-top: 0.25rem;
+}
+
+.lg-smtp-email-body {
+    overflow: hidden;
+    padding: 0;
+    border-radius: var(--lg-radius-md);
+    border: 1px solid var(--lg-border-subtle);
+    background: var(--lg-bg-app);
+}
+
+.lg-smtp-email-frame {
+    display: block;
+    width: 100%;
+    min-height: 32rem;
+    height: 36rem;
+    border: 0;
+    background: #ffffff;
 }

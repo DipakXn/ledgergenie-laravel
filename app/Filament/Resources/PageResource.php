@@ -44,6 +44,13 @@ class PageResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'slug'];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -212,11 +219,7 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                SpatieMediaLibraryImageColumn::make('featured_image')
-                    ->label('Thumbnail')
-                    ->collection('featured_image')
-                    ->conversion('thumbnail')
-                    ->circular(),
+                static::featuredImageColumn(),
 
                 TextColumn::make('title')
                     ->searchable()
@@ -294,5 +297,19 @@ class PageResource extends Resource
             'create' => CreatePage::route('/create'),
             'edit' => EditPage::route('/{record}/edit'),
         ];
+    }
+
+    protected static function featuredImageColumn(): SpatieMediaLibraryImageColumn
+    {
+        $column = SpatieMediaLibraryImageColumn::make('featured_image')
+            ->label('Thumbnail')
+            ->collection('featured_image')
+            ->circular();
+
+        if (Page::mediaConversionsEnabled()) {
+            $column->conversion('thumbnail');
+        }
+
+        return $column;
     }
 }

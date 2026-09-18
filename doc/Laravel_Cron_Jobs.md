@@ -25,6 +25,58 @@ cd /home/ledgergenie/ledgergenie-staging
 
 ---
 
+# Admin Panel vs CLI Cache Maintenance
+
+LedgerGenie exposes **two separate** maintenance actions in the Filament admin panel under **Administration → Website Settings**:
+
+| Admin action | Artisan equivalent | Available in admin? |
+|---|---|---|
+| Clear Cache | `cache:clear` | Yes (`admin`, `super_admin`) |
+| Clear Compiled Views | `view:clear` | Yes (`admin`, `super_admin`; requires writable `storage/framework/views/` and `bootstrap/cache/`) |
+
+Each admin action:
+
+- Requires its own confirmation dialog (never bundled into one button)
+- Clears its target first, then attempts to write an audit row to `maintenance_action_logs` (user, email, action, environment, IP)
+- Shows a generic error message only if the **clear itself** fails; details go to `storage/logs/laravel.log`
+
+### Audit table prerequisite
+
+The `maintenance_action_logs` table must exist on each environment. It is created by:
+
+```bash
+cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan migrate --force
+```
+
+Or run only the maintenance migration:
+
+```bash
+cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan migrate --path=database/migrations/2026_09_16_000001_create_maintenance_action_logs_table.php --force
+```
+
+Check status:
+
+```bash
+php artisan migrate:status | grep maintenance_action_logs
+```
+
+If the table is missing, clears still work but audit rows are skipped and a warning is logged (`Maintenance audit log skipped: maintenance_action_logs table is missing`).
+
+**CLI / ops only (not exposed in admin UI):**
+
+| Task | Command | Typical operator |
+|---|---|---|
+| Clear route cache | `route:clear` | Deploy / ops (super admin on server) |
+| Clear configuration cache | `config:clear` | Deploy / ops (super admin on server) |
+| Clear events cache | `event:clear` | Deploy / ops |
+| Rebuild optimization caches | `optimize` / `config:cache` / `route:cache` / `view:cache` | Deploy / ops |
+
+Do **not** use deprecated `clear-compiled` in admin workflows. Laravel 12 clears compiled services/packages metadata via `optimize:clear` when needed during deployment.
+
+> **Important:** `optimize:clear` also runs `cache:clear`, so the staging cron job clears application cache in addition to config, routes, views, events, and compiled bootstrap files. That is broader than the admin **Clear Cache** button alone.
+
+---
+
 # 1. Clear All Laravel Caches
 
 ## Recommended command
@@ -43,6 +95,10 @@ This clears Laravel's generated optimization caches.
 cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan cache:clear
 ```
 
+Clears rows in the dedicated `cache` database table only. Does not affect `sessions`, `jobs`, `failed_jobs`, `cache_locks`, or CMS content.
+
+Admins can also run this from **Website Settings → Clear Cache** in `/lg-admin` (audited in `maintenance_action_logs`).
+
 ---
 
 # 3. Clear Configuration Cache
@@ -50,6 +106,8 @@ cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan cach
 ```bash
 cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan config:clear
 ```
+
+**Ops / super-admin task.** Not available in the Filament admin UI. After clearing on production, rebuild with `config:cache` during deploy.
 
 ---
 
@@ -69,6 +127,8 @@ cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan conf
 cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan route:clear
 ```
 
+**Ops / super-admin task.** Not available in the Filament admin UI. Rebuild with `route:cache` after deploy.
+
 ---
 
 # 6. Cache Routes
@@ -87,7 +147,9 @@ Only use this if all application routes are compatible with route caching.
 cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan view:clear
 ```
 
-Useful after Blade template changes.
+Useful after Blade template changes. Removes compiled files from `storage/framework/views/` only.
+
+Admins can also run this from **Website Settings → Clear Compiled Views** in `/lg-admin` when the web user can write to the required directories (audited in `maintenance_action_logs`).
 
 ---
 

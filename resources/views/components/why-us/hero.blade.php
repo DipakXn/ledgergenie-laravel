@@ -38,7 +38,7 @@
                 <x-ui.button
                     variant="primary"
                     size="lg"
-                    @click="$dispatch('open-sign-in-modal')"
+                    @click="$dispatch('open-book-demo-modal')"
                     class="shadow-lg shadow-brand-blue/25 hover:shadow-xl hover:shadow-brand-blue/35 transition-all duration-300"
                 >
                     Book Your Free Demo &rarr;

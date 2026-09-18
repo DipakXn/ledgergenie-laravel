@@ -47,4 +47,19 @@ class SignInRequest extends Model
     {
         $this->update(['is_read' => true]);
     }
+
+    public function isEnterpriseSalesRequest(): bool
+    {
+        return $this->plan === config('ledgergenie.enterprise_plan_code', 'biz_enterprise')
+            && filled($this->message);
+    }
+
+    public function planDisplayLabel(): string
+    {
+        if ($this->plan === config('ledgergenie.enterprise_plan_code', 'biz_enterprise')) {
+            return config('ledgergenie.enterprise_plan_label', 'Enterprise') . ' (' . $this->plan . ')';
+        }
+
+        return (string) $this->plan;
+    }
 }

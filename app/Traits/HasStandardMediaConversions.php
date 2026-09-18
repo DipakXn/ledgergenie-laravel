@@ -7,14 +7,19 @@ use Spatie\Image\Enums\Fit;
 
 trait HasStandardMediaConversions
 {
+    public static function mediaConversionsEnabled(): bool
+    {
+        return function_exists('imagecreatefromstring')
+            || (extension_loaded('imagick') && class_exists('\Imagick'));
+    }
+
     /**
      * Register standard image conversions (thumbnail, medium, large) with WebP support.
      * Automatically skips favicon collection, vector (SVG), and icon (ICO) files that GD cannot convert.
      */
     public function registerMediaConversions(?Media $media = null): void
     {
-        // Skip image conversions if neither GD nor Imagick PHP driver extensions are loaded
-        if (! function_exists('imagecreatefromstring') && ! (extension_loaded('imagick') && class_exists('\Imagick'))) {
+        if (! static::mediaConversionsEnabled()) {
             return;
         }
 

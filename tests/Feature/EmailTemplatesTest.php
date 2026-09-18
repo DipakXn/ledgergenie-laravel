@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\BookDemoRequestNotification;
 use App\Mail\ContactLeadNotification;
+use App\Mail\EnterpriseSalesRequestNotification;
 use App\Mail\SignInRequestNotification;
 use App\Models\BookDemoRequest;
 use App\Models\ContactLead;
@@ -18,7 +19,7 @@ class EmailTemplatesTest extends TestCase
             'name' => 'John Doe',
             'email' => 'john.doe.verylongemailaddress@subdomain.example.com',
             'company' => 'Acme Corporation International',
-            'phone' => '+1 (555) 019-2834',
+            'phone' => '000-000-0000',
             'message' => 'Hello, I would like to learn more about LedgerGenie for enterprise integration.',
             'source_page' => 'contact',
             'ip_address' => '127.0.0.1',
@@ -47,7 +48,7 @@ class EmailTemplatesTest extends TestCase
             'name' => 'Jane Smith',
             'email' => 'jane.smith.accounting@firmdomain.co.uk',
             'company' => 'Smith & Associates CPAs',
-            'phone' => '+1 (555) 987-6543',
+            'phone' => '000-000-0000',
             'message' => 'Interested in firm management features.',
             'ip_address' => '192.168.1.1',
         ]);
@@ -89,5 +90,31 @@ class EmailTemplatesTest extends TestCase
         $this->assertStringNotContainsString('Preferred Date', $renderedHtml);
         $this->assertStringContainsString('word-break: break-word;', $renderedHtml);
         $this->assertStringContainsString('role="presentation"', $renderedHtml);
+    }
+
+    public function test_enterprise_sales_email_renders_properly(): void
+    {
+        $request = new SignInRequest([
+            'user_type' => 'Business',
+            'plan' => 'biz_enterprise',
+            'name' => 'Morgan Lee',
+            'email' => 'morgan.lee@enterpriseclient.com',
+            'company' => 'Enterprise Client LLC',
+            'phone' => '+1 415 555 0199',
+            'message' => 'Need Enterprise onboarding for 40 users with custom integrations.',
+            'ip_address' => '10.0.0.2',
+        ]);
+        $request->id = 404;
+        $request->created_at = now();
+
+        $mailable = new EnterpriseSalesRequestNotification($request);
+        $renderedHtml = $mailable->render();
+
+        $this->assertStringContainsString('Enterprise Sales Inquiry', $renderedHtml);
+        $this->assertStringContainsString('Manual Enterprise Onboarding', $renderedHtml);
+        $this->assertStringContainsString('not a checkout request', $renderedHtml);
+        $this->assertStringContainsString('Enterprise (biz_enterprise)', $renderedHtml);
+        $this->assertStringContainsString('Morgan Lee', $renderedHtml);
+        $this->assertStringContainsString('Need Enterprise onboarding for 40 users with custom integrations.', $renderedHtml);
     }
 }

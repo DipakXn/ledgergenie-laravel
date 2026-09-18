@@ -1,17 +1,4 @@
 <x-filament-panels::page>
-    <style>
-        .log-context-box {
-            background-color: #f9fafb !important;
-            color: #1f2937 !important;
-            border-color: #e5e7eb !important;
-        }
-        .dark .log-context-box {
-            background-color: #09090b !important;
-            color: #f4f4f5 !important;
-            border-color: #27272a !important;
-        }
-    </style>
-
     <div class="space-y-6">
         {{-- Filters Section --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -49,10 +36,10 @@
         </div>
 
         {{-- Table Container --}}
-        <div class="fi-ta border border-gray-200 dark:border-white/10 bg-white dark:bg-gray-900 rounded-xl shadow-sm overflow-hidden">
+        <div class="fi-ta-ctn overflow-hidden">
             <div class="overflow-x-auto">
-                <table 
-                    x-data="{ 
+                <table
+                    x-data="{
                         openRows: [],
                         toggle(index) {
                             if (this.openRows.includes(index)) {
@@ -65,34 +52,34 @@
                             return this.openRows.includes(index);
                         }
                     }"
-                    class="w-full table-fixed text-start divide-y divide-gray-200 dark:divide-white/5"
+                    class="w-full table-fixed text-start"
                 >
-                    <thead class="bg-gray-50 dark:bg-white/5">
+                    <thead>
                         <tr>
-                            <th scope="col" class="px-4 py-3 text-start text-sm font-semibold text-gray-900 dark:text-white w-[180px]">
+                            <th scope="col" class="fi-ta-header-cell px-4 w-[180px]">
                                 Date & Time
                             </th>
-                            <th scope="col" class="px-4 py-3 text-start text-sm font-semibold text-gray-900 dark:text-white whitespace-nowrap w-[130px]">
+                            <th scope="col" class="fi-ta-header-cell px-4 whitespace-nowrap w-[130px]">
                                 Level
                             </th>
-                            <th scope="col" class="px-4 py-3 text-start text-sm font-semibold text-gray-900 dark:text-white">
+                            <th scope="col" class="fi-ta-header-cell px-4">
                                 Message
                             </th>
-                            <th scope="col" class="px-4 py-3 text-center text-sm font-semibold text-gray-900 dark:text-white w-[100px]">
+                            <th scope="col" class="fi-ta-header-cell px-4 text-center w-[100px]">
                                 Context
                             </th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-200 dark:divide-white/5">
+                    <tbody>
                         @forelse($logs as $index => $log)
-                            <tr 
-                                wire:key="log-row-{{ $log['datetime'] }}-{{ $index }}" 
-                                class="hover:bg-gray-50/50 dark:hover:bg-white/5 transition align-top"
+                            <tr
+                                wire:key="log-row-{{ $log['datetime'] }}-{{ $index }}"
+                                class="fi-ta-record"
                             >
-                                <td class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                <td class="fi-ta-cell px-4 text-[var(--lg-text-muted)] whitespace-nowrap">
                                     {{ $log['datetime'] }}
                                 </td>
-                                <td class="px-4 py-3 text-sm whitespace-nowrap">
+                                <td class="fi-ta-cell px-4 whitespace-nowrap">
                                     @php
                                         $badgeColor = match($log['level']) {
                                             'EMERGENCY', 'ALERT', 'CRITICAL', 'ERROR' => 'danger',
@@ -106,10 +93,10 @@
                                         {{ $log['level'] }}
                                     </x-filament::badge>
                                 </td>
-                                <td class="px-4 py-3 text-sm text-gray-800 dark:text-gray-200 break-all whitespace-normal">
+                                <td class="fi-ta-cell px-4 break-all whitespace-normal">
                                     {{ $log['message'] }}
                                 </td>
-                                <td class="px-4 py-3 text-sm text-center whitespace-nowrap">
+                                <td class="fi-ta-cell px-4 text-center whitespace-nowrap">
                                     @if(!empty($log['context']))
                                         <x-filament::button
                                             size="xs"
@@ -121,21 +108,20 @@
                                             <span x-show="isOpen({{ $index }})" x-cloak>Hide</span>
                                         </x-filament::button>
                                     @else
-                                        <span class="text-xs text-gray-400 dark:text-gray-600">-</span>
+                                        <span class="text-xs text-[var(--lg-text-muted)]">-</span>
                                     @endif
                                 </td>
                             </tr>
-                            
+
                             @if(!empty($log['context']))
-                                <tr 
-                                    x-show="isOpen({{ $index }})" 
-                                    x-cloak 
-                                    class="bg-gray-50/50 dark:bg-gray-950/40"
+                                <tr
+                                    x-show="isOpen({{ $index }})"
+                                    x-cloak
                                     wire:key="log-context-{{ $log['datetime'] }}-{{ $index }}"
                                 >
                                     <td colspan="4" class="px-6 py-4">
                                         <div class="relative">
-                                            <div class="log-context-box font-mono text-xs max-h-96 overflow-y-auto whitespace-pre-wrap break-all p-4 rounded-lg border shadow-inner"><code>{{ $log['context'] }}</code></div>
+                                            <div class="font-mono text-xs max-h-96 overflow-y-auto whitespace-pre-wrap break-all p-4 rounded-lg border border-[var(--lg-border-subtle)] bg-[var(--lg-bg-app)] text-[var(--lg-text-main)] shadow-inner"><code>{{ $log['context'] }}</code></div>
                                         </div>
                                     </td>
                                 </tr>
@@ -146,10 +132,10 @@
                                     <div class="flex flex-col items-center justify-center">
                                         <x-filament::icon
                                             icon="heroicon-o-document-text"
-                                            class="h-12 w-12 text-gray-400 dark:text-gray-600 mb-3"
+                                            class="h-12 w-12 text-[var(--lg-text-muted)] mb-3"
                                         />
-                                        <h3 class="text-base font-semibold text-gray-900 dark:text-white">No log entries found</h3>
-                                        <p class="text-sm text-gray-500 dark:text-gray-400 max-w-sm mt-1">
+                                        <h3 class="text-base font-semibold text-[var(--lg-text-main)]">No log entries found</h3>
+                                        <p class="text-sm text-[var(--lg-text-muted)] max-w-sm mt-1">
                                             There are no system log entries matching the selected filters.
                                         </p>
                                     </div>
@@ -162,7 +148,7 @@
 
             {{-- Pagination Footer --}}
             @if($logs->hasPages())
-                <div class="px-4 py-3 border-t border-gray-200 dark:border-white/5">
+                <div class="fi-pagination px-4 py-3 border-t border-[var(--lg-border-subtle)]">
                     <x-filament::pagination :paginator="$logs" />
                 </div>
             @endif

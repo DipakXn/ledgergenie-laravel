@@ -22,6 +22,8 @@ class LogViewer extends Page
 
     protected static ?int $navigationSort = 30;
 
+    protected ?string $subheading = 'Inspect application log entries without leaving the admin panel.';
+
     protected string $view = 'filament.pages.log-viewer';
 
     public ?string $search = '';

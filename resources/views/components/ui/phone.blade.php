@@ -4,7 +4,7 @@
     'value' => '',
     'label' => 'Phone Number',
     'required' => false,
-    'placeholder' => '+1 (555) 000-0000',
+    'placeholder' => '000-000-0000',
 ])
 
 <div class="phone-input-container w-full">

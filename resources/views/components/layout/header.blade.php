@@ -9,17 +9,19 @@
     x-data="stickyHeader"
     class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out {{ $startsOverHero ? 'lg-navy-gradient border-white/10' : 'site-header--solid bg-white border-gray-200/80' }}"
     :class="{
-        'site-header--over-hero lg-navy-gradient border-white/10': isOverHero,
-        'site-header--solid bg-white shadow-sm border-gray-200/80': ! isOverHero
+        'site-header--over-hero lg-navy-gradient border-white/10': isOverHero && ! $store.productMenu.open,
+        'site-header--product-open lg-navy-gradient border-white/10': $store.productMenu.open,
+        'site-header--solid bg-white shadow-sm border-gray-200/80': ! isOverHero && ! $store.productMenu.open
     }"
     role="banner"
+    :class="{ 'overflow-visible': $store.productMenu.open }"
 >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16 lg:h-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-visible">
+        <div class="flex items-center justify-between h-16 lg:h-20 overflow-visible">
 
             {{-- Logo: white on transparent over the hero; branded colors on the white header --}}
             <div class="flex-shrink-0 w-44 sm:w-52 lg:w-60 flex items-center">
-                <a href="{{ route('home') }}" class="inline-flex items-center min-w-[150px] sm:min-w-[180px] lg:min-w-[200px] h-10 sm:h-12 lg:h-14 bg-transparent" aria-label="LedgerGenie Home">
+                <a href="{{ route('home') }}" @click="$store.productMenu.close()" class="inline-flex items-center min-w-[150px] sm:min-w-[180px] lg:min-w-[200px] h-10 sm:h-12 lg:h-14 bg-transparent" aria-label="LedgerGenie Home">
                     @php
                         $logoUrl = setting('logo_url', '');
                     @endphp
@@ -28,15 +30,14 @@
                             src="{{ $logoUrl }}"
                             alt="{{ setting('site_name', 'LedgerGenie') }}"
                             class="h-10 sm:h-12 lg:h-14 w-auto object-contain bg-transparent transition-[filter] duration-300 {{ $startsOverHero ? 'brightness-0 invert' : '' }}"
-                            :class="isOverHero ? 'brightness-0 invert' : 'brightness-100 invert-0'"
+                            :class="(isOverHero || $store.productMenu.open) ? 'brightness-0 invert' : 'brightness-100 invert-0'"
                             width="200"
                             height="56"
-                            fetchpriority="high"
                             decoding="async"
                         >
                     @else
                         <div class="flex items-center gap-1 font-display font-bold text-xl tracking-tight select-none bg-transparent">
-                            <span class="transition-colors duration-300 {{ $startsOverHero ? 'text-white' : 'text-brand-blue' }}" :class="isOverHero ? 'text-white' : '!text-brand-blue'">Ledger</span><span class="text-brand-green">Genie</span>
+                            <span class="transition-colors duration-300 {{ $startsOverHero ? 'text-white' : 'text-brand-blue' }}" :class="(isOverHero || $store.productMenu.open) ? 'text-white' : '!text-brand-blue'">Ledger</span><span class="text-brand-green">Genie</span>
                         </div>
                     @endif
                 </a>
@@ -53,12 +54,12 @@
                     type="button"
                     variant="primary"
                     size="sm"
-                    @click="$dispatch('open-sign-in-modal')"
-                    ::class="isOverHero
+                    @click="$store.productMenu.close(); $dispatch('open-free-trial-modal', { userType: 'CPA' })"
+                    ::class="(isOverHero || $store.productMenu.open)
                         ? '!bg-white/10 !text-white !border-white/35 hover:!bg-white/20 hover:!border-white/50 shadow-none'
                         : '!bg-brand-blue !text-white !border-transparent hover:!bg-brand-blue-dark'"
                 >
-                    Start Now
+                    Try Free Trial
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M5 15L15 5M6.875 5H15V13.125" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -86,6 +87,9 @@
 
         </div>
     </div>
+
+    {{-- Product Mega Menu (Desktop) --}}
+    <x-layout.product-mega-menu />
 </header>
 
 {{-- Spacer for fixed header --}}

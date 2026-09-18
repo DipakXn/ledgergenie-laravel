@@ -169,14 +169,31 @@
             {{-- Laptop Frame & Dashboard Screenshot Container --}}
             <div class="relative z-10 flex justify-center items-center">
                 <picture>
-                    <source srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }}" type="image/webp">
+                    <source
+                        media="(max-width: 639px)"
+                        srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-mobile.webp') }}"
+                        type="image/webp"
+                    >
+                    <source
+                        media="(min-width: 640px) and (max-width: 1023px)"
+                        srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-800.webp') }} 800w, {{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }} 1280w"
+                        sizes="90vw"
+                        type="image/webp"
+                    >
+                    <source
+                        media="(min-width: 1024px)"
+                        srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }} 1280w, {{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }} 1987w"
+                        sizes="min(1152px, 92vw)"
+                        type="image/webp"
+                    >
                     <img
-                        src="{{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }}"
+                        src="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}"
                         alt="Ledger Genie Partner Dashboard on Laptop"
-                        width="2082"
-                        height="1446"
+                        width="1280"
+                        height="637"
                         class="w-full h-auto max-w-full drop-shadow-[0_25px_35px_rgba(15,23,42,0.25)] object-contain filter"
                         loading="eager"
+                        fetchpriority="high"
                         decoding="async"
                     >
                 </picture>

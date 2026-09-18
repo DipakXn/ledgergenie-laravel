@@ -6,6 +6,7 @@ use App\Traits\HasStandardMediaConversions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -55,19 +56,78 @@ class WebsiteSetting extends Model implements HasMedia
      */
     public static function get(string $key, mixed $default = null): mixed
     {
-        return Cache::remember("setting:{$key}", 3600, function () use ($key, $default) {
-            $settingModel = static::where('key', $key)->first();
-            if (!$settingModel) {
-                return $default;
+        $all = static::allCached();
+
+        if (array_key_exists($key, $all)) {
+            return $all[$key] ?? $default;
+        }
+
+        $legacy = Cache::get("setting:{$key}");
+        if ($legacy !== null) {
+            return $legacy;
+        }
+
+        return $default;
+    }
+
+    /**
+     * Load every website setting (including media URLs) in a single cached map.
+     *
+     * @return array<string, mixed>
+     */
+    public static function allCached(): array
+    {
+        return Cache::remember('settings:all', 3600, function () {
+            if (! Schema::hasTable((new static)->getTable())) {
+                return [];
             }
 
-            $collection = str_replace('_url', '', $key);
-            if ($settingModel->hasMedia($collection)) {
-                return $settingModel->getFirstMediaUrl($collection);
+            $mediaCollections = ['logo', 'favicon', 'og_image', 'twitter_image', 'apple_touch_icon'];
+            $rows = static::query()->with('media')->get();
+            $map = [];
+
+            foreach ($rows as $row) {
+                $map[$row->key] = $row->value;
             }
 
-            return $settingModel->value ?? $default;
+            foreach ($rows as $row) {
+                $baseKey = str_replace('_url', '', (string) $row->key);
+
+                if (! in_array($baseKey, $mediaCollections, true)) {
+                    continue;
+                }
+
+                if (! $row->hasMedia($baseKey)) {
+                    continue;
+                }
+
+                $url = $row->getFirstMediaUrl($baseKey);
+                if ($url === '') {
+                    continue;
+                }
+
+                $map[$baseKey] = $url;
+                $map[$baseKey.'_url'] = $url;
+            }
+
+            return $map;
         });
+    }
+
+    /**
+     * Forget batched and per-key setting caches.
+     */
+    public static function flushSettingsCache(?string $key = null): void
+    {
+        Cache::forget('settings:all');
+
+        if ($key === null) {
+            return;
+        }
+
+        Cache::forget("setting:{$key}");
+        Cache::forget('setting:'.str_replace('_url', '', $key));
+        Cache::forget("setting:{$key}_url");
     }
 
     /**
@@ -80,7 +140,6 @@ class WebsiteSetting extends Model implements HasMedia
             ['value' => $value, 'group' => $group]
         );
 
-        Cache::forget("setting:{$key}");
-        Cache::forget("setting:" . str_replace('_url', '', $key));
+        static::flushSettingsCache($key);
     }
 }

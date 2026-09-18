@@ -3,7 +3,7 @@
     x-show="open"
     x-cloak
     @keydown.escape.window="closeModal()"
-    @open-sign-in-modal.window="openModal()"
+    @open-sign-in-modal.window="openModal($event.detail)"
     class="fixed inset-0 z-50 overflow-y-auto"
     role="dialog"
     aria-modal="true"
@@ -44,8 +44,8 @@
 
                 <button
                     type="button"
-                    @click="closeModal()"
-                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer z-10"
+                    @click.stop="closeModal()"
+                    class="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors cursor-pointer z-20"
                     aria-label="Close modal"
                 >
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -53,7 +53,7 @@
                     </svg>
                 </button>
 
-                <div class="relative z-10">
+                <div class="relative z-10 pr-12">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="inline-flex p-2.5 rounded-2xl bg-white/10 backdrop-blur-md text-white border border-white/20 shadow-xs shrink-0">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -470,18 +470,22 @@
                             </template>
                         </div>
 
-                        {{-- Company Name (Optional) --}}
+                        {{-- Company Name --}}
                         <div>
                             <label for="modal_company" class="block text-sm font-medium text-gray-800 mb-1.5">
-                                Company Name
+                                Company Name <span class="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
                                 id="modal_company"
                                 x-model="form.company"
+                                @input="clearError('company')"
                                 placeholder="Company Name"
                                 class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all"
                             >
+                            <template x-if="errors.company">
+                                <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.company[0]"></p>
+                            </template>
                         </div>
 
                         {{-- Contact Number (using intl-tel-input component UI) --}}
@@ -490,7 +494,7 @@
                                 name="modal_phone"
                                 id="modal_phone"
                                 label="Contact Number"
-                                placeholder="+1 (555) 000-0000"
+                                placeholder="000-000-0000"
                                 x-on:input="clearError('phone')"
                                 x-on:change="clearError('phone')"
                             />
@@ -500,32 +504,17 @@
                         </div>
                     </div>
 
-                    {{-- Message / Special Instructions --}}
-                    <div>
-                        <label for="modal_message" class="block text-sm font-medium text-gray-800 mb-1.5">
-                            Message / Special Instructions
-                        </label>
-                        <textarea
-                            id="modal_message"
-                            x-model="form.message"
-                            rows="3"
-                            placeholder="Tell us about your project requirements, scope, or specific bookkeeping goals..."
-                            class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all resize-none"
-                        ></textarea>
-                    </div>
-
-                    {{-- Google reCAPTCHA Container --}}
-                    <div class="border border-gray-200 rounded-2xl p-4 bg-gray-50/50 flex flex-col items-center justify-center min-h-[90px]">
-                        @if(config('services.recaptcha.site_key'))
-                            <div class="sign-in-recaptcha-container"></div>
-                        @else
-                            <div class="text-xs text-gray-500 text-center flex items-center gap-2">
-                                <span>🤖 Google reCAPTCHA verified</span>
-                            </div>
-                        @endif
-                        <template x-if="errors['g-recaptcha-response']">
-                            <p class="mt-2 text-xs text-red-600 break-words break-all" x-text="errors['g-recaptcha-response'][0]"></p>
-                        </template>
+                    {{-- Honeypot: hidden from humans, bots that fill it are rejected --}}
+                    <div aria-hidden="true" class="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">
+                        <label for="modal_website">Website</label>
+                        <input
+                            type="text"
+                            id="modal_website"
+                            name="website"
+                            tabindex="-1"
+                            autocomplete="off"
+                            x-model="form.website"
+                        >
                     </div>
 
                     {{-- Terms & Conditions Checkbox --}}
@@ -575,7 +564,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </template>
-                            <span x-text="loading ? 'Launching...' : 'Launch Project Request'"></span>
+                            <span x-text="loading ? (redirecting ? 'Redirecting to checkout...' : 'Continuing...') : 'Continue to Checkout'"></span>
                         </button>
                     </div>
 
@@ -630,63 +619,12 @@ function signInModal() {
         open: false,
         step: 1,
         loading: false,
+        redirecting: false,
         serverError: '',
         errors: {},
-        recaptchaWidgetId: null,
-        recaptchaToken: '',
-
-        init() {
-            this.$watch('step', (val) => {
-                if (val === 2) {
-                    this.$nextTick(() => {
-                        this.initRecaptcha();
-                    });
-                }
-            });
-        },
-
-        initRecaptcha() {
-            if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.render === 'function') {
-                const container = this.$el.querySelector('.sign-in-recaptcha-container');
-                if (container && container.children.length === 0) {
-                    try {
-                        this.recaptchaWidgetId = grecaptcha.render(container, {
-                            'sitekey': '{{ config("services.recaptcha.site_key") }}',
-                            'callback': (token) => {
-                                this.recaptchaToken = token;
-                                this.clearError('g-recaptcha-response');
-                            },
-                            'expired-callback': () => {
-                                this.recaptchaToken = '';
-                            }
-                        });
-                    } catch (e) {
-                        // Fallback
-                    }
-                }
-            }
-        },
-
-        resetRecaptcha() {
-            this.recaptchaToken = '';
-            if (this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
-                try {
-                    grecaptcha.reset(this.recaptchaWidgetId);
-                } catch (e) {}
-            }
-        },
-
-        cpaPlans: [
-            { value: 'CPA Partner Monthly – $15 / client / month', label: 'CPA Partner Monthly – $15 / client / month' },
-            { value: 'CPA Partner Annual – $12 / client / month', label: 'CPA Partner Annual – $12 / client / month (Billed annually)' },
-            { value: 'CPA Enterprise – Custom Pricing', label: 'CPA Enterprise – Custom Pricing' }
-        ],
-
-        businessPlans: [
-            { value: 'Business Starter – $49 / month', label: 'Business Starter – $49 / month' },
-            { value: 'Business Pro – $99 / month', label: 'Business Pro – $99 / month' },
-            { value: 'Business Custom – Enterprise Plan', label: 'Business Custom – Enterprise Plan' }
-        ],
+        cpaPlans: [],
+        businessPlans: [],
+        plansLoading: false,
 
         form: {
             region: '',
@@ -696,7 +634,7 @@ function signInModal() {
             email: '',
             company: '',
             phone: '',
-            message: '',
+            website: '',
             consent: true
         },
 
@@ -711,20 +649,102 @@ function signInModal() {
         },
 
         get canSubmit() {
-            return this.form.name.trim() !== '' &&
+            const baseReady = this.form.region.trim() !== '' &&
+                   this.form.userType.trim() !== '' &&
+                   this.form.plan.trim() !== '' &&
+                   this.form.name.trim() !== '' &&
                    this.form.email.trim() !== '' &&
+                   this.form.company.trim() !== '' &&
                    this.form.consent === true;
+
+            return baseReady;
+        },
+
+        mapPlanOptions(plans) {
+            return (Array.isArray(plans) ? plans : []).map(plan => ({
+                value: plan.plan_code,
+                label: plan.label
+            }));
+        },
+
+        async fetchPlansFor(userType, refresh = false) {
+            const url = new URL('{{ route("sign-in.plans") }}', window.location.origin);
+            url.searchParams.set('user_type', userType);
+            if (refresh) {
+                url.searchParams.set('refresh', '1');
+            }
+
+            const response = await fetch(url.toString(), {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+
+            return this.mapPlanOptions(data.plans);
+        },
+
+        ensureSelectedPlanIsValid() {
+            const mapped = this.availablePlans;
+            if (this.form.plan && !mapped.some(p => p.value === this.form.plan)) {
+                this.form.plan = '';
+            }
+        },
+
+        async preloadPlans(refresh = false) {
+            const needsCpa = refresh || this.cpaPlans.length === 0;
+            const needsBusiness = refresh || this.businessPlans.length === 0;
+
+            if (!needsCpa && !needsBusiness) {
+                this.ensureSelectedPlanIsValid();
+                return;
+            }
+
+            this.plansLoading = true;
+
+            try {
+                const tasks = [];
+
+                if (needsCpa) {
+                    tasks.push(this.fetchPlansFor('CPA', refresh).then((plans) => {
+                        this.cpaPlans = plans;
+                    }));
+                }
+
+                if (needsBusiness) {
+                    tasks.push(this.fetchPlansFor('Business', refresh).then((plans) => {
+                        this.businessPlans = plans;
+                    }));
+                }
+
+                await Promise.all(tasks);
+                this.ensureSelectedPlanIsValid();
+            } catch (e) {
+                this.serverError = 'Unable to load plans. Please try again.';
+            } finally {
+                this.plansLoading = false;
+            }
         },
 
         onUserTypeChange() {
             this.clearError('user_type');
             this.clearError('plan');
             this.form.plan = '';
+            this.ensureSelectedPlanIsValid();
         },
 
-        openModal() {
+        async openModal(detail = null) {
             this.open = true;
             document.body.style.overflow = 'hidden';
+
+            if (detail && typeof detail === 'object' && detail.userType) {
+                this.form.userType = detail.userType;
+            }
+
+            await this.preloadPlans(false);
+
+            if (detail && typeof detail === 'object' && detail.planCode) {
+                this.form.plan = detail.planCode;
+                this.ensureSelectedPlanIsValid();
+            }
         },
 
         closeModal() {
@@ -738,9 +758,6 @@ function signInModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
-                this.$nextTick(() => {
-                    this.initRecaptcha();
-                });
             }
         },
 
@@ -754,9 +771,9 @@ function signInModal() {
         resetForm() {
             this.step = 1;
             this.loading = false;
+            this.redirecting = false;
             this.serverError = '';
             this.errors = {};
-            this.resetRecaptcha();
             this.form = {
                 region: '',
                 userType: 'CPA',
@@ -765,13 +782,13 @@ function signInModal() {
                 email: '',
                 company: '',
                 phone: '',
-                message: '',
+                website: '',
                 consent: true
             };
         },
 
         async submitForm() {
-            if (!this.canSubmit) return;
+            if (!this.canSubmit || this.loading) return;
 
             this.loading = true;
             this.serverError = '';
@@ -779,33 +796,6 @@ function signInModal() {
 
             const hiddenPhone = document.getElementById('modal_phone');
             const phoneVal = hiddenPhone ? hiddenPhone.value : this.form.phone;
-
-            let recaptchaToken = this.recaptchaToken;
-
-            if (!recaptchaToken) {
-                const recaptchaInput = this.$el.querySelector('textarea[name="g-recaptcha-response"], .g-recaptcha-response');
-                if (recaptchaInput && recaptchaInput.value) {
-                    recaptchaToken = recaptchaInput.value;
-                }
-            }
-
-            if (!recaptchaToken && this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
-                try {
-                    recaptchaToken = grecaptcha.getResponse(this.recaptchaWidgetId);
-                } catch (e) {}
-            }
-
-            if (!recaptchaToken && typeof grecaptcha !== 'undefined') {
-                try {
-                    recaptchaToken = grecaptcha.getResponse();
-                } catch (e) {
-                    recaptchaToken = '';
-                }
-            }
-
-            if (!recaptchaToken && !'{{ config("services.recaptcha.site_key") }}') {
-                recaptchaToken = 'dev-bypassed-token';
-            }
 
             const payload = {
                 region: this.form.region,
@@ -815,9 +805,8 @@ function signInModal() {
                 email: this.form.email,
                 company: this.form.company,
                 phone: phoneVal,
-                message: this.form.message,
                 consent: this.form.consent ? '1' : '',
-                'g-recaptcha-response': recaptchaToken
+                website: this.form.website || ''
             };
 
             try {
@@ -833,23 +822,39 @@ function signInModal() {
 
                 const data = await response.json();
 
-                if (response.ok && data.success) {
-                    this.step = 'success';
-                } else if (response.status === 422) {
+                if (response.ok && data.success && data.redirect_url) {
+                    this.redirecting = true;
+                    window.location.href = data.redirect_url;
+                    return;
+                }
+
+                if (data.redirect_url && data.reason === 'active_subscription') {
+                    window.location.href = data.redirect_url;
+                    return;
+                }
+
+                if (response.status === 422) {
                     this.errors = data.errors || {};
-                    if (this.errors['g-recaptcha-response']) {
-                        this.resetRecaptcha();
-                    }
                     if (this.errors.region || this.errors.user_type || this.errors.plan) {
                         this.step = 1;
+                    }
+                    if (Object.keys(this.errors).length === 0 && data.message) {
+                        this.serverError = data.message;
                     }
                 } else {
                     this.serverError = data.message || 'An unexpected error occurred. Please try again.';
                 }
+
+                if (data.reload_plans) {
+                    await this.preloadPlans(true);
+                    this.step = 1;
+                }
             } catch (err) {
                 this.serverError = 'Unable to connect to server. Please check your internet connection.';
             } finally {
-                this.loading = false;
+                if (!this.redirecting) {
+                    this.loading = false;
+                }
             }
         }
     };

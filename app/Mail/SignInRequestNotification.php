@@ -14,9 +14,12 @@ class SignInRequestNotification extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * Create a new message instance.
+     * @param  array<string, mixed>  $apiOutcome
      */
-    public function __construct(public readonly SignInRequest $signInRequest) {}
+    public function __construct(
+        public readonly SignInRequest $signInRequest,
+        public readonly array $apiOutcome = [],
+    ) {}
 
     /**
      * Get the message envelope.
@@ -24,7 +27,7 @@ class SignInRequestNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[LedgerGenie] New Sign In / Onboarding Request - ' . $this->signInRequest->name,
+            subject: 'New Sign In / Onboarding Request - ' . $this->signInRequest->name,
         );
     }
 
@@ -35,6 +38,9 @@ class SignInRequestNotification extends Mailable
     {
         return new Content(
             view: 'emails.sign-in-request',
+            with: [
+                'apiOutcome' => $this->apiOutcome,
+            ],
         );
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Support\ChartTheme;
 use App\Models\BookDemoRequest;
 use App\Models\ContactLead;
 use App\Models\SignInRequest;
@@ -24,7 +25,7 @@ class MonthlyConversionsChart extends ApexChartWidget
     /**
      * Sort Order
      */
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 6;
 
     /**
      * Chart options configuration
@@ -76,22 +77,17 @@ class MonthlyConversionsChart extends ApexChartWidget
             $bookDemoSeries[] = (int) ($bookDemoData[$key] ?? 0);
         }
 
-        return [
+        return ChartTheme::base([
             'chart' => [
                 'type' => 'bar',
                 'height' => 320,
-                'toolbar' => [
-                    'show' => false,
-                ],
             ],
             'plotOptions' => [
                 'bar' => [
                     'horizontal' => false,
                     'columnWidth' => '55%',
                     'borderRadius' => 4,
-                    'dataLabels' => [
-                        'position' => 'top',
-                    ],
+                    'borderRadiusApplication' => 'end',
                 ],
             ],
             'series' => [
@@ -108,42 +104,13 @@ class MonthlyConversionsChart extends ApexChartWidget
                     'data' => $bookDemoSeries,
                 ],
             ],
-            'colors' => ['#2e2e80', '#0ea5e9', '#f59e0b'],
+            'colors' => ChartTheme::seriesColors(),
             'xaxis' => [
                 'categories' => $categories,
-                'labels' => [
-                    'style' => [
-                        'fontFamily' => 'inherit',
-                    ],
-                ],
-            ],
-            'yaxis' => [
-                'min' => 0,
-                'labels' => [
-                    'style' => [
-                        'fontFamily' => 'inherit',
-                    ],
-                ],
-            ],
-            'legend' => [
-                'position' => 'top',
-                'horizontalAlign' => 'right',
-                'fontFamily' => 'inherit',
-            ],
-            'tooltip' => [
-                'theme' => 'dark',
-                'shared' => true,
-                'intersect' => false,
             ],
             'noData' => [
                 'text' => 'No monthly conversion data available.',
-                'align' => 'center',
-                'verticalAlign' => 'middle',
-                'style' => [
-                    'color' => '#64748b',
-                    'fontSize' => '14px',
-                ],
             ],
-        ];
+        ]);
     }
 }
