@@ -4,6 +4,7 @@ namespace App\Services\Seo;
 
 use App\Models\WebsiteSetting;
 use App\Services\Seo\Contracts\SeoableInterface;
+use Illuminate\Support\Facades\Cache;
 
 class SeoService
 {
@@ -355,21 +356,29 @@ class SeoService
             return [(int) $overrideWidth, (int) $overrideHeight];
         }
 
-        $localPath = $this->resolveOgImageLocalPath($seoable);
-        if ($localPath && is_file($localPath)) {
-            $size = @getimagesize($localPath);
-            if (is_array($size) && ($size[0] ?? 0) > 0 && ($size[1] ?? 0) > 0) {
-                return [(int) $size[0], (int) $size[1]];
+        $pageKey = 'global';
+        if ($seoable && isset($seoable->id)) {
+            $updatedAt = $seoable->updated_at ?? '';
+            $pageKey = $seoable->id.':'.(is_object($updatedAt) ? $updatedAt->timestamp : (string) $updatedAt);
+        }
+
+        return Cache::remember("seo:og-image-dimensions:{$pageKey}", 3600, function () use ($seoable) {
+            $localPath = $this->resolveOgImageLocalPath($seoable);
+            if ($localPath && is_file($localPath)) {
+                $size = @getimagesize($localPath);
+                if (is_array($size) && ($size[0] ?? 0) > 0 && ($size[1] ?? 0) > 0) {
+                    return [(int) $size[0], (int) $size[1]];
+                }
             }
-        }
 
-        $settingWidth = $this->resolveSetting('og_image_width');
-        $settingHeight = $this->resolveSetting('og_image_height');
-        if (is_numeric($settingWidth) && is_numeric($settingHeight) && (int) $settingWidth > 0 && (int) $settingHeight > 0) {
-            return [(int) $settingWidth, (int) $settingHeight];
-        }
+            $settingWidth = $this->resolveSetting('og_image_width');
+            $settingHeight = $this->resolveSetting('og_image_height');
+            if (is_numeric($settingWidth) && is_numeric($settingHeight) && (int) $settingWidth > 0 && (int) $settingHeight > 0) {
+                return [(int) $settingWidth, (int) $settingHeight];
+            }
 
-        return [1200, 630];
+            return [1200, 630];
+        });
     }
 
     /**
@@ -385,7 +394,7 @@ class SeoService
                 }
             }
 
-            $settingModel = WebsiteSetting::where('key', 'og_image')->first();
+            $settingModel = WebsiteSetting::with('media')->where('key', 'og_image')->first();
             if ($settingModel && $settingModel->hasMedia('og_image')) {
                 $path = $settingModel->getFirstMedia('og_image')?->getPath();
                 if (!empty($path) && is_file($path)) {
@@ -418,16 +427,9 @@ class SeoService
      */
     protected function resolveMediaUrl(string $collection): ?string
     {
-        try {
-            $settingModel = WebsiteSetting::where('key', $collection)->first();
-            if ($settingModel && $settingModel->hasMedia($collection)) {
-                return $settingModel->getFirstMediaUrl($collection);
-            }
-        } catch (\Throwable $e) {
-            // Fallback silently if table or model not yet migrated
-        }
+        $url = $this->resolveSetting($collection.'_url') ?: $this->resolveSetting($collection);
 
-        return null;
+        return is_string($url) && $url !== '' ? $url : null;
     }
 
     /**

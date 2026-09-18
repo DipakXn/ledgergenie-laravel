@@ -21,7 +21,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ManageWebsiteSettings extends Page
@@ -771,13 +770,8 @@ class ManageWebsiteSettings extends Page
             WebsiteSetting::set($key, $data[$key] ?? null, $group);
         }
 
-        // Flush all setting caches
-        foreach (array_keys($settingsMap) as $key) {
-            Cache::forget("setting:{$key}");
-        }
         foreach ($mediaKeys as $key) {
-            Cache::forget("setting:{$key}");
-            Cache::forget("setting:{$key}_url"); // also flush the _url variant
+            WebsiteSetting::flushSettingsCache($key);
         }
 
         Notification::make()

@@ -21,6 +21,7 @@ class ContactController extends Controller
     public function index(): View
     {
         $page = Page::published()
+            ->with('media')
             ->where('slug', 'contact-us')
             ->first();
 

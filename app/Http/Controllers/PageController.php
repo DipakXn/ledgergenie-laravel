@@ -25,6 +25,7 @@ class PageController extends Controller
         }
 
         $page = Page::published()
+            ->with('media')
             ->where('slug', $slug)
             ->firstOrFail();
 

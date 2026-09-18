@@ -7,19 +7,13 @@
     {{-- Analytics, verification, GTM/GA, and custom <head> scripts --}}
     <x-layout.analytics-scripts position="head" />
 
-    {{-- Preload Local Inter Fonts --}}
-    <link rel="preload" href="{{ asset('fonts/inter/inter-v18-latin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/inter/inter-v18-latin-600.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/inter/inter-v18-latin-700.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {{-- Preload only the critical Inter variable font used by above-the-fold text --}}
+    <link rel="preload" href="{{ asset('fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    {{-- Preload Hero Image / Site Logo for LCP optimization --}}
-    @php $heroLogo = setting('logo_url', asset('images/logo.svg')); @endphp
-    @if($heroLogo)
-        <link rel="preload" as="image" href="{{ $heroLogo }}" fetchpriority="high">
+    {{-- Preload the homepage LCP image only on viewports that actually render it --}}
+    @if(request()->routeIs('home'))
+        <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" type="image/webp" media="(min-width: 640px)" fetchpriority="high">
     @endif
-
-    {{-- Google reCAPTCHA API (Deferred) --}}
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     {{-- Page-specific head content --}}
     @stack('head')
@@ -80,8 +74,6 @@
 
     {{-- Page-specific scripts --}}
     @stack('scripts')
-
-    <script defer src="https://live.chatmaven.ai/chat-bot-embed.js" data-bot-id="gKOcig956gHkofZkcbugr7HNYdmIL0Q7ZojAk575SxQ" data-api-url="https://liveapi.chatmaven.ai"></script>
 
     <x-layout.analytics-scripts position="body-end" />
 </body>

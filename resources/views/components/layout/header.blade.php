@@ -33,7 +33,6 @@
                             :class="(isOverHero || $store.productMenu.open) ? 'brightness-0 invert' : 'brightness-100 invert-0'"
                             width="200"
                             height="56"
-                            fetchpriority="high"
                             decoding="async"
                         >
                     @else

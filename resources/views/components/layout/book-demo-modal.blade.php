@@ -731,26 +731,41 @@ function bookDemoModal() {
             });
         },
 
-        initRecaptcha() {
-            if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.render === 'function') {
-                const container = this.$el.querySelector('.book-demo-recaptcha-container');
-                if (container && container.children.length === 0) {
-                    try {
-                        this.recaptchaWidgetId = grecaptcha.render(container, {
-                            'sitekey': '{{ config("services.recaptcha.site_key") }}',
-                            'callback': (token) => {
-                                this.recaptchaToken = token;
-                                this.clearError('g-recaptcha-response');
-                            },
-                            'expired-callback': () => {
-                                this.recaptchaToken = '';
-                            }
-                        });
-                    } catch (e) {
-                        // Fallback if already rendered
-                    }
-                }
+        async initRecaptcha() {
+            if (typeof window.loadRecaptcha === 'function') {
+                try {
+                    await window.loadRecaptcha();
+                } catch (e) {}
             }
+
+            const tryRender = (attempts = 0) => {
+                if (typeof grecaptcha !== 'undefined' && typeof grecaptcha.render === 'function') {
+                    const container = this.$el.querySelector('.book-demo-recaptcha-container');
+                    if (container && container.children.length === 0) {
+                        try {
+                            this.recaptchaWidgetId = grecaptcha.render(container, {
+                                'sitekey': '{{ config("services.recaptcha.site_key") }}',
+                                'callback': (token) => {
+                                    this.recaptchaToken = token;
+                                    this.clearError('g-recaptcha-response');
+                                },
+                                'expired-callback': () => {
+                                    this.recaptchaToken = '';
+                                }
+                            });
+                        } catch (e) {
+                            // Fallback if already rendered
+                        }
+                    }
+                    return;
+                }
+
+                if (attempts < 40) {
+                    setTimeout(() => tryRender(attempts + 1), 50);
+                }
+            };
+
+            tryRender();
         },
 
         resetRecaptcha() {
@@ -815,6 +830,9 @@ function bookDemoModal() {
         openModal() {
             this.open = true;
             document.body.style.overflow = 'hidden';
+            if (typeof window.loadRecaptcha === 'function') {
+                window.loadRecaptcha();
+            }
         },
 
         closeModal() {

@@ -4,10 +4,6 @@
 @section('description', isset($page) && $page->meta_description ? $page->meta_description : 'Get in touch with the LedgerGenie team. Book a free demo, ask a question, or start your bookkeeping automation journey today.')
 @section('canonical', isset($page) && $page->canonical_url ? $page->canonical_url : route('contact'))
 
-@push('head')
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-@endpush
-
 @section('content')
 
     <div class="flex-grow">
