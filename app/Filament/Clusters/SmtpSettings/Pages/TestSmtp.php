@@ -45,7 +45,7 @@ class TestSmtp extends Page
     {
         $this->form->fill([
             'recipient' => auth()->user()?->email,
-            'subject' => '[LedgerGenie] SMTP test',
+            'subject' => 'SMTP test',
             'message' => 'This is a LedgerGenie SMTP test message. If you received it, the active mail configuration is working.',
         ]);
     }

@@ -27,7 +27,7 @@ class SignInRequestNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[LedgerGenie] New Sign In / Onboarding Request - ' . $this->signInRequest->name,
+            subject: 'New Sign In / Onboarding Request - ' . $this->signInRequest->name,
         );
     }
 

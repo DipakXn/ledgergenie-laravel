@@ -24,7 +24,7 @@ class BookDemoRequestNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[LedgerGenie] New Book a Demo Request - ' . $this->bookDemoRequest->name,
+            subject: 'New Book a Demo Request - ' . $this->bookDemoRequest->name,
         );
     }
 

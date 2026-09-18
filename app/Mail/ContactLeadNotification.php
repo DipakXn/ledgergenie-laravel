@@ -26,7 +26,7 @@ class ContactLeadNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[LedgerGenie] New Contact Form Submission - ' . $this->lead->name,
+            subject: 'New Contact Form Submission - ' . $this->lead->name,
         );
     }
 
