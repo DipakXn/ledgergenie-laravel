@@ -494,7 +494,7 @@
                                 name="modal_phone"
                                 id="modal_phone"
                                 label="Contact Number"
-                                placeholder="+1 (555) 000-0000"
+                                placeholder="000-000-0000"
                                 x-on:input="clearError('phone')"
                                 x-on:change="clearError('phone')"
                             />

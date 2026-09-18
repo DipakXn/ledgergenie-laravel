@@ -27,6 +27,9 @@ return [
         'business' => 'biz_starter',
     ],
 
+    'enterprise_plan_code'  => 'biz_enterprise',
+    'enterprise_plan_label' => 'Enterprise',
+
     'allowed_redirect_hosts' => [
         'checkout.stripe.com',
         'billing.stripe.com',

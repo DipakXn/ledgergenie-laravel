@@ -64,6 +64,9 @@
     {{-- Free Trial Modal --}}
     <x-layout.free-trial-modal />
 
+    {{-- Enterprise Sales Modal --}}
+    <x-layout.enterprise-sales-modal />
+
     {{-- Book a Demo Modal --}}
     <x-layout.book-demo-modal />
 

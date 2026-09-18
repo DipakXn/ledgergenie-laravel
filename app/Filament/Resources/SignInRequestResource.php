@@ -63,9 +63,11 @@ class SignInRequestResource extends Resource
                 Section::make('Onboarding Details (Step 1)')
                     ->columns(2)
                     ->schema([
-                        TextEntry::make('region')->label('Region / Country'),
+                        TextEntry::make('region')->label('Region / Country')->placeholder('—'),
                         TextEntry::make('user_type')->label('User Type')->badge(),
-                        TextEntry::make('plan')->label('Selected Plan'),
+                        TextEntry::make('plan')
+                            ->label('Selected Plan')
+                            ->formatStateUsing(fn (?string $state, SignInRequest $record) => $record->planDisplayLabel()),
                         TextEntry::make('created_at')->label('Submitted At')->dateTime(),
                     ]),
                 Section::make('Contact Details (Step 2)')
@@ -92,7 +94,7 @@ class SignInRequestResource extends Resource
                                 }
                             }),
                     ]),
-                Section::make('Special Instructions / Message')
+                Section::make('Message / Requirements')
                     ->schema([
                         TextEntry::make('message')->label('')->placeholder('No message provided.')->columnSpanFull(),
                     ]),
@@ -130,7 +132,8 @@ class SignInRequestResource extends Resource
                 TextColumn::make('plan')
                     ->label('Plan')
                     ->limit(30)
-                    ->tooltip(fn (SignInRequest $record) => $record->plan),
+                    ->formatStateUsing(fn (?string $state, SignInRequest $record) => $record->planDisplayLabel())
+                    ->tooltip(fn (SignInRequest $record) => $record->planDisplayLabel()),
 
                 TextColumn::make('region')
                     ->label('Region')

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\NotificationKey;
+use App\Http\Requests\StoreEnterpriseSalesRequest;
 use App\Http\Requests\StoreSignInRequest;
+use App\Mail\EnterpriseSalesRequestNotification;
 use App\Mail\SignInRequestNotification;
 use App\Models\SignInRequest;
 use App\Services\LedgerGenie\LedgerGenieApiService;
@@ -148,6 +150,59 @@ class SignInController extends Controller
         }
 
         return response()->json($response, $status);
+    }
+
+    /**
+     * Store an Enterprise sales inquiry locally without LedgerGenie signup/checkout.
+     */
+    public function storeEnterprise(StoreEnterpriseSalesRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        try {
+            $signInRequest = SignInRequest::create([
+                'region'     => '',
+                'user_type'  => 'Business',
+                'plan'       => config('ledgergenie.enterprise_plan_code', 'biz_enterprise'),
+                'name'       => $validated['name'],
+                'email'      => $validated['email'],
+                'company'    => $validated['company'],
+                'phone'      => $validated['phone'] ?? null,
+                'message'    => $validated['message'],
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Enterprise sales SignInRequest create failed', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to submit your request right now. Please try again shortly.',
+            ], 500);
+        }
+
+        $this->sendEnterpriseSalesNotification($signInRequest);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Thank you. Our sales team will review your requirements and contact you shortly.',
+        ]);
+    }
+
+    protected function sendEnterpriseSalesNotification(SignInRequest $signInRequest): void
+    {
+        try {
+            app(OutboundMail::class)->send(
+                app(NotificationRecipientResolver::class)->admin(NotificationKey::SignIn),
+                new EnterpriseSalesRequestNotification($signInRequest)
+            );
+        } catch (Throwable $e) {
+            Log::error('EnterpriseSalesRequestNotification mail failed', [
+                'sign_in_request_id' => $signInRequest->id,
+                'error'              => app(MailErrorSanitizer::class)->sanitize($e),
+            ]);
+        }
     }
 
     /**
