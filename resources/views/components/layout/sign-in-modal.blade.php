@@ -205,7 +205,7 @@
                                 :class="form.plan === '' ? 'text-gray-400' : 'text-gray-900'"
                                 class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-0 focus:border-[#2e2e80] transition-all appearance-none bg-white pr-10"
                             >
-                                <option value="" disabled selected>Select Plan</option>
+                                <option value="" disabled selected>Choose Your Preferred Plan</option>
                                 <template x-for="option in availablePlans" :key="option.value">
                                     <option :value="option.value" x-text="option.label" class="text-gray-900"></option>
                                 </template>
