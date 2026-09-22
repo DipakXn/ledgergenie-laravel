@@ -154,9 +154,9 @@
                 variant="primary"
                 size="md"
                 class="w-full justify-center"
-                @click="$store.nav.close(); $dispatch('open-free-trial-modal', { userType: 'CPA' })"
+                @click="$store.nav.close(); $dispatch('open-sign-in-modal')"
             >
-                Try Free Trial
+                Start Now
             </x-ui.button>
         </div>
 

@@ -54,12 +54,12 @@
                     type="button"
                     variant="primary"
                     size="sm"
-                    @click="$store.productMenu.close(); $dispatch('open-free-trial-modal', { userType: 'CPA' })"
+                    @click="$store.productMenu.close(); $dispatch('open-sign-in-modal')"
                     ::class="(isOverHero || $store.productMenu.open)
                         ? '!bg-white/10 !text-white !border-white/35 hover:!bg-white/20 hover:!border-white/50 shadow-none'
                         : '!bg-brand-blue !text-white !border-transparent hover:!bg-brand-blue-dark'"
                 >
-                    Try Free Trial
+                    Start Now
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M5 15L15 5M6.875 5H15V13.125" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>

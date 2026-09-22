@@ -126,198 +126,7 @@
                                 <option value="United Kingdom" class="text-gray-900">United Kingdom</option>
                                 <option value="Canada" class="text-gray-900">Canada</option>
                                 <option value="Australia" class="text-gray-900">Australia</option>
-                                <option value="Germany" class="text-gray-900">Germany</option>
-                                <option value="France" class="text-gray-900">France</option>
-                                <option value="Italy" class="text-gray-900">Italy</option>
-                                <option value="Spain" class="text-gray-900">Spain</option>
-                                <option value="India" class="text-gray-900">India</option>
-                                <option value="China" class="text-gray-900">China</option>
-                                <option value="Japan" class="text-gray-900">Japan</option>
-                                <option value="South Korea" class="text-gray-900">South Korea</option>
-                                <option value="Brazil" class="text-gray-900">Brazil</option>
-                                <option value="Mexico" class="text-gray-900">Mexico</option>
-                                <option value="Russia" class="text-gray-900">Russia</option>
-                                <option value="South Africa" class="text-gray-900">South Africa</option>
-                                <option value="United Arab Emirates" class="text-gray-900">United Arab Emirates</option>
-                                <option value="Saudi Arabia" class="text-gray-900">Saudi Arabia</option>
-                                <option value="Afghanistan" class="text-gray-900">Afghanistan</option>
-                                <option value="Albania" class="text-gray-900">Albania</option>
-                                <option value="Algeria" class="text-gray-900">Algeria</option>
-                                <option value="Andorra" class="text-gray-900">Andorra</option>
-                                <option value="Angola" class="text-gray-900">Angola</option>
-                                <option value="Antigua and Barbuda" class="text-gray-900">Antigua and Barbuda</option>
-                                <option value="Argentina" class="text-gray-900">Argentina</option>
-                                <option value="Armenia" class="text-gray-900">Armenia</option>
-                                <option value="Austria" class="text-gray-900">Austria</option>
-                                <option value="Azerbaijan" class="text-gray-900">Azerbaijan</option>
-                                <option value="Bahamas" class="text-gray-900">Bahamas</option>
-                                <option value="Bahrain" class="text-gray-900">Bahrain</option>
-                                <option value="Bangladesh" class="text-gray-900">Bangladesh</option>
-                                <option value="Barbados" class="text-gray-900">Barbados</option>
-                                <option value="Belarus" class="text-gray-900">Belarus</option>
-                                <option value="Belgium" class="text-gray-900">Belgium</option>
-                                <option value="Belize" class="text-gray-900">Belize</option>
-                                <option value="Benin" class="text-gray-900">Benin</option>
-                                <option value="Bhutan" class="text-gray-900">Bhutan</option>
-                                <option value="Bolivia" class="text-gray-900">Bolivia</option>
-                                <option value="Bosnia and Herzegovina" class="text-gray-900">Bosnia and Herzegovina</option>
-                                <option value="Botswana" class="text-gray-900">Botswana</option>
-                                <option value="Brunei" class="text-gray-900">Brunei</option>
-                                <option value="Bulgaria" class="text-gray-900">Bulgaria</option>
-                                <option value="Burkina Faso" class="text-gray-900">Burkina Faso</option>
-                                <option value="Burundi" class="text-gray-900">Burundi</option>
-                                <option value="Cape Verde" class="text-gray-900">Cape Verde</option>
-                                <option value="Cambodia" class="text-gray-900">Cambodia</option>
-                                <option value="Cameroon" class="text-gray-900">Cameroon</option>
-                                <option value="Central African Republic" class="text-gray-900">Central African Republic</option>
-                                <option value="Chad" class="text-gray-900">Chad</option>
-                                <option value="Chile" class="text-gray-900">Chile</option>
-                                <option value="Colombia" class="text-gray-900">Colombia</option>
-                                <option value="Comoros" class="text-gray-900">Comoros</option>
-                                <option value="Congo" class="text-gray-900">Congo</option>
-                                <option value="Democratic Republic of the Congo" class="text-gray-900">Democratic Republic of the Congo</option>
-                                <option value="Costa Rica" class="text-gray-900">Costa Rica</option>
-                                <option value="Cote d'Ivoire" class="text-gray-900">Cote d'Ivoire</option>
-                                <option value="Croatia" class="text-gray-900">Croatia</option>
-                                <option value="Cuba" class="text-gray-900">Cuba</option>
-                                <option value="Cyprus" class="text-gray-900">Cyprus</option>
-                                <option value="Czech Republic" class="text-gray-900">Czech Republic</option>
-                                <option value="Denmark" class="text-gray-900">Denmark</option>
-                                <option value="Djibouti" class="text-gray-900">Djibouti</option>
-                                <option value="Dominica" class="text-gray-900">Dominica</option>
-                                <option value="Dominican Republic" class="text-gray-900">Dominican Republic</option>
-                                <option value="Ecuador" class="text-gray-900">Ecuador</option>
-                                <option value="Egypt" class="text-gray-900">Egypt</option>
-                                <option value="El Salvador" class="text-gray-900">El Salvador</option>
-                                <option value="Equatorial Guinea" class="text-gray-900">Equatorial Guinea</option>
-                                <option value="Eritrea" class="text-gray-900">Eritrea</option>
-                                <option value="Eswatini" class="text-gray-900">Eswatini</option>
-                                <option value="Ethiopia" class="text-gray-900">Ethiopia</option>
-                                <option value="Fiji" class="text-gray-900">Fiji</option>
-                                <option value="Finland" class="text-gray-900">Finland</option>
-                                <option value="Gabon" class="text-gray-900">Gabon</option>
-                                <option value="Gambia" class="text-gray-900">Gambia</option>
-                                <option value="Georgia" class="text-gray-900">Georgia</option>
-                                <option value="Ghana" class="text-gray-900">Ghana</option>
-                                <option value="Greece" class="text-gray-900">Greece</option>
-                                <option value="Grenada" class="text-gray-900">Grenada</option>
-                                <option value="Guatemala" class="text-gray-900">Guatemala</option>
-                                <option value="Guinea" class="text-gray-900">Guinea</option>
-                                <option value="Guinea-Bissau" class="text-gray-900">Guinea-Bissau</option>
-                                <option value="Guyana" class="text-gray-900">Guyana</option>
-                                <option value="Haiti" class="text-gray-900">Haiti</option>
-                                <option value="Honduras" class="text-gray-900">Honduras</option>
-                                <option value="Hungary" class="text-gray-900">Hungary</option>
-                                <option value="Iceland" class="text-gray-900">Iceland</option>
-                                <option value="Indonesia" class="text-gray-900">Indonesia</option>
-                                <option value="Iran" class="text-gray-900">Iran</option>
-                                <option value="Iraq" class="text-gray-900">Iraq</option>
-                                <option value="Ireland" class="text-gray-900">Ireland</option>
-                                <option value="Israel" class="text-gray-900">Israel</option>
-                                <option value="Jamaica" class="text-gray-900">Jamaica</option>
-                                <option value="Jordan" class="text-gray-900">Jordan</option>
-                                <option value="Kazakhstan" class="text-gray-900">Kazakhstan</option>
-                                <option value="Kenya" class="text-gray-900">Kenya</option>
-                                <option value="Kiribati" class="text-gray-900">Kiribati</option>
-                                <option value="Kosovo" class="text-gray-900">Kosovo</option>
-                                <option value="Kuwait" class="text-gray-900">Kuwait</option>
-                                <option value="Kyrgyzstan" class="text-gray-900">Kyrgyzstan</option>
-                                <option value="Laos" class="text-gray-900">Laos</option>
-                                <option value="Latvia" class="text-gray-900">Latvia</option>
-                                <option value="Lebanon" class="text-gray-900">Lebanon</option>
-                                <option value="Lesotho" class="text-gray-900">Lesotho</option>
-                                <option value="Liberia" class="text-gray-900">Liberia</option>
-                                <option value="Libya" class="text-gray-900">Libya</option>
-                                <option value="Liechtenstein" class="text-gray-900">Liechtenstein</option>
-                                <option value="Lithuania" class="text-gray-900">Lithuania</option>
-                                <option value="Luxembourg" class="text-gray-900">Luxembourg</option>
-                                <option value="Madagascar" class="text-gray-900">Madagascar</option>
-                                <option value="Malawi" class="text-gray-900">Malawi</option>
-                                <option value="Malaysia" class="text-gray-900">Malaysia</option>
-                                <option value="Maldives" class="text-gray-900">Maldives</option>
-                                <option value="Mali" class="text-gray-900">Mali</option>
-                                <option value="Malta" class="text-gray-900">Malta</option>
-                                <option value="Marshall Islands" class="text-gray-900">Marshall Islands</option>
-                                <option value="Mauritania" class="text-gray-900">Mauritania</option>
-                                <option value="Mauritius" class="text-gray-900">Mauritius</option>
-                                <option value="Micronesia" class="text-gray-900">Micronesia</option>
-                                <option value="Moldova" class="text-gray-900">Moldova</option>
-                                <option value="Monaco" class="text-gray-900">Monaco</option>
-                                <option value="Mongolia" class="text-gray-900">Mongolia</option>
-                                <option value="Montenegro" class="text-gray-900">Montenegro</option>
-                                <option value="Morocco" class="text-gray-900">Morocco</option>
-                                <option value="Mozambique" class="text-gray-900">Mozambique</option>
-                                <option value="Myanmar" class="text-gray-900">Myanmar</option>
-                                <option value="Namibia" class="text-gray-900">Namibia</option>
-                                <option value="Nauru" class="text-gray-900">Nauru</option>
-                                <option value="Nepal" class="text-gray-900">Nepal</option>
-                                <option value="Netherlands" class="text-gray-900">Netherlands</option>
-                                <option value="New Zealand" class="text-gray-900">New Zealand</option>
-                                <option value="Nicaragua" class="text-gray-900">Nicaragua</option>
-                                <option value="Niger" class="text-gray-900">Niger</option>
-                                <option value="Nigeria" class="text-gray-900">Nigeria</option>
-                                <option value="North Korea" class="text-gray-900">North Korea</option>
-                                <option value="North Macedonia" class="text-gray-900">North Macedonia</option>
-                                <option value="Norway" class="text-gray-900">Norway</option>
-                                <option value="Oman" class="text-gray-900">Oman</option>
-                                <option value="Pakistan" class="text-gray-900">Pakistan</option>
-                                <option value="Palau" class="text-gray-900">Palau</option>
-                                <option value="Palestine" class="text-gray-900">Palestine</option>
-                                <option value="Panama" class="text-gray-900">Panama</option>
-                                <option value="Papua New Guinea" class="text-gray-900">Papua New Guinea</option>
-                                <option value="Paraguay" class="text-gray-900">Paraguay</option>
-                                <option value="Peru" class="text-gray-900">Peru</option>
-                                <option value="Philippines" class="text-gray-900">Philippines</option>
-                                <option value="Poland" class="text-gray-900">Poland</option>
-                                <option value="Portugal" class="text-gray-900">Portugal</option>
-                                <option value="Qatar" class="text-gray-900">Qatar</option>
-                                <option value="Romania" class="text-gray-900">Romania</option>
-                                <option value="Rwanda" class="text-gray-900">Rwanda</option>
-                                <option value="Saint Kitts and Nevis" class="text-gray-900">Saint Kitts and Nevis</option>
-                                <option value="Saint Lucia" class="text-gray-900">Saint Lucia</option>
-                                <option value="Saint Vincent and the Grenadines" class="text-gray-900">Saint Vincent and the Grenadines</option>
-                                <option value="Samoa" class="text-gray-900">Samoa</option>
-                                <option value="San Marino" class="text-gray-900">San Marino</option>
-                                <option value="Sao Tome and Principe" class="text-gray-900">Sao Tome and Principe</option>
-                                <option value="Senegal" class="text-gray-900">Senegal</option>
-                                <option value="Serbia" class="text-gray-900">Serbia</option>
-                                <option value="Seychelles" class="text-gray-900">Seychelles</option>
-                                <option value="Sierra Leone" class="text-gray-900">Sierra Leone</option>
-                                <option value="Singapore" class="text-gray-900">Singapore</option>
-                                <option value="Slovakia" class="text-gray-900">Slovakia</option>
-                                <option value="Slovenia" class="text-gray-900">Slovenia</option>
-                                <option value="Solomon Islands" class="text-gray-900">Solomon Islands</option>
-                                <option value="Somalia" class="text-gray-900">Somalia</option>
-                                <option value="South Sudan" class="text-gray-900">South Sudan</option>
-                                <option value="Sri Lanka" class="text-gray-900">Sri Lanka</option>
-                                <option value="Sudan" class="text-gray-900">Sudan</option>
-                                <option value="Suriname" class="text-gray-900">Suriname</option>
-                                <option value="Sweden" class="text-gray-900">Sweden</option>
-                                <option value="Switzerland" class="text-gray-900">Switzerland</option>
-                                <option value="Syria" class="text-gray-900">Syria</option>
-                                <option value="Taiwan" class="text-gray-900">Taiwan</option>
-                                <option value="Tajikistan" class="text-gray-900">Tajikistan</option>
-                                <option value="Tanzania" class="text-gray-900">Tanzania</option>
-                                <option value="Thailand" class="text-gray-900">Thailand</option>
-                                <option value="Timor-Leste" class="text-gray-900">Timor-Leste</option>
-                                <option value="Togo" class="text-gray-900">Togo</option>
-                                <option value="Tonga" class="text-gray-900">Tonga</option>
-                                <option value="Trinidad and Tobago" class="text-gray-900">Trinidad and Tobago</option>
-                                <option value="Tunisia" class="text-gray-900">Tunisia</option>
-                                <option value="Turkey" class="text-gray-900">Turkey</option>
-                                <option value="Turkmenistan" class="text-gray-900">Turkmenistan</option>
-                                <option value="Tuvalu" class="text-gray-900">Tuvalu</option>
-                                <option value="Uganda" class="text-gray-900">Uganda</option>
-                                <option value="Ukraine" class="text-gray-900">Ukraine</option>
-                                <option value="Uruguay" class="text-gray-900">Uruguay</option>
-                                <option value="Uzbekistan" class="text-gray-900">Uzbekistan</option>
-                                <option value="Vanuatu" class="text-gray-900">Vanuatu</option>
-                                <option value="Vatican City" class="text-gray-900">Vatican City</option>
-                                <option value="Venezuela" class="text-gray-900">Venezuela</option>
-                                <option value="Vietnam" class="text-gray-900">Vietnam</option>
-                                <option value="Yemen" class="text-gray-900">Yemen</option>
-                                <option value="Zambia" class="text-gray-900">Zambia</option>
-                                <option value="Zimbabwe" class="text-gray-900">Zimbabwe</option>
+                                
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3" :class="form.region === '' ? 'text-gray-500' : 'text-[#388e3c]'">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -354,7 +163,7 @@
                                 >
                                     <div x-show="form.userType === 'CPA'" class="w-2 h-2 rounded-full bg-white"></div>
                                 </div>
-                                <span class="text-sm font-semibold">CPA (Company or Individual)</span>
+                                <span class="text-sm font-semibold">CPA</span>
                             </label>
 
                             <label
@@ -375,7 +184,7 @@
                                 >
                                     <div x-show="form.userType === 'Business'" class="w-2 h-2 rounded-full bg-white"></div>
                                 </div>
-                                <span class="text-sm font-semibold">Business (Owner or Employee)</span>
+                                <span class="text-sm font-semibold">Business (Owner)</span>
                             </label>
                         </div>
                         <template x-if="errors.user_type">
