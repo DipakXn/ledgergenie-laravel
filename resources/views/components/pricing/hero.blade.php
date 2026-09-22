@@ -2,7 +2,7 @@
      Pricing Hero Component
      Renders top section with title, subtitle, and main plan toggle
      ============================================================ --}}
-<section class="relative pt-14 pb-16 lg:pt-22 lg:pb-24 bg-gradient-to-b from-surface via-surface-2/30 to-white overflow-hidden border-b border-gray-100">
+<section class="relative pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-8 bg-gradient-to-b from-surface via-surface-2/30 to-white overflow-hidden border-b border-gray-100">
 
     {{-- Decorative Background Radial Lighting & Grid Pattern --}}
     <div class="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" aria-hidden="true"></div>
@@ -29,6 +29,11 @@
         {{-- Subtitle Description --}}
         <p class="mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto font-normal leading-relaxed animate-fade-in-up delay-100">
             Flexible pricing for CPA firms and end clients. Start automating your bookkeeping today.
+        </p>
+
+        <p class="mt-5 mx-auto flex w-fit items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-gray-200/90 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-blue" aria-hidden="true"></span>
+            Cash Basis Only
         </p>
 
         {{-- Segmented Tab Switcher (For CPA Firms vs For Businesses) --}}

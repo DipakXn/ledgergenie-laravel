@@ -15,7 +15,7 @@
     x-transition:enter="transition ease-out duration-300 transform"
     x-transition:enter-start="opacity-0 translate-y-4"
     x-transition:enter-end="opacity-100 translate-y-0"
-    class="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white via-surface/60 to-surface/30"
+    class="py-8 sm:py-10 lg:py-12 bg-gradient-to-b from-white via-surface/60 to-surface/30"
 >
     <x-ui.container>
 

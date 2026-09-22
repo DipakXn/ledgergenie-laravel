@@ -21,7 +21,7 @@
                 </h3>
 
                 <p class="text-slate-700 text-base sm:text-lg leading-relaxed font-normal">
-                    With over 26 years in accounting and financial technology, we blend AI precision with deep domain expertise to deliver unmatched reliability, transparency, and scalability.
+                    With over 27 years in accounting and financial technology, we blend AI precision with deep domain expertise to deliver unmatched reliability, transparency, and scalability.
                 </p>
 
                 <ul class="space-y-4 pt-2">

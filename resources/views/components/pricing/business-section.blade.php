@@ -13,7 +13,7 @@
     x-transition:enter="transition ease-out duration-300 transform"
     x-transition:enter-start="opacity-0 translate-y-4"
     x-transition:enter-end="opacity-100 translate-y-0"
-    class="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white via-surface/60 to-surface/30"
+    class="py-8 sm:py-10 lg:py-12 bg-gradient-to-b from-white via-surface/60 to-surface/30"
 >
     <x-ui.container>
 
@@ -90,9 +90,13 @@
                             {{-- Price --}}
                             <div class="mb-6 text-center">
                                 <div class="flex items-baseline justify-center gap-1">
-                                    <span class="text-lg font-bold text-gray-900">$</span>
+                                    @if(filled($plan['currency'] ?? null))
+                                        <span class="text-lg font-bold text-gray-900">{{ $plan['currency'] }}</span>
+                                    @endif
                                     <span class="text-4xl sm:text-5xl font-black text-gray-900 tracking-tight">{{ $plan['price'] }}</span>
-                                    <span class="text-xs sm:text-sm font-medium text-gray-500">{{ $plan['period'] }}</span>
+                                    @if(filled($plan['period'] ?? null))
+                                        <span class="text-xs sm:text-sm font-medium text-gray-500">{{ $plan['period'] }}</span>
+                                    @endif
                                 </div>
                             </div>
 
@@ -105,7 +109,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
                                             </svg>
                                         </span>
-                                        <span>{!! preg_replace('/(\$\d+(?:\.\d+)?|\d+-\d+|\d+\+)/', '<strong class="font-bold text-gray-900">$1</strong>', e($feature)) !!}</span>
+                                        <span class="whitespace-normal lg:whitespace-pre-line">{!! preg_replace('/(\$\d+(?:\.\d+)?|\d+(?:,\d{3})*-\d+(?:,\d{3})*|\d+(?:,\d{3})*\+|Up to \d+(?:,\d{3})*)/', '<strong class="font-bold text-gray-900">$1</strong>', e($feature)) !!}</span>
                                     </li>
                                 @endforeach
                             </ul>

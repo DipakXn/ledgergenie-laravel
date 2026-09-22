@@ -6,7 +6,7 @@
     <x-ui.container size="xl">
         
         <x-ui.section-heading
-            title="Target Market & Industries"
+            title="Who We Serve"
             description="LedgerGenie is designed for organizations that need reliable, scalable bookkeeping automation, from growing startups to established accounting firms."
             align="center"
             class="mb-8 sm:mb-10"
@@ -14,33 +14,19 @@
 
         <div class="space-y-10 lg:space-y-12 max-w-5xl mx-auto">
             
-            {{-- Primary Target Segments --}}
+            {{-- The Businesses We Empower --}}
             <div class="space-y-8 text-center">
                 <h3 class="text-xl sm:text-2xl font-extrabold text-brand-blue tracking-tight">
-                    Primary Target Segments
+                The Businesses We Empower
                 </h3>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                    
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-blue/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
-                        <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100 group-hover:scale-110 transition-transform">
-                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-base">SMBs</h4>
-                    </div>
 
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-blue/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-blue/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100 group-hover:scale-110 transition-transform">
                             <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                         </div>
                         <h4 class="font-bold text-slate-900 text-base">Accounting & CPA Firms</h4>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-blue/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
-                        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100 group-hover:scale-110 transition-transform">
-                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-base">Startups</h4>
                     </div>
 
                     <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-blue/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
@@ -49,14 +35,32 @@
                         </div>
                         <h4 class="font-bold text-slate-900 text-base">Finance Teams</h4>
                     </div>
+                    
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-blue/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base">SMBs</h4>
+                    </div>
+
+                    
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-blue/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base">Startups</h4>
+                    </div>
+
+                    
 
                 </div>
             </div>
 
-            {{-- Industry Applicability --}}
+            {{-- Industries That Trust Us --}}
             <div class="space-y-8 text-center pt-8 border-t border-slate-200/60">
                 <h3 class="text-xl sm:text-2xl font-extrabold text-brand-green tracking-tight">
-                    Industry Applicability
+                Industries That Trust Us
                 </h3>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">

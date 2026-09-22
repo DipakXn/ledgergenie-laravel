@@ -60,7 +60,7 @@
                     <div class="w-7 h-7 rounded-lg bg-emerald-50 text-brand-green flex items-center justify-center shrink-0 border border-emerald-100">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                     </div>
-                    <span>26+ Yrs Industry Expertise</span>
+                    <span>27+ Yrs Industry Expertise</span>
                 </div>
                 <div class="flex items-center gap-2.5 text-xs sm:text-sm text-gray-700 font-medium">
                     <div class="w-7 h-7 rounded-lg bg-emerald-50 text-brand-green flex items-center justify-center shrink-0 border border-emerald-100">

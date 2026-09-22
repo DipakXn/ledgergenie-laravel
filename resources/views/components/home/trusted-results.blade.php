@@ -16,23 +16,9 @@
             class="mb-8 sm:mb-10"
         />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            
-            {{-- Metric Card 1 --}}
-            <div class="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm text-left group hover:border-brand-blue/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-blue to-indigo-600"></div>
-                <div class="text-4xl lg:text-5xl font-black text-brand-blue tracking-tight group-hover:scale-105 transition-transform duration-300">
-                    90%
-                </div>
-                <h3 class="mt-4 text-lg font-bold text-slate-900">
-                    Task Automation
-                </h3>
-                <p class="mt-1 text-sm text-slate-600 font-normal leading-relaxed">
-                    Repetitive bookkeeping tasks
-                </p>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:w-[calc((100%-6rem)*0.75+4rem)] lg:max-w-none mx-auto gap-6 lg:gap-8">
 
-            {{-- Metric Card 2 --}}
+            {{-- Metric Card 1 --}}
             <div class="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm text-left group hover:border-brand-green/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-green to-emerald-500"></div>
                 <div class="text-4xl lg:text-5xl font-black text-brand-green tracking-tight group-hover:scale-105 transition-transform duration-300">
@@ -46,7 +32,7 @@
                 </p>
             </div>
 
-            {{-- Metric Card 3 --}}
+            {{-- Metric Card 2 --}}
             <div class="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm text-left group hover:border-brand-blue/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-blue via-indigo-600 to-brand-green"></div>
                 <div class="text-4xl lg:text-5xl font-black text-brand-blue tracking-tight group-hover:scale-105 transition-transform duration-300">
@@ -60,7 +46,7 @@
                 </p>
             </div>
 
-            {{-- Metric Card 4 --}}
+            {{-- Metric Card 3 --}}
             <div class="bg-white p-7 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm text-left group hover:border-brand-green/40 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-green to-teal-500"></div>
                 <div class="text-4xl lg:text-5xl font-black text-brand-green tracking-tight group-hover:scale-105 transition-transform duration-300">

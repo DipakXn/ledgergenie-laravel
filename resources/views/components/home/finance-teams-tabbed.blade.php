@@ -314,10 +314,7 @@
                                     <div class="w-4 h-4 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center shrink-0 text-[10px]">✓</div>
                                     <span>Automated exception queue</span>
                                 </li>
-                                <li class="flex items-center gap-2.5">
-                                    <div class="w-4 h-4 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center shrink-0 text-[10px]">✓</div>
-                                    <span>One-click closing reports</span>
-                                </li>
+                                
                             </ul>
                         </div>
 

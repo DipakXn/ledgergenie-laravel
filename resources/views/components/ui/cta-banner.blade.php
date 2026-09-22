@@ -17,8 +17,9 @@
     'secondaryLabel' => null,
     'secondaryHref'  => null,
     'secondaryClick' => null,
+    'paddingClass'  => 'py-20 lg:py-28',
 ])
-<section class="relative overflow-hidden bg-hero-gradient py-20 lg:py-28">
+<section class="relative overflow-hidden bg-hero-gradient {{ $paddingClass }}">
 
     {{-- Background grid overlay --}}
     <div class="absolute inset-0 bg-grid-pattern opacity-30" aria-hidden="true"></div>
