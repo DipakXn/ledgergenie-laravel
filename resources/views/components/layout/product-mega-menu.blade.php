@@ -35,8 +35,9 @@
                 <div class="product-mega-menu__grid bg-white py-1">
                     @foreach($productItems as $item)
                         <a
-                            href="{{ $homeUrl }}#{{ $item['id'] }}"
-                            @click="handleProductSectionLink($event, @js($item['id']))"
+                            href="{{ $homeUrl }}"
+                            data-section="{{ $item['id'] }}"
+                            @click="$store.productSections.go($event)"
                             class="product-mega-menu__cell group flex items-center gap-4 py-5 transition-colors hover:bg-slate-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue/30"
                         >
                             <span @class([

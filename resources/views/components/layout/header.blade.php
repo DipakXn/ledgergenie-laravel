@@ -7,10 +7,10 @@
 @endphp
 <header
     x-data="stickyHeader"
-    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out {{ $startsOverHero ? 'lg-navy-gradient border-white/10' : 'site-header--solid bg-white border-gray-200/80' }}"
+    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out {{ $startsOverHero ? 'lg-navy-gradient border-transparent' : 'site-header--solid bg-white border-gray-200/80' }}"
     :class="{
-        'site-header--over-hero lg-navy-gradient border-white/10': isOverHero && ! $store.productMenu.open,
-        'site-header--product-open lg-navy-gradient border-white/10': $store.productMenu.open,
+        'site-header--over-hero lg-navy-gradient border-transparent': isOverHero && ! $store.productMenu.open,
+        'site-header--product-open lg-navy-gradient border-transparent': $store.productMenu.open,
         'site-header--solid bg-white shadow-sm border-gray-200/80': ! isOverHero && ! $store.productMenu.open
     }"
     role="banner"

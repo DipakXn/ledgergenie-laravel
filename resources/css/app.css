@@ -101,12 +101,10 @@ body {
     background: linear-gradient(135deg, #0A0F1E 0%, #0D1B3E 50%, #0A1628 100%);
 }
 
-/* Same navy gradient used on the admin login brand panel */
+/* Homepage header + hero. Reference blue is an even royal blue, a hair deeper toward the bottom. */
 .lg-navy-gradient {
-    background:
-        radial-gradient(circle at 18% 88%, rgba(76, 175, 80, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.22), transparent 32%),
-        linear-gradient(165deg, #2a2874 0%, #1c1b4d 48%, #15143a 100%);
+    background-color: #355bbc;
+    background-image: linear-gradient(180deg, #355bbc 0%, #3459ba 100%);
 }
 
 /* ============================================================
@@ -262,8 +260,9 @@ body {
 }
 
 .site-header.site-header--product-open {
-    background: linear-gradient(135deg, #1f1f59 0%, #2e2e80 50%, #1a1a4d 100%) !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: #355bbc !important;
+    background-image: linear-gradient(180deg, #355bbc 0%, #3459ba 100%) !important;
+    border-color: transparent !important;
     box-shadow: none !important;
 }
 
@@ -341,11 +340,8 @@ body {
 }
 
 .product-mega-menu__promo {
-    background-color: #1a1a5e;
-    background-image:
-        linear-gradient(145deg, #141448 0%, #2e2e80 42%, #3535a0 100%),
-        radial-gradient(circle at 88% 12%, rgba(76, 175, 80, 0.22), transparent 42%),
-        radial-gradient(circle at 12% 88%, rgba(99, 102, 241, 0.18), transparent 48%);
+    background-color: #355bbc;
+    background-image: linear-gradient(180deg, #355bbc 0%, #3459ba 100%);
 }
 
 /* ============================================================

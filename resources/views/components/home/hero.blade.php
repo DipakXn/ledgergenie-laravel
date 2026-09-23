@@ -2,7 +2,7 @@
      Hero Section Component (World-Class Enterprise SaaS Design)
      Reference: Section 1 of Homepage
      ============================================================ --}}
-<section id="site-hero" class="relative overflow-hidden lg-navy-gradient text-white pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 lg:pb-20">
+<section id="site-hero" class="relative overflow-hidden lg-navy-gradient text-white pt-6 sm:pt-8 lg:pt-6 pb-4 sm:pb-6 lg:pb-4">
 
     {{-- Shared login-panel atmosphere: dots, cubes, waves --}}
     <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -34,7 +34,7 @@
 
     {{-- 4. Clean Glassmorphic Floating Icon Cards --}}
     {{-- Left Chart Card --}}
-    <div class="hidden xl:block absolute top-36 left-10 lg:left-14 z-20 pointer-events-none animate-float">
+    <div class="hidden xl:block absolute top-36 left-10 lg:left-14 z-20 pointer-events-none animate-float opacity-10">
         <div class="w-16 h-16 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center -rotate-6 transform hover:rotate-0 transition-transform">
             <svg class="w-8 h-8 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -43,7 +43,7 @@
     </div>
 
     {{-- Right Gear Card --}}
-    <div class="hidden xl:block absolute top-48 right-10 lg:right-14 z-20 pointer-events-none animate-float delay-300">
+    <div class="hidden xl:block absolute top-48 right-10 lg:right-14 z-20 pointer-events-none animate-float delay-300 opacity-10">
         <div class="w-16 h-16 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center rotate-6 transform hover:rotate-0 transition-transform">
             <svg class="w-8 h-8 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -58,31 +58,28 @@
         <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
 
             {{-- 1. Trust Eyebrow Badge --}}
-            <div class="inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-white mb-8 hover:border-white/35 transition-all duration-300">
+            <div class="inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-white mb-3 lg:mb-4 hover:border-white/35 transition-all duration-300">
                 <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white font-bold text-xs shrink-0">✓</span>
                 <span class="text-white/90">Trusted by accounting professionals worldwide</span>
                 <span class="text-white/30">|</span>
                 <span class="text-white font-bold flex items-center gap-1.5">
                     AI-Powered Accounting
-                    <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
                 </span>
             </div>
 
             {{-- 2. Main Heading --}}
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-white leading-[1.10] mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.12] mb-3">
                 Ledger <span class="text-[#4caf50] font-black">Genie</span>
-                <span class="block text-white/95 mt-2">AI-Powered Bookkeeping Automation</span>
+                <span class="block text-white/95 mt-1">AI-Powered Bookkeeping Automation</span>
             </h1>
 
             {{-- 3. Short Description --}}
-            <p class="text-base sm:text-lg lg:text-xl text-white/75 leading-relaxed max-w-2xl mx-auto mb-10 font-normal">
+            <p class="text-base sm:text-lg lg:text-lg xl:text-xl text-white/75 leading-snug max-w-2xl mx-auto mb-4 lg:mb-5 font-normal">
                 Transforms your accounting workflow with AI-powered automation, intelligent categorization, and seamless integrations. Perfect for accountants, CPA firms, and businesses alike.
             </p>
 
             {{-- 4. CTA Buttons --}}
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-12">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 lg:gap-4 w-full sm:w-auto mb-5 lg:mb-6">
                 <x-ui.button
                     type="button"
                     variant="secondary"
@@ -105,7 +102,7 @@
             </div>
 
             {{-- 5. Trust Indicators / Integrations Bar --}}
-            <div class="pt-6 pb-4 flex flex-col items-center gap-3.5 w-full border-t border-white/15">
+            <div class="pt-3 pb-1 flex flex-col items-center gap-2.5 w-full border-t border-white/15">
                 <p class="text-xs font-bold uppercase tracking-wider text-white/50">
                     Seamless Two-Way Integration With Financial Ecosystems
                 </p>
@@ -128,7 +125,7 @@
         </div>
 
         {{-- 6. Large Centered Product / Dashboard Mockup --}}
-        <div class="hidden sm:block max-w-5xl lg:max-w-6xl mx-auto relative mt-10 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
+        <div class="hidden sm:block max-w-5xl lg:max-w-6xl mx-auto relative mt-5 lg:mt-6 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
             
             {{-- Floating UI Badges for Premium SaaS Aesthetic --}}
             <div class="hidden lg:flex absolute -top-6 -left-8 z-30 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 items-center gap-3.5 animate-float pointer-events-none">
@@ -138,7 +135,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-bold text-slate-900">99.8% Accuracy</p>
+                    <p class="text-xs font-bold text-slate-900">80% Less Manual Work</p>
                     <p class="text-[11px] text-slate-500 font-medium">AI-Powered Automation</p>
                 </div>
             </div>

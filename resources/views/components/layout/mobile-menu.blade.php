@@ -107,8 +107,9 @@
                         @foreach($productItems as $item)
                             <li>
                                 <a
-                                    href="{{ $homeUrl }}#{{ $item['id'] }}"
-                                    @click="handleProductSectionLink($event, @js($item['id']))"
+                                    href="{{ $homeUrl }}"
+                                    data-section="{{ $item['id'] }}"
+                                    @click="$store.productSections.go($event)"
                                     class="flex items-start gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-brand-blue/5 hover:text-brand-blue transition-colors"
                                 >
                                     <span @class([
