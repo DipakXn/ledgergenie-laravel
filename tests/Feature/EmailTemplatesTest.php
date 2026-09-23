@@ -59,6 +59,8 @@ class EmailTemplatesTest extends TestCase
         $renderedHtml = $mailable->render();
 
         $this->assertStringContainsString('Schedule Your Demo Lead', $renderedHtml);
+        $this->assertStringContainsString('Selected Plan', $renderedHtml);
+        $this->assertStringContainsString('Pro Plan', $renderedHtml);
         $this->assertStringContainsString('Jane Smith', $renderedHtml);
         $this->assertStringContainsString('jane.smith.accounting@firmdomain.co.uk', $renderedHtml);
         $this->assertStringContainsString('word-break: break-word;', $renderedHtml);

@@ -62,7 +62,7 @@
                 {{-- Impact Box --}}
                 <div class="bg-white p-5 rounded-2xl border border-emerald-200/90 shadow-2xs space-y-1">
                     <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Impact</p>
-                    <p class="text-sm sm:text-base font-bold text-slate-900">Close books 40 - 50% faster and eliminate mismatches</p>
+                    <p class="text-sm sm:text-base font-bold text-slate-900">Close books 40% - 50% faster and eliminate mismatches</p>
                 </div>
 
             </div>
@@ -95,7 +95,7 @@
                             <div class="w-5 h-5 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center shrink-0">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                             </div>
-                            <span>Fetch/upload documents via Google Drive or Dropbox integartion</span>
+                            <span>Fetch/upload documents via Google Drive and Dropbox integartion</span>
                         </li>
                         <li class="flex items-center gap-3 text-sm sm:text-base text-slate-800 font-medium">
                             <div class="w-5 h-5 rounded-full bg-blue-100 text-brand-blue flex items-center justify-center shrink-0">

@@ -33,7 +33,8 @@
             x-transition:leave="transition ease-in duration-200"
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
-            class="relative w-full max-w-xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
+            class="relative w-full transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
+            :class="step === 'success' ? 'max-w-3xl' : 'max-w-xl'"
         >
             {{-- Modal Header --}}
             <div class="bg-gradient-to-br from-[#4caf50] via-[#388e3c] to-[#2e7d32] px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden">
@@ -86,7 +87,7 @@
 
                 <div class="flex items-center justify-between text-xs sm:text-sm font-medium">
                     <span :class="step === 1 ? 'text-[#388e3c] font-semibold' : 'text-gray-400'">
-                        Step 1 of 2 — Schedule &amp; Plan
+                        Step 1 of 2 — Schedule
                     </span>
                     <span :class="step === 2 ? 'text-[#388e3c] font-semibold' : 'text-gray-400'">
                         Step 2 of 2 — Your Details
@@ -189,35 +190,6 @@
                         </div>
                         <template x-if="errors.user_type">
                             <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.user_type[0]"></p>
-                        </template>
-                    </div>
-
-                    {{-- Dynamic Select Plan --}}
-                    <div>
-                        <label for="book_demo_plan" class="block text-sm font-medium text-gray-800 mb-1.5">
-                            Select Plan <span class="text-red-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <select
-                                id="book_demo_plan"
-                                x-model="form.plan"
-                                @change="clearError('plan')"
-                                :class="form.plan === '' ? 'text-gray-400' : 'text-gray-900'"
-                                class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-0 focus:border-[#4caf50] transition-all appearance-none bg-white pr-10"
-                            >
-                                <option value="" disabled selected>Select Plan</option>
-                                <template x-for="option in availablePlans" :key="option.value">
-                                    <option :value="option.value" x-text="option.label" class="text-gray-900"></option>
-                                </template>
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3" :class="form.plan === '' ? 'text-gray-500' : 'text-[#388e3c]'">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </div>
-                        </div>
-                        <template x-if="errors.plan">
-                            <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.plan[0]"></p>
                         </template>
                     </div>
 
@@ -441,41 +413,43 @@
                 </div>
 
                 {{-- SUCCESS CONFIRMATION STEP --}}
-                <div x-show="step === 'success'" x-cloak class="text-center py-6 space-y-5 animate-fade-in">
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-[#388e3c] border border-emerald-200/80 shadow-xs">
-                        <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
+                <div x-show="step === 'success'" x-cloak class="py-2 space-y-5 animate-fade-in">
+                    <div class="text-center space-y-4">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-[#388e3c] border border-emerald-200/80 shadow-xs">
+                            <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+
+                        <p class="text-sm text-gray-600 max-w-lg mx-auto leading-relaxed">
+                            Thank you! Your request has been submitted. Please select a convenient time below to book your demo.
+                        </p>
                     </div>
 
-                    <h3 class="text-2xl font-extrabold text-gray-900 font-display">
-                        Demo Scheduled!
-                    </h3>
-
-                    <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
-                        Your demo request has been submitted successfully. Our team will prepare a personalized walkthrough and connect with you at your chosen date and time!
-                    </p>
-
-                    <div class="bg-emerald-50/40 border border-emerald-200/80 rounded-2xl p-4 text-left text-xs text-gray-700 space-y-2 max-w-md mx-auto">
-                        <div class="flex justify-between">
-                            <span class="text-gray-500 font-medium">Selected Plan:</span>
-                            <span class="font-semibold text-[#388e3c]" x-text="form.plan"></span>
-                        </div>
-                        <div class="flex justify-between">
+                    <div class="bg-emerald-50/40 border border-emerald-200/80 rounded-2xl p-4 text-left text-xs text-gray-700 space-y-2">
+                        <div class="flex justify-between gap-4">
                             <span class="text-gray-500 font-medium">User Type:</span>
                             <span class="font-semibold" x-text="form.userType"></span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4">
                             <span class="text-gray-500 font-medium">Preferred Date:</span>
                             <span class="font-semibold" x-text="form.preferredDate"></span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4">
                             <span class="text-gray-500 font-medium">Preferred Time:</span>
                             <span class="font-semibold text-[#388e3c]" x-text="form.preferredTime"></span>
                         </div>
                     </div>
 
-                    <div class="pt-2">
+                    <div
+                        x-ref="calendlyEmbed"
+                        class="w-full overflow-hidden rounded-2xl border border-emerald-100 bg-white"
+                        style="min-width:320px;height:700px;"
+                        aria-label="Choose a demo time"
+                    ></div>
+                    <p x-show="calendlyError" x-cloak class="text-sm text-red-600 text-center" x-text="calendlyError"></p>
+
+                    <div class="pt-1">
                         <button
                             type="button"
                             @click="closeModal()"
@@ -529,6 +503,8 @@ function bookDemoModal() {
         timeSlots: generateSlots(),
         recaptchaWidgetId: null,
         recaptchaToken: '',
+        calendlyUrl: @json(config('services.calendly.book_demo_url')),
+        calendlyError: '',
 
         init() {
             this.$watch('step', (val) => {
@@ -586,22 +562,9 @@ function bookDemoModal() {
             }
         },
 
-        cpaPlans: [
-            { value: 'CPA Partner Monthly – $15 / client / month', label: 'CPA Partner Monthly – $15 / client / month' },
-            { value: 'CPA Partner Annual – $12 / client / month', label: 'CPA Partner Annual – $12 / client / month (Billed annually)' },
-            { value: 'CPA Enterprise – Custom Pricing', label: 'CPA Enterprise – Custom Pricing' }
-        ],
-
-        businessPlans: [
-            { value: 'Business Starter – $49 / month', label: 'Business Starter – $49 / month' },
-            { value: 'Business Pro – $99 / month', label: 'Business Pro – $99 / month' },
-            { value: 'Business Custom – Enterprise Plan', label: 'Business Custom – Enterprise Plan' }
-        ],
-
         form: {
             region: '',
             userType: 'CPA',
-            plan: '',
             preferredDate: today,
             preferredTime: '',
             name: '',
@@ -612,14 +575,9 @@ function bookDemoModal() {
             consent: true
         },
 
-        get availablePlans() {
-            return this.form.userType === 'CPA' ? this.cpaPlans : this.businessPlans;
-        },
-
         get canGoNext() {
             return this.form.region.trim() !== '' &&
                    this.form.userType.trim() !== '' &&
-                   this.form.plan.trim() !== '' &&
                    this.form.preferredDate.trim() !== '' &&
                    this.form.preferredTime.trim() !== '';
         },
@@ -632,8 +590,6 @@ function bookDemoModal() {
 
         onUserTypeChange() {
             this.clearError('user_type');
-            this.clearError('plan');
-            this.form.plan = '';
         },
 
         openModal() {
@@ -673,11 +629,14 @@ function bookDemoModal() {
             this.loading = false;
             this.serverError = '';
             this.errors = {};
+            this.calendlyError = '';
             this.resetRecaptcha();
+            if (this.$refs.calendlyEmbed) {
+                this.$refs.calendlyEmbed.innerHTML = '';
+            }
             this.form = {
                 region: '',
                 userType: 'CPA',
-                plan: '',
                 preferredDate: today,
                 preferredTime: '',
                 name: '',
@@ -687,6 +646,73 @@ function bookDemoModal() {
                 message: '',
                 consent: true
             };
+        },
+
+        loadCalendlyAssets() {
+            if (window.Calendly) {
+                return Promise.resolve();
+            }
+
+            if (!window.__bookDemoCalendlyAssets) {
+                window.__bookDemoCalendlyAssets = new Promise((resolve, reject) => {
+                    const cssHref = 'https://assets.calendly.com/assets/external/widget.css';
+                    if (!document.querySelector('link[data-book-demo-calendly]')) {
+                        const link = document.createElement('link');
+                        link.rel = 'stylesheet';
+                        link.href = cssHref;
+                        link.setAttribute('data-book-demo-calendly', '1');
+                        document.head.appendChild(link);
+                    }
+
+                    const script = document.createElement('script');
+                    script.src = 'https://assets.calendly.com/assets/external/widget.js';
+                    script.async = true;
+                    script.onload = () => resolve();
+                    script.onerror = () => {
+                        window.__bookDemoCalendlyAssets = null;
+                        reject(new Error('Calendly failed to load'));
+                    };
+                    document.body.appendChild(script);
+                });
+            }
+
+            return window.__bookDemoCalendlyAssets;
+        },
+
+        mountCalendly() {
+            this.calendlyError = '';
+
+            this.loadCalendlyAssets()
+                .then(() => {
+                    const parent = this.$refs.calendlyEmbed;
+                    if (!parent || typeof window.Calendly === 'undefined' || !this.calendlyUrl) {
+                        this.calendlyError = 'We could not load the scheduling calendar. Please try again in a moment.';
+                        return;
+                    }
+
+                    parent.innerHTML = '';
+
+                    const params = new URLSearchParams({
+                        background_color: 'ffffff',
+                        text_color: '111827',
+                        primary_color: '4caf50',
+                    });
+
+                    if (this.form.name) {
+                        params.set('name', this.form.name);
+                    }
+                    if (this.form.email) {
+                        params.set('email', this.form.email);
+                    }
+
+                    window.Calendly.initInlineWidget({
+                        url: this.calendlyUrl + '?' + params.toString(),
+                        parentElement: parent,
+                    });
+                })
+                .catch(() => {
+                    this.calendlyError = 'We could not load the scheduling calendar. Please try again in a moment.';
+                });
         },
 
         async submitForm() {
@@ -729,7 +755,6 @@ function bookDemoModal() {
             const payload = {
                 region: this.form.region,
                 user_type: this.form.userType,
-                plan: this.form.plan,
                 preferred_date: this.form.preferredDate,
                 preferred_time: this.form.preferredTime,
                 name: this.form.name,
@@ -755,13 +780,17 @@ function bookDemoModal() {
                 const data = await response.json();
 
                 if (response.ok && data.success) {
+                    if (data.calendly_url) {
+                        this.calendlyUrl = data.calendly_url;
+                    }
                     this.step = 'success';
+                    this.$nextTick(() => this.mountCalendly());
                 } else if (response.status === 422) {
                     this.errors = data.errors || {};
                     if (this.errors['g-recaptcha-response']) {
                         this.resetRecaptcha();
                     }
-                    if (this.errors.region || this.errors.user_type || this.errors.plan || this.errors.preferred_date || this.errors.preferred_time) {
+                    if (this.errors.region || this.errors.user_type || this.errors.preferred_date || this.errors.preferred_time) {
                         this.step = 1;
                     }
                 } else {

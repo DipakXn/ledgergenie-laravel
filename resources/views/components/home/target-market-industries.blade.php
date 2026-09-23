@@ -65,6 +65,13 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
                     
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center border border-cyan-100 group-hover:scale-110 transition-transform">
+                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 15a4 4 0 004 4h9a5 5 0 001-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base">Technology & SaaS</h4>
+                    </div>
+                    
                     <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center border border-blue-100 group-hover:scale-110 transition-transform">
                             <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -72,12 +79,7 @@
                         <h4 class="font-bold text-slate-900 text-base">Professional Services</h4>
                     </div>
 
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
-                        <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center border border-cyan-100 group-hover:scale-110 transition-transform">
-                            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 15a4 4 0 004 4h9a5 5 0 001-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
-                        </div>
-                        <h4 class="font-bold text-slate-900 text-base">Technology & SaaS</h4>
-                    </div>
+                    
 
                     <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs text-center space-y-3.5 hover:border-brand-green/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center border border-orange-100 group-hover:scale-110 transition-transform">

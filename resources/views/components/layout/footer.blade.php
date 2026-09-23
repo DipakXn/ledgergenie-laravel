@@ -28,10 +28,10 @@
                         </div>
                     @endif
                 </a>
-
-                <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                    Intelligent bookkeeping automation for CPA firms and growing SMBs. Automate 90% of your bookkeeping workflow with AI.
+ firms and growing SMBs. Automate 80% of your bookkeeping workflow with AI.
                 </p>
+                <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                    Intelligent bookkeeping automation for CPA
 
                 {{-- Social Links --}}
                 <div class="flex items-center gap-3">
