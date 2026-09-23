@@ -21,7 +21,7 @@
                 </h3>
 
                 <p class="text-slate-700 text-base sm:text-lg leading-relaxed font-normal">
-                    With over 26 years in accounting and financial technology, we blend AI precision with deep domain expertise to deliver unmatched reliability, transparency, and scalability.
+                    With over 27 years in accounting and financial technology, we blend AI precision with deep domain expertise to deliver unmatched reliability, transparency, and scalability.
                 </p>
 
                 <ul class="space-y-4 pt-2">
@@ -55,12 +55,7 @@
                 </h3>
 
                 <ul class="space-y-4">
-                    <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">
-                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
-                            💻
-                        </div>
-                        <span class="font-bold text-slate-900 text-sm sm:text-base">Automates up to 90% of bookkeeping activities</span>
-                    </li>
+                    
 
                     <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">
                         <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
@@ -73,14 +68,14 @@
                         <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
                             📊
                         </div>
-                        <span class="font-bold text-slate-900 text-sm sm:text-base">Improves categorization accuracy by 70% monthly</span>
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">Improves categorization accuracy upto 99% monthly</span>
                     </li>
 
                     <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">
                         <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
                             ⏱️
                         </div>
-                        <span class="font-bold text-slate-900 text-sm sm:text-base">Decreases book-closing time by 40-50%</span>
+                        <span class="font-bold text-slate-900 text-sm sm:text-base">Decreases book-closing time by 40%-50%</span>
                     </li>
 
                     <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">

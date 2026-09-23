@@ -23,6 +23,7 @@
 
         {{-- 5. Bottom Call to Action Banner --}}
         <x-ui.cta-banner
+            padding-class="py-12 lg:py-16"
             title="Ready to automate your bookkeeping?"
             subtitle="Choose the perfect plan for your needs. Start with a free trial and upgrade as you grow."
             primaryLabel="Start Free Trial"

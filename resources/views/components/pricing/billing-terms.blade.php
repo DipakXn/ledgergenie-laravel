@@ -7,7 +7,7 @@
     $items = $billingTerms['items'];
 @endphp
 
-<section class="py-18 sm:py-22 lg:py-26 bg-gradient-to-b from-white via-surface-2/20 to-white border-t border-gray-100 relative">
+<section class="py-8 sm:py-10 lg:py-12 bg-gradient-to-b from-white via-surface-2/20 to-white border-t border-gray-100 relative">
     <x-ui.container>
 
         {{-- Section Heading --}}

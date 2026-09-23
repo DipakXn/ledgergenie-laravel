@@ -18,37 +18,10 @@
             class="mb-16"
         />
 
-        {{-- 4 Stat Cards Grid --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mt-12">
-            
-            {{-- Card 1: 90% Automated Workflows --}}
-            <div class="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-2xl hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center group relative overflow-hidden">
-                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-blue to-brand-blue-light"></div>
-                
-                {{-- Icon Badge --}}
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 text-brand-blue border border-blue-100 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:from-brand-blue group-hover:to-brand-blue-dark group-hover:text-white group-hover:border-brand-blue transition-all duration-300 shadow-sm">
-                    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                </div>
+        {{-- 3 Stat Cards Grid --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 lg:w-[calc((100%-6rem)*0.75+4rem)] lg:max-w-none mx-auto gap-6 lg:gap-8 mt-12">
 
-                {{-- Metric Number --}}
-                <div class="text-4xl lg:text-5xl font-black text-brand-blue tracking-tight mb-3 group-hover:scale-105 transition-transform duration-300">
-                    90%
-                </div>
-
-                {{-- Title --}}
-                <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-blue transition-colors">
-                    Automated Workflows
-                </h3>
-
-                {{-- Description --}}
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    Bookkeeping that practically runs itself.
-                </p>
-            </div>
-
-            {{-- Card 2: 80% Reduction in Manual Tasks --}}
+            {{-- Card 1: 80% Reduction in Manual Tasks --}}
             <div class="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-2xl hover:border-brand-green/40 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center group relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-green to-brand-green-light"></div>
                 
@@ -75,7 +48,7 @@
                 </p>
             </div>
 
-            {{-- Card 3: 99% Accuracy in 90 Days --}}
+            {{-- Card 2: 99% Accuracy in 90 Days --}}
             <div class="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-2xl hover:border-brand-blue/30 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center group relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-blue to-indigo-600"></div>
                 
@@ -104,7 +77,7 @@
                 </p>
             </div>
 
-            {{-- Card 4: 40–50% Faster Closing --}}
+            {{-- Card 3: 40–50% Faster Closing --}}
             <div class="bg-white p-8 rounded-3xl border border-gray-200/80 shadow-sm hover:shadow-2xl hover:border-brand-green/40 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center group relative overflow-hidden">
                 <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-green to-emerald-500"></div>
                 

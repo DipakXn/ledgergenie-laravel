@@ -14,7 +14,7 @@
         {{-- Section Heading --}}
         <x-ui.section-heading
             title="Why Accountants Trust Ledger Genie"
-            description="Built by accounting experts with 26 years of industry experience. AI-driven precision combined with human oversight giving you bookkeeping you can actually trust."
+            description="Built by accounting experts with 27 years of industry experience. AI-driven precision combined with human oversight giving you bookkeeping you can actually trust."
             align="center"
             class="mb-16"
         />

@@ -109,7 +109,7 @@
                 <p class="text-xs font-bold uppercase tracking-wider text-white/50">
                     Seamless Two-Way Integration With Financial Ecosystems
                 </p>
-                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-white font-semibold text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-8 lg:gap-10 w-full max-w-3xl mx-auto text-white font-semibold text-xs sm:text-sm">
                     <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
                         <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
                         <span>QuickBooks Online</span>
@@ -117,10 +117,6 @@
                     <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
                         <svg class="w-4 h-4 text-sky-300" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
                         <span>Xero Accounting</span>
-                    </div>
-                    <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
-                        <svg class="w-4 h-4 text-indigo-200" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
-                        <span>Bank Direct Feeds</span>
                     </div>
                     <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 hover:border-white/30 transition-all">
                         <svg class="w-4 h-4 text-emerald-300" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
