@@ -46,6 +46,7 @@
     --lg-bg-surface: #ffffff;
     --lg-bg-sidebar: #0f1540;
     --lg-bg-header: #ffffff;
+    --lg-bg-table-header: #f8fafc;
     --lg-bg-hover: #f1f5f9;
     --lg-border-subtle: rgba(15, 23, 42, 0.06);
     --lg-border-medium: #d8dee8;
@@ -81,6 +82,7 @@
     --lg-bg-surface: #0f172a;
     --lg-bg-sidebar: #0f1540;
     --lg-bg-header: #0b1120;
+    --lg-bg-table-header: #182236;
     --lg-bg-hover: rgba(30, 41, 59, 0.7);
     --lg-border-subtle: rgba(255, 255, 255, 0.07);
     --lg-border-medium: rgba(255, 255, 255, 0.14);
@@ -691,7 +693,7 @@ button[role="switch"][aria-checked="true"] {
 }
 
 .fi-ta-header-cell {
-    background-color: #f8fafc !important;
+    background-color: var(--lg-bg-table-header) !important;
     font-size: 0.72rem !important;
     font-weight: 600 !important;
     text-transform: uppercase !important;
@@ -700,6 +702,14 @@ button[role="switch"][aria-checked="true"] {
     padding-top: 0.8rem !important;
     padding-bottom: 0.8rem !important;
     border-bottom: 1px solid var(--lg-border-subtle) !important;
+}
+
+.dark .fi-ta-table > thead > tr,
+.dark .fi-ta-table > thead .fi-ta-selection-cell,
+.dark .fi-ta-empty-header-cell,
+.dark .fi-ta-header-group-cell {
+    background-color: var(--lg-bg-table-header) !important;
+    color: var(--lg-text-muted) !important;
 }
 
 .fi-ta-record {
