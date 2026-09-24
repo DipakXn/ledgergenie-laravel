@@ -37,6 +37,7 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/sign-in/', [SignInController::class, 'store'])->name('sign-in.store');
     Route::post('/sign-in/enterprise/', [SignInController::class, 'storeEnterprise'])->name('sign-in.enterprise');
     Route::post('/book-demo/', [BookDemoController::class, 'store'])->name('book-demo.store');
+    Route::post('/book-demo/calendly/', [BookDemoController::class, 'storeFromCalendly'])->name('book-demo.calendly');
 });
 
 // Fallback catch-all route for any new CMS pages created via Filament

@@ -71,6 +71,7 @@ class ListBookDemoRequests extends ListRecords
                             'Message',
                             'IP Address',
                             'Status',
+                            'Source',
                             'Submitted At',
                         ]);
 
@@ -92,6 +93,7 @@ class ListBookDemoRequests extends ListRecords
                                         $req->message ?? '',
                                         $req->ip_address ?? '',
                                         $req->is_read ? 'Read' : 'Unread',
+                                        filled($req->calendly_invitee_uri) ? 'Calendly' : 'Website form',
                                         $req->created_at ? $req->created_at->format('Y-m-d H:i:s') : '',
                                     ]);
                                 }

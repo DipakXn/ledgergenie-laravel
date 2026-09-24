@@ -245,6 +245,8 @@ class ManageWebsiteSettings extends Page
             'bing_site_verification'    => $settings['bing_site_verification']    ?? '',
             'custom_head_code'          => $settings['custom_head_code']          ?? '',
             'custom_body_end_code'      => $settings['custom_body_end_code']      ?? '',
+            'calendly_meeting_url'      => $settings['calendly_meeting_url']      ?? '',
+            'calendly_api_token'        => app(\App\Services\Calendly\CalendlySettings::class)->apiToken() ?? '',
         ]);
     }
 
@@ -677,6 +679,36 @@ class ManageWebsiteSettings extends Page
                                             ->helperText('Injected immediately before </body> on every frontend page. Use carefully.'),
                                     ]),
                             ]),
+                        Tab::make('Book a Demo')
+                            ->icon('heroicon-o-calendar-days')
+                            ->schema([
+                                Section::make('Calendly')
+                                    ->description('The meeting link is shown in the Book a Demo popup. The saved API token is shown here and stored encrypted.')
+                                    ->schema([
+                                        TextInput::make('calendly_meeting_url')
+                                            ->label('Calendly Meeting URL')
+                                            ->maxLength(255)
+                                            ->placeholder('https://calendly.com/your-account/30min')
+                                            ->helperText('Leave blank to hide the scheduler. Use the full https://calendly.com link.')
+                                            ->rule(function () {
+                                                return function (string $attribute, mixed $value, \Closure $fail): void {
+                                                    if (! is_string($value) || trim($value) === '') {
+                                                        return;
+                                                    }
+
+                                                    if (! preg_match('#\Ahttps://calendly\.com/[A-Za-z0-9][A-Za-z0-9_./-]{0,200}\z#', trim($value))) {
+                                                        $fail('Enter a Calendly meeting link that starts with https://calendly.com/.');
+                                                    }
+                                                };
+                                            }),
+
+                                        TextInput::make('calendly_api_token')
+                                            ->label('Calendly API Token')
+                                            ->autocomplete('off')
+                                            ->maxLength(4000)
+                                            ->helperText('The saved token is shown here. Replace it to store a new one.'),
+                                    ]),
+                            ]),
                     ]),
             ])
             ->statePath('data');
@@ -685,6 +717,11 @@ class ManageWebsiteSettings extends Page
     public function save(): void
     {
         $data = $this->form->getState();
+
+        $calendly = app(\App\Services\Calendly\CalendlySettings::class);
+        $calendly->storeMeetingUrl($data['calendly_meeting_url'] ?? null);
+        $calendly->storeApiToken($data['calendly_api_token'] ?? null);
+        $this->data['calendly_api_token'] = $calendly->apiToken() ?? '';
 
         // Process Spatie Media ingestion for settings media keys
         $mediaKeys = ['logo', 'favicon', 'apple_touch_icon', 'og_image', 'twitter_image'];

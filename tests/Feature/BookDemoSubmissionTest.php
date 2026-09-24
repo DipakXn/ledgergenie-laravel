@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\BookDemoRequestResource;
 use App\Mail\BookDemoRequestNotification;
 use App\Models\BookDemoRequest;
+use App\Services\Calendly\CalendlySettings;
 use App\Services\Mail\OutboundMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -32,8 +33,9 @@ class BookDemoSubmissionTest extends TestCase
 
         config([
             'mail.admin_address' => 'admin@example.com',
-            'services.calendly.book_demo_url' => 'https://calendly.com/officemailit01/30min',
         ]);
+
+        app(CalendlySettings::class)->storeMeetingUrl('https://calendly.com/officemailit01/30min');
     }
 
     /**

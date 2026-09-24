@@ -10,6 +10,14 @@
     {{-- Preload only the critical Inter variable font used by above-the-fold text --}}
     <link rel="preload" href="{{ asset('fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
+    @if(app(\App\Services\Calendly\CalendlySettings::class)->meetingUrl())
+        {{-- Warm the Book a Demo scheduler before the popup opens --}}
+        <link rel="preconnect" href="https://assets.calendly.com" crossorigin>
+        <link rel="preconnect" href="https://calendly.com" crossorigin>
+        <link rel="preload" href="https://assets.calendly.com/assets/external/widget.css" as="style">
+        <link rel="preload" href="https://assets.calendly.com/assets/external/widget.js" as="script">
+    @endif
+
     {{-- Preload the homepage LCP image only on viewports that actually render it --}}
     @if(request()->routeIs('home'))
         <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" type="image/webp" media="(min-width: 640px)" fetchpriority="high">

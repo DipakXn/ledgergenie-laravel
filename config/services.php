@@ -41,8 +41,4 @@ return [
         'verify_url' => 'https://www.google.com/recaptcha/api/siteverify',
     ],
 
-    'calendly' => [
-        'book_demo_url' => 'https://calendly.com/officemailit01/30min',
-    ],
-
 ];

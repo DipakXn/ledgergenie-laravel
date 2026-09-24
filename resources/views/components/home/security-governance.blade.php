@@ -77,7 +77,7 @@
                 </div>
                 <h3 class="font-bold text-slate-900 text-xl">Compliance Alignment</h3>
                 <p class="text-sm text-slate-600 leading-relaxed font-normal">
-                    Designed to align with industry best practices commonly associated with SOC 2 and ISO 27001 frameworks. We provide the tools for your compliance journey.
+                    Designed to align with industry best practices commonly associated with SOC 2 and ISO 27001 frameworks.
                 </p>
             </div>
 

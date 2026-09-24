@@ -22,6 +22,7 @@ class BookDemoRequest extends Model
         'company',
         'phone',
         'message',
+        'calendly_invitee_uri',
         'ip_address',
         'is_read',
     ];
