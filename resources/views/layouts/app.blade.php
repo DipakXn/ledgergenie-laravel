@@ -8,7 +8,7 @@
     <x-layout.analytics-scripts position="head" />
 
     {{-- Preload only the critical Inter variable font used by above-the-fold text --}}
-    <link rel="preload" href="{{ asset('fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
 
     {{-- Preload the homepage LCP image only on viewports that actually render it --}}
     @if(request()->routeIs('home'))

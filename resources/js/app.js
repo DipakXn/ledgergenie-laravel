@@ -52,6 +52,8 @@ const PRODUCT_SECTION_IDS = [
     'reconciliation-doc-ai',
 ];
 
+const PRODUCT_SECTION_STORAGE_KEY = 'lg-product-section';
+
 function getHeaderOffset() {
     const header = document.querySelector('.site-header');
     return header ? header.offsetHeight : 80;
@@ -61,7 +63,7 @@ function isHomepage() {
     return Boolean(document.getElementById('site-hero'));
 }
 
-function scrollToProductSection(sectionId, { updateHash = true, behavior = 'smooth' } = {}) {
+function scrollToProductSection(sectionId, { behavior = 'smooth' } = {}) {
     if (!PRODUCT_SECTION_IDS.includes(sectionId)) {
         return false;
     }
@@ -74,10 +76,6 @@ function scrollToProductSection(sectionId, { updateHash = true, behavior = 'smoo
     const top = target.getBoundingClientRect().top + window.scrollY - getHeaderOffset();
 
     window.scrollTo({ top: Math.max(top, 0), behavior });
-
-    if (updateHash && window.location.hash !== `#${sectionId}`) {
-        history.replaceState(null, '', `#${sectionId}`);
-    }
 
     return true;
 }
@@ -101,52 +99,84 @@ function waitForProductSection(sectionId, callback, attempts = 0) {
     requestAnimationFrame(() => waitForProductSection(sectionId, callback, attempts + 1));
 }
 
-function handleInitialSectionHash() {
-    const sectionId = window.location.hash.replace(/^#/, '');
+function scheduleProductScroll(sectionId) {
+    const run = () => {
+        requestAnimationFrame(() => scrollToProductSection(sectionId));
+    };
 
-    if (!sectionId || !PRODUCT_SECTION_IDS.includes(sectionId) || !isHomepage()) {
+    if (document.readyState === 'complete') {
+        run();
+        return;
+    }
+
+    window.addEventListener('load', run, { once: true });
+}
+
+function consumePendingProductSection() {
+    if (!isHomepage()) {
+        return;
+    }
+
+    let sectionId = null;
+
+    try {
+        sectionId = sessionStorage.getItem(PRODUCT_SECTION_STORAGE_KEY);
+        if (sectionId) {
+            sessionStorage.removeItem(PRODUCT_SECTION_STORAGE_KEY);
+        }
+    } catch {
+        return;
+    }
+
+    if (!sectionId || !PRODUCT_SECTION_IDS.includes(sectionId)) {
         return;
     }
 
     waitForProductSection(sectionId, (found) => {
-        if (!found) {
-            return;
+        if (found) {
+            scheduleProductScroll(sectionId);
         }
-
-        requestAnimationFrame(() => {
-            scrollToProductSection(sectionId, { updateHash: false, behavior: 'smooth' });
-        });
     });
 }
 
+function navigateToProductSection(event) {
+    const sectionId = event.currentTarget?.dataset?.section;
+
+    if (!sectionId || !PRODUCT_SECTION_IDS.includes(sectionId)) {
+        return;
+    }
+
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+    }
+
+    event.preventDefault();
+    Alpine.store('productMenu').close();
+    Alpine.store('nav').close();
+
+    if (isHomepage()) {
+        scrollToProductSection(sectionId);
+        return;
+    }
+
+    try {
+        sessionStorage.setItem(PRODUCT_SECTION_STORAGE_KEY, sectionId);
+    } catch {
+        // Navigation still lands on the homepage when storage is unavailable.
+    }
+
+    window.location.assign(event.currentTarget.href);
+}
+
+Alpine.store('productSections', {
+    go(event) {
+        navigateToProductSection(event);
+    },
+});
+
 Alpine.data('productSectionNav', () => ({
     init() {
-        handleInitialSectionHash();
-
-        window.addEventListener('hashchange', () => {
-            if (!isHomepage()) {
-                return;
-            }
-
-            const sectionId = window.location.hash.replace(/^#/, '');
-            if (!sectionId || !PRODUCT_SECTION_IDS.includes(sectionId)) {
-                return;
-            }
-
-            scrollToProductSection(sectionId, { updateHash: false, behavior: 'smooth' });
-        });
-    },
-
-    handleProductSectionLink(event, sectionId) {
-        Alpine.store('productMenu').close();
-        Alpine.store('nav').close();
-
-        if (!isHomepage()) {
-            return;
-        }
-
-        event.preventDefault();
-        scrollToProductSection(sectionId, { updateHash: true, behavior: 'smooth' });
+        consumePendingProductSection();
     },
 }));
 
@@ -163,9 +193,10 @@ Alpine.data('stickyHeader', () => ({
         this.hero = document.getElementById('site-hero');
         this.hasHero = Boolean(this.hero);
         this._scrollTicking = false;
+        this.measureHero();
         this.handleScroll();
 
-        const onScrollOrResize = () => {
+        window.addEventListener('scroll', () => {
             if (this._scrollTicking) {
                 return;
             }
@@ -175,10 +206,17 @@ Alpine.data('stickyHeader', () => ({
                 this.handleScroll();
                 this._scrollTicking = false;
             });
-        };
+        }, { passive: true });
 
-        window.addEventListener('scroll', onScrollOrResize, { passive: true });
-        window.addEventListener('resize', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', () => {
+            this.measureHero();
+            this.handleScroll();
+        }, { passive: true });
+    },
+
+    measureHero() {
+        this._headerHeight = this.$el.offsetHeight || 80;
+        this._heroBottom = this.hero ? this.hero.offsetTop + this.hero.offsetHeight : 0;
     },
 
     handleScroll() {
@@ -187,8 +225,7 @@ Alpine.data('stickyHeader', () => ({
             return;
         }
 
-        const headerHeight = this.$el.offsetHeight || 80;
-        this.scrolled = this.hero.getBoundingClientRect().bottom <= headerHeight;
+        this.scrolled = window.scrollY + this._headerHeight >= this._heroBottom;
     },
 }));
 

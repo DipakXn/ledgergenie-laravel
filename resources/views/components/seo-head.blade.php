@@ -84,10 +84,9 @@
 <meta name="twitter:data2" content="{{ $seoData->twitterData2 }}">
 @endif
 
-{{-- Favicon & Touch Icons --}}
-@if(!empty($seoData->faviconUrl))
-<link rel="icon" type="image/x-icon" href="{{ $seoData->faviconUrl }}">
-@endif
+{{-- Small favicons. The uploaded brand file is a large PNG and is not used as the tab icon. --}}
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
 @if(!empty($seoData->appleTouchIconUrl))
 <link rel="apple-touch-icon" sizes="180x180" href="{{ $seoData->appleTouchIconUrl }}">
 @endif

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\TrailingSlashUrlGenerator;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -37,5 +38,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         date_default_timezone_set(config('app.timezone'));
+
+        // CSS stays preloaded. JS chunks are discovered from the module graph so they
+        // do not compete with the stylesheet, font, and hero image.
+        Vite::usePreloadTagAttributes(function (string $src, string $url) {
+            $path = parse_url($url, PHP_URL_PATH) ?: $src;
+
+            if (str_ends_with($path, '.js')) {
+                return false;
+            }
+
+            return [];
+        });
     }
 }

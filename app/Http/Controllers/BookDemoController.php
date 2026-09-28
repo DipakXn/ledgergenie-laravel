@@ -6,10 +6,13 @@ use App\Enums\NotificationKey;
 use App\Http\Requests\StoreBookDemoRequest;
 use App\Mail\BookDemoRequestNotification;
 use App\Models\BookDemoRequest;
+use App\Services\Calendly\CalendlyBookDemoSync;
+use App\Services\Calendly\CalendlyBookingException;
 use App\Services\Mail\MailErrorSanitizer;
 use App\Services\Mail\NotificationRecipientResolver;
 use App\Services\Mail\OutboundMail;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -36,8 +39,61 @@ class BookDemoController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
-        // Send admin notification — wrapped in try/catch so mail failure
-        // never disrupts the visitor's successful form submission.
+        $this->notifyAdmins($bookDemoRequest);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Thank you! Your request has been submitted. Please select a convenient time below to book your demo.',
+            'calendly_url' => app(\App\Services\Calendly\CalendlySettings::class)->meetingUrl(),
+            'data' => [
+                'id' => $bookDemoRequest->id,
+                'name' => $bookDemoRequest->name,
+                'user_type' => $bookDemoRequest->user_type,
+                'preferred_date' => $bookDemoRequest->preferred_date ? $bookDemoRequest->preferred_date->format('Y-m-d') : null,
+                'preferred_time' => $bookDemoRequest->preferred_time,
+            ],
+        ]);
+    }
+
+    /**
+     * Save a completed Calendly booking using the server-side API token.
+     */
+    public function storeFromCalendly(Request $request, CalendlyBookDemoSync $sync): JsonResponse
+    {
+        $validated = $request->validate([
+            'invitee_uri' => ['required', 'string', 'max:255'],
+            'event_uri' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $result = $sync->import(
+                $validated['event_uri'],
+                $validated['invitee_uri'],
+                $request->ip(),
+            );
+        } catch (CalendlyBookingException $exception) {
+            Log::warning('Calendly booking was not saved', [
+                'status' => $exception->status,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Your demo time is reserved with Calendly. We could not save a copy of the details.',
+            ], $exception->status);
+        }
+
+        if ($result['created']) {
+            $this->notifyAdmins($result['lead']);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Your demo has been booked.',
+        ]);
+    }
+
+    private function notifyAdmins(BookDemoRequest $bookDemoRequest): void
+    {
         try {
             app(OutboundMail::class)->send(
                 app(NotificationRecipientResolver::class)->admin(NotificationKey::BookDemo),
@@ -49,18 +105,5 @@ class BookDemoController extends Controller
                 'error' => app(MailErrorSanitizer::class)->sanitize($e),
             ]);
         }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Thank you! Your request has been submitted. Please select a convenient time below to book your demo.',
-            'calendly_url' => config('services.calendly.book_demo_url'),
-            'data' => [
-                'id' => $bookDemoRequest->id,
-                'name' => $bookDemoRequest->name,
-                'user_type' => $bookDemoRequest->user_type,
-                'preferred_date' => $bookDemoRequest->preferred_date ? $bookDemoRequest->preferred_date->format('Y-m-d') : null,
-                'preferred_time' => $bookDemoRequest->preferred_time,
-            ],
-        ]);
     }
 }

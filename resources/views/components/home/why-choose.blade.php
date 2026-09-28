@@ -58,29 +58,45 @@
                     
 
                     <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">
-                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
-                            ↓
+                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/>
+                            </svg>
                         </div>
                         <span class="font-bold text-slate-900 text-sm sm:text-base">Reduces manual data entry by 80%</span>
                     </li>
 
                     <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">
-                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
-                            📊
+                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
                         </div>
                         <span class="font-bold text-slate-900 text-sm sm:text-base">Improves categorization accuracy upto 99% monthly</span>
                     </li>
 
                     <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">
-                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
-                            ⏱️
+                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
                         </div>
                         <span class="font-bold text-slate-900 text-sm sm:text-base">Decreases book-closing time by 40%-50%</span>
                     </li>
 
                     <li class="flex items-center gap-3.5 bg-white p-4 rounded-2xl border border-emerald-100 shadow-2xs hover:border-emerald-200 transition-colors">
-                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
-                            🧠
+                        <div class="w-9 h-9 rounded-xl bg-brand-green text-white flex items-center justify-center shrink-0 shadow-2xs">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.599 6.5a3 3 0 0 0 .399-1.375"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.477 10.896a4 4 0 0 1 .585-.396"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.938 10.5a4 4 0 0 1 .585.396"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18a4 4 0 0 1-1.967-.516"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.967 17.484A4 4 0 0 1 18 18"/>
+                            </svg>
                         </div>
                         <span class="font-bold text-slate-900 text-sm sm:text-base">Learns and adapts uniquely to your business</span>
                     </li>

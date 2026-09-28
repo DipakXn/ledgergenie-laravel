@@ -108,6 +108,9 @@ class BookDemoRequestResource extends Resource
                             ->badge()
                             ->formatStateUsing(fn (bool $state) => $state ? 'Read' : 'Unread')
                             ->color(fn (bool $state) => $state ? 'success' : 'danger'),
+                        TextEntry::make('calendly_invitee_uri')
+                            ->label('Source')
+                            ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Calendly' : 'Website form'),
                     ]),
             ]);
     }

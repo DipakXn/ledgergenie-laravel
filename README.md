@@ -21,6 +21,9 @@
 - [Features](#features)
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Calendly (Book a Demo)](#calendly-book-a-demo)
+- [Sign In & LedgerGenie API](#sign-in--ledgergenie-api)
+- [Mail, SMTP & Email Logs](#mail-smtp--email-logs)
 - [Project Structure](#project-structure)
 - [Dashboard Overview](#dashboard-overview)
 - [Testing](#testing)
@@ -42,7 +45,7 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 
 ### Purpose
 
-- Convert visitors into qualified leads (Contact, Sign In, and Book Demo flows)
+- Convert visitors into qualified leads (Contact, Sign In / checkout, Free Trial, Enterprise sales, and Book Demo flows)
 - Give administrators a dashboard for analytics, lead management, and site configuration
 - Deliver strong SEO via a 3-tier meta system, Open Graph tags, JSON-LD schema, and a dynamic sitemap
 - Support Core Web Vitals through optimized assets, font preloading, media handling, and HTTP cache headers
@@ -90,7 +93,8 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 - **Laravel Queues** — Database-backed async jobs (email notifications)
 - **Laravel Cache** — Database-backed cache for settings and dashboard stats
 - **Dedicated media disk** — Spatie Media Library writes to `public/uploads` (configurable via `MEDIA_*` env vars)
-- **Google reCAPTCHA v2** — Bot protection on all public forms
+- **Google reCAPTCHA v2** — Bot protection on Contact, Enterprise sales, and the legacy Book Demo form (loaded only when a widget is near the viewport)
+- **LedgerGenie public API** — Plan lookup and signup/checkout for Sign In and Free Trial (`us.ledgergenie.ai`)
 - **Cloudflare-compatible** — Visitor geo via `CF-IPCountry` header when present
 
 ---
@@ -112,22 +116,16 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 | Health check | `/up` | Laravel application health endpoint |
 | Sitemap | `/sitemap.xml` | Dynamic XML sitemap |
 
-All marketing pages share `layouts/app.blade.php` with global Header, Mobile Menu, Sign In Modal, Book Demo Modal, and Footer.
+All marketing pages share `layouts/app.blade.php` with global Header, Mobile Menu, Sign In Modal, Free Trial Modal, Enterprise Sales Modal, Book Demo Modal, Footer, and public-only analytics scripts.
 
-> **Hybrid page resolution:** Core routes are registered in `routes/web.php`. `PageController` loads the matching published `Page` record and maps known slugs to Blade views (`pages.home`, `pages.pricing`, etc.). Unknown published slugs fall through the `/{slug}/` catch-all.
+> **Hybrid page resolution:** Core routes are registered in `routes/web.php`. `PageController` loads the matching published `Page` record. `PageTemplates` renders the Blade view selected on that record (`config/page-templates.php`). Marketing copy lives in the view, not in the database. If no template is stored, the previous slug-to-view mapping is used. Unknown published slugs fall through the `/{slug}/` catch-all and 404 when no view exists.
 
 ### Lead Capture Popups
 
-- **Sign In Modal** — Alpine.js multi-step form (region, user type, plan, preferred date, name, email, optional company/phone/message, consent). Submits to `POST /sign-in/` (rate-limited). Sends admin email on success.
-- **Book Demo Modal** — Alpine.js qualified lead form (region, user type, plan, preferred date/time, name, email, optional company/phone/message, consent). Submits to `POST /book-demo/` (rate-limited). Sends admin email on success.
-
-Both modals include:
-- Google reCAPTCHA v2 verification
-- Optional E.164 phone validation via `libphonenumber`
-- International phone input with country flags (`intl-tel-input`)
-- Client-side Alpine.js state management
-- Server-side `throttle:5,1` rate limiting
-- Required Terms & Privacy consent checkbox
+- **Sign In Modal** — Alpine.js form (region, user type, plan loaded from the LedgerGenie API, name, email, required company, optional phone, consent). Submits to `POST /sign-in/`. On success the browser is redirected to a Stripe checkout URL returned by the LedgerGenie signup API. A hidden `website` honeypot is rejected. There is no reCAPTCHA on this modal.
+- **Free Trial Modal** — Same `POST /sign-in/` endpoint with `start_trial=true`. Trial is allowed only for the configured CPA Monthly (`cpa_monthly`) and Business Starter (`biz_starter`) plan codes. Business trials require a preferred start date; CPA trials must not send one.
+- **Enterprise Sales Modal** — Opened from the Enterprise pricing card. Submits to `POST /sign-in/enterprise/` (name, email, required company, optional phone, message, consent, reCAPTCHA). Stored as a Sign In Request with plan `biz_enterprise` and does **not** call the LedgerGenie signup API.
+- **Book Demo Modal** — Opens directly onto an inline Calendly widget. The meeting URL and API token come from Website Settings. After a visitor books a time, Laravel fetches the booking from the Calendly API and saves a Book Demo Request. See [Calendly (Book a Demo)](#calendly-book-a-demo).
 
 ### Admin Panel
 
@@ -138,9 +136,10 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Dashboard | — | KPI stat cards + 4 ApexCharts widgets |
 | Contact Leads | CRM | CRUD, filters by status/source/date |
 | Sign In Requests | CRM | Sign-in submission management |
-| Book Demo Requests | CRM | Demo requests with CSV export |
-| Pages | CMS | Page CMS with SEO, media, slug, and status |
-| Website Settings | Administration | General, SEO, Social, Analytics, Branding; **Clear Cache** and **Clear Compiled Views** maintenance actions |
+| Book Demo Requests | CRM | Demo requests with CSV export; **Source** is Calendly or Website form |
+| Pages | CMS | Page CMS with template, SEO, media, slug, and status |
+| Website Settings | Administration | General, SEO, Open Graph, robots & custom crawler files, analytics, branding, **Book a Demo** (Calendly URL and API token); **Clear Cache** and **Clear Compiled Views** |
+| SMTP Settings | Administration | Cluster: SMTP configuration, per-form admin recipients, Test SMTP, Email Logs |
 | System Logs | Administration | Log viewer with search/filters/download/clear (**super admin only**) |
 | Users | Administration | Admin user management with roles |
 
@@ -178,10 +177,12 @@ Two **separate** header actions on **Administration → Website Settings**. Each
 
 `PageResource` provides:
 
-- **General** — Title, auto-slug from title, status (`draft` / `published` / `scheduled`), `published_at`
+- **General** — Title, auto-slug from title, **template** (Home, Pricing, Why Us, Contact, Privacy, Terms), status (`draft` / `published` / `scheduled`), `published_at`
 - **SEO** — Meta title/description, canonical URL, robots meta, Open Graph image (Spatie Media Library), JSON-LD schema
 - **Media** — Featured image upload
 - **Published scope** — Includes `status = published` and `status = scheduled` where `published_at <= now()`
+
+Templates are registered in `config/page-templates.php` and rendered by `App\Support\PageTemplates`. To add one: create `resources/views/pages/{name}.blade.php`, register it in that config, then select it on the Page in Filament. Frontend copy stays in Blade.
 
 ### CMS — SEO System
 
@@ -234,17 +235,23 @@ Dashboard stats are cached for **5 minutes**.
 | Form | Endpoint | Request Class | Email Notification |
 |---|---|---|---|
 | Contact Form | `POST /contact-us/` | `ContactFormRequest` | `ContactLeadNotification` |
-| Sign In Request | `POST /sign-in/` | `StoreSignInRequest` | `SignInRequestNotification` |
-| Book Demo | `POST /book-demo/` | `StoreBookDemoRequest` | `BookDemoRequestNotification` |
+| Sign In / Free Trial | `POST /sign-in/` | `StoreSignInRequest` | `SignInRequestNotification` |
+| Enterprise sales | `POST /sign-in/enterprise/` | `StoreEnterpriseSalesRequest` | `EnterpriseSalesRequestNotification` |
+| Plan lookup | `GET /sign-in/plans/` | query `user_type` | — |
+| Book Demo (legacy form) | `POST /book-demo/` | `StoreBookDemoRequest` | `BookDemoRequestNotification` |
+| Book Demo (Calendly) | `POST /book-demo/calendly/` | invitee + event URIs only | `BookDemoRequestNotification` |
 
 **Validation highlights**
 
-- Contact: name, email, message (min 10), consent; company/phone optional
-- Sign In: region, user type (`CPA`/`Business`), plan, preferred date, name, email, consent; company/phone/message optional
-- Book Demo: same as Sign In plus required preferred time; company/phone/message optional
+- Contact: name, email, message (min 10), consent, reCAPTCHA; company/phone optional
+- Sign In / Free Trial: region, user type (`CPA`/`Business`), plan code checked against the LedgerGenie API (`ValidLedgerGeniePlanCode`), name, email, **required** company, consent; phone optional. Preferred date is required only for a Business free trial. A hidden `website` field is prohibited (honeypot). No reCAPTCHA
+- Enterprise sales: name, email, company, message (min 10), consent, reCAPTCHA; phone optional; honeypot `website`
+- Book Demo (legacy `POST /book-demo/`): region, user type, plan, preferred date and time, name, email, consent, reCAPTCHA; company/phone/message optional. The public popup uses Calendly instead; see [Calendly (Book a Demo)](#calendly-book-a-demo)
 - E.164 phone rule (`ValidE164Phone`) when phone is provided
-- reCAPTCHA v2 (`Recaptcha` rule + `RecaptchaService`)
-- `throttle:5,1` on all form POSTs
+- reCAPTCHA v2 (`Recaptcha` rule + `RecaptchaService`) on Contact, Enterprise sales, and the legacy Book Demo form
+- `throttle:5,1` on form POSTs; `throttle:30,1` on plan lookup
+
+Admin notification recipients are resolved per form (Contact, Sign In, Book Demo) with a default fallback. See [Mail, SMTP & Email Logs](#mail-smtp--email-logs).
 
 Responsive HTML email templates live under `resources/views/emails/` with a shared `emails/layout.blade.php`.
 
@@ -255,15 +262,29 @@ Responsive HTML email templates live under `resources/views/emails/` with a shar
 - CSRF protection on web routes
 - Rate limiting on public form endpoints
 - Encrypted cookies middleware on the Filament panel
-- reCAPTCHA v2 on Contact, Sign In, and Book Demo
+- reCAPTCHA v2 on Contact, Enterprise sales, and the legacy Book Demo form (Sign In, Free Trial, and the Calendly popup do not show reCAPTCHA)
+- Sign In checkout redirects are accepted only for `checkout.stripe.com`, `billing.stripe.com`, and `us.ledgergenie.ai`
 - Trailing-slash enforcement via `EnsureTrailingSlash` for consistent canonical URLs
 - Database-backed sessions (`SESSION_DRIVER=database`; encryption optional via `SESSION_ENCRYPT`)
 
 ### Sitemap & Robots
 
-- **Dynamic XML sitemap** at `/sitemap.xml` — static marketing routes plus published CMS `Page` records, with `changefreq` and `priority`
-- **Trailing slash URL generator** — `TrailingSlashUrlGenerator` keeps sitemap, canonical, and redirects consistent
-- **`public/robots.txt`** — present in the repo; review and update before production launch (the checked-in file currently disallows crawlers site-wide while referencing the production sitemap URL)
+`/sitemap.xml` and `/robots.txt` are Laravel routes (`SitemapController`, `RobotsController`), not static files served first. `CrawlerFilesService` resolves content in this order:
+
+1. Custom text saved in **Website Settings → Robots & Indexing** (`sitemap_xml` / `robots_txt`)
+2. A non-empty file at `public/sitemap.xml` or `public/robots.txt`
+3. Generated content
+
+Generated sitemap entries are the core marketing URLs plus published CMS pages that are not `noindex` and are not one of the core template slugs.
+
+Generated `robots.txt`:
+
+- Non-production, or `ROBOTS_DISALLOW_ALL=true`: `Disallow: /` for all user agents, plus the sitemap URL
+- Production with disallow-all unset or `false`: allow `/`, disallow `/lg-admin/`, `/livewire/`, and `/sign-in/plans/`
+
+The checked-in `public/robots.txt` currently blocks major crawlers and points at the production sitemap. Because a non-empty public file overrides generation, clear that file (or replace it) and leave the Website Settings fields empty when you want the dynamic robots file. Set `robots_default_index=noindex` on staging.
+
+`TrailingSlashUrlGenerator` keeps sitemap, canonical, and redirects consistent.
 
 ### Media Storage
 
@@ -339,11 +360,22 @@ npm run build
 ```
 
 **10. Create the first admin user**
+
+On a brand-new database you can seed the default super admin, website settings, and the six marketing pages:
+
+```bash
+php artisan db:seed
+```
+
+The seeder uses `updateOrCreate`. Running it again resets `admin@ledgergenie.ai` to password `password` and refreshes seeded settings and pages. Do not run it against a database that already has live data. Change that password on first login at `/lg-admin`.
+
+Alternatively, create a user without touching CMS data:
+
 ```bash
 php artisan make:filament-user
 ```
 
-> After creating the user, set `role` to `super_admin` or `admin` in the database (or via Users in the panel once an admin exists). The users migration defaults new rows to `admin`.
+> After `make:filament-user`, set `role` to `super_admin` or `admin` (the users migration defaults new rows to `admin`). Panel access requires one of those roles.
 
 **11. Start the development stack**
 ```bash
@@ -397,7 +429,7 @@ MAIL_ADMIN_ADDRESS="admin@ledgergenie.ai"
 ```
 
 > [!IMPORTANT]
-> `MAIL_ADMIN_ADDRESS` is a custom app variable used by form notification mailables. Lead emails will not reach an inbox without it.
+> `MAIL_ADMIN_ADDRESS` is the fallback inbox for lead notifications. Per-form overrides in **SMTP Settings** take priority when set. See [Mail, SMTP & Email Logs](#mail-smtp--email-logs).
 
 ### Google reCAPTCHA v2
 ```env
@@ -418,7 +450,7 @@ QUEUE_FAILED_DRIVER=database-uuids
 QUEUE_MONITOR_MAX=100
 ```
 
-These defaults work for Local, Staging, and Production. Required tables (`sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`) are created by the Laravel 12 migrations already in `database/migrations/`.
+These defaults work for Local, Staging, and Production. Laravel 12 migrations in `database/migrations/` create `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, plus application tables (`contact_leads`, `sign_in_requests`, `book_demo_requests`, `pages`, `page_visits`, `website_settings`, `media`, `smtp_settings`, `notification_recipient_settings`, `email_logs`, `maintenance_action_logs`).
 
 `QUEUE_MONITOR_MAX` is the threshold for `php artisan queue:monitor` (scheduled every minute). If the database queue exceeds this many waiting jobs, Laravel dispatches a `QueueBusy` event.
 
@@ -435,6 +467,160 @@ MEDIA_URL=/uploads
 
 For S3-backed media, configure `AWS_*` and point the media disk / `MEDIA_DISK` accordingly.
 
+### Crawlers
+```env
+# null = block all crawlers except when APP_ENV=production
+ROBOTS_DISALLOW_ALL=
+```
+
+### LedgerGenie public API (Sign In & Free Trial)
+
+These are not admin settings. They point this marketing site at the LedgerGenie product API.
+
+```env
+LEDGERGENIE_API_BASE_URL=https://us.ledgergenie.ai/api
+LEDGERGENIE_APP_BASE_URL=https://us.ledgergenie.ai
+LEDGERGENIE_SIGNUP_SUCCESS_URL=https://us.ledgergenie.ai/signup/complete?session_id={CHECKOUT_SESSION_ID}
+LEDGERGENIE_SIGNUP_CANCEL_URL=https://us.ledgergenie.ai/signup/canceled
+LEDGERGENIE_API_TIMEOUT=30
+LEDGERGENIE_API_CONNECT_TIMEOUT=10
+LEDGERGENIE_PLANS_CACHE_TTL=300
+```
+
+Trial plan codes and the Enterprise plan code live in `config/ledgergenie.php` (`cpa_monthly`, `biz_starter`, `biz_enterprise`). Calendly is **not** configured here; see [Calendly (Book a Demo)](#calendly-book-a-demo).
+
+---
+
+## Calendly (Book a Demo)
+
+The public Book a Demo popup embeds Calendly. Meeting URL and API token are configured in the admin panel and stored in `website_settings`. They are not set in `config/services.php` or `.env`.
+
+| Layer | Behaviour |
+|---|---|
+| Public site | `resources/views/components/layout/book-demo-modal.blade.php` loads the inline widget from the saved meeting URL |
+| Configuration | **Website Settings → Book a Demo** |
+| Lead storage | After `calendly.event_scheduled`, the browser posts only Calendly API URIs. The server loads the booking with the API token and creates a Book Demo Request |
+| Admin CRM | **Book Demo Requests**. Source is **Calendly** when `calendly_invitee_uri` is filled, otherwise **Website form** |
+
+### Admin settings
+
+**Path:** `/lg-admin` → **Website Settings** → **Book a Demo** → **Calendly**
+
+| Field | Purpose |
+|---|---|
+| Calendly Meeting URL | Full `https://calendly.com/...` link. Used by the widget and to confirm the booked event type matches this link |
+| Calendly API Token | Personal access token for server-side Calendly API calls. Stored encrypted. The saved token is shown in the field after save. Leave the field blank to keep the current token; paste a new value only to replace it |
+
+| Setting key | Group | Storage |
+|---|---|---|
+| `calendly_meeting_url` | `calendly` | Plain text URL |
+| `calendly_api_token` | `calendly` | `Crypt::encryptString()` ciphertext |
+
+Access goes through `App\Services\Calendly\CalendlySettings`. The token is excluded from the public `setting()` cache (`WebsiteSetting::allCached()`).
+
+Create a new Calendly personal access token with these scopes (scopes cannot be edited later):
+
+- `users:read`
+- `scheduled_events:read`
+- `event_types:read` — required so the booked event type can be matched to the meeting URL
+
+Without `event_types:read`, Calendly can confirm the booking while LedgerGenie fails to save it (API 403).
+
+### Visitor flow
+
+1. Alpine reads `calendlyUrl` from `CalendlySettings::meetingUrl()`.
+2. If the URL is missing or invalid, the modal stays open and shows: “Scheduling is temporarily unavailable. Please try again later.” Calendly assets are not preloaded.
+3. If a URL is set, the modal calls `Calendly.initInlineWidget`.
+4. On `postMessage` from `https://calendly.com` (`calendly.event_scheduled`), the page POSTs only `invitee_uri` and `event_uri` to `POST /book-demo/calendly/` with the CSRF token.
+
+The API token is never sent to the browser, HTML, JavaScript, logs, or API responses.
+
+### Saving a booking
+
+`BookDemoController::storeFromCalendly` calls `App\Services\Calendly\CalendlyBookDemoSync`. The route uses the same `throttle:5,1` limit as the other public forms.
+
+1. Validate the two URIs (required, max 255) and accept only `https://api.calendly.com` scheduled-event and invitee paths. Redirects are disabled.
+2. If `calendly_invitee_uri` already exists, return that lead. No second row and no second admin email.
+3. Fetch the invitee and the event with the Website Settings token.
+4. Confirm the invitee belongs to the event, then compare the event type scheduling URL with the configured meeting URL.
+5. Map Calendly answers (region, user type, phone, company, and remaining answers) and the event times into `book_demo_requests`. New Calendly rows store `plan` as `''`.
+6. Send `BookDemoRequestNotification` only when a new row is created.
+
+If the save fails, the visitor sees that the demo time is reserved with Calendly but the details could not be saved. Logs record the HTTP status only.
+
+| Cause | Response |
+|---|---|
+| Missing or invalid API token | 503 |
+| Calendly 404 | 422 |
+| Calendly 401, 403, or another API error | 502 |
+| Booked event type does not match the meeting URL | 422 |
+
+`POST /book-demo/` (`StoreBookDemoRequest`) remains for the older multi-field form. The current popup does not use that form.
+
+`calendly_invitee_uri` is a nullable unique column on `book_demo_requests` (`2026_09_24_000000_add_calendly_invitee_uri_to_book_demo_requests_table.php`). Existing rows stay `NULL`.
+
+| Area | Location |
+|---|---|
+| Settings | `app/Services/Calendly/CalendlySettings.php` |
+| Import | `app/Services/Calendly/CalendlyBookDemoSync.php` |
+| HTTP | `app/Http/Controllers/BookDemoController.php` |
+| Admin form | `app/Filament/Pages/ManageWebsiteSettings.php` |
+| CRM | `app/Filament/Resources/BookDemoRequestResource.php` |
+| Popup | `resources/views/components/layout/book-demo-modal.blade.php` |
+
+| Symptom | What to check |
+|---|---|
+| “Scheduling is temporarily unavailable” | Meeting URL is blank or is not an `https://calendly.com/...` link |
+| Calendly confirms the time, the modal shows a save error, and no CRM row appears | Token, scopes, or a meeting URL that does not match that event type |
+| Log status 403 on the event type lookup | Token is missing `event_types:read`; create a new token and save it in Website Settings |
+| Code still expects `CALENDLY_API_TOKEN` | Clear a stale config cache with `php artisan config:clear`. Calendly is not read from `.env` |
+
+---
+
+## Sign In & LedgerGenie API
+
+Sign In and Free Trial call the LedgerGenie product API. Enterprise sales stay local.
+
+| Step | What happens |
+|---|---|
+| Plan list | The modal calls `GET /sign-in/plans/?user_type=CPA` or `Business` (`throttle:30,1`). Laravel proxies `GET {LEDGERGENIE_API_BASE_URL}/public/plans` and caches the result for `LEDGERGENIE_PLANS_CACHE_TTL` seconds (default 300). One-time plans are dropped |
+| Submit | `POST /sign-in/` stores a `sign_in_requests` row, then `LedgerGenieApiService::signup()` posts to `/public/signup/{cpa\|business}` |
+| Success | The JSON response includes `redirect_url` only when the host is in `config/ledgergenie.php` → `allowed_redirect_hosts` |
+| Active subscription | HTTP 409 with `active_subscription` can return a billing-portal URL on the same allowlist |
+| Stale plan | `plan_not_found` and similar errors set `reload_plans` and forget the plans cache |
+
+Region names from the modal are mapped to ISO codes with `config/region_codes.php` (`RegionCodeMapper`) before they are sent as `region_code`.
+
+The API token is not used. These endpoints are public on the product API. Timeouts are `LEDGERGENIE_API_TIMEOUT` (30s) and `LEDGERGENIE_API_CONNECT_TIMEOUT` (10s).
+
+| Area | Location |
+|---|---|
+| Config | `config/ledgergenie.php` |
+| HTTP client | `app/Services/LedgerGenie/LedgerGenieApiService.php` |
+| Controller | `app/Http/Controllers/SignInController.php` |
+| Sign In UI | `resources/views/components/layout/sign-in-modal.blade.php` |
+| Free Trial UI | `resources/views/components/layout/free-trial-modal.blade.php` |
+| Enterprise UI | `resources/views/components/layout/enterprise-sales-modal.blade.php` |
+
+---
+
+## Mail, SMTP & Email Logs
+
+Outgoing mail uses `.env` `MAIL_*` until an admin turns on **Dynamic SMTP**. When that toggle is on, `DynamicSmtpManager` replaces the mailer for web requests and for queued jobs.
+
+**Path:** `/lg-admin` → **Administration** → **SMTP Settings**
+
+| Page | Purpose |
+|---|---|
+| Configuration | Host, port, encryption (none / SSL / TLS), authentication, encrypted password, from address and name. Enable Dynamic SMTP to stop using `.env` mail settings |
+| Admin notification recipients | Default inbox, plus optional overrides for Contact, Sign In (including Enterprise sales), and Book a Demo. Blank overrides fall back to the default, then `MAIL_ADMIN_ADDRESS`, then `MAIL_FROM_ADDRESS` |
+| Test SMTP | Sends immediately. It is not queued |
+| Email Logs | Read-only log of outgoing messages (status, recipient, subject, body). Failed messages can be resent |
+
+Tables: `smtp_settings`, `notification_recipient_settings`, `email_logs` (migrations dated `2026_09_13` and `2026_09_15`). Passwords are stored encrypted. `MailServiceProvider` registers the `dynamic_smtp` transport and writes email logs on send.
+
+Lead emails are still queued (`QUEUE_CONNECTION=database`). A queue worker must be running or those messages stay in `jobs`.
+
 ---
 
 ## Project Structure
@@ -442,120 +628,51 @@ For S3-backed media, configure `AWS_*` and point the media disk / `MEDIA_DISK` a
 ```
 ledgergenie-laravel/
 ├── app/
-│   ├── Console/Commands/
-│   │   └── MigrateMediaStorage.php     # Legacy → media disk migration
+│   ├── Console/Commands/MigrateMediaStorage.php
+│   ├── Enums/                          # NotificationKey, EmailLogStatus, SMTP enums
 │   ├── Filament/
-│   │   ├── Components/
-│   │   │   └── MediaUpload.php         # Shared Filament media upload helper
-│   │   ├── Pages/
-│   │   │   ├── LogViewer.php           # System logs (super admin)
-│   │   │   └── ManageWebsiteSettings.php  # Website settings + cache maintenance actions
-│   │   ├── Resources/
-│   │   │   ├── BookDemoRequestResource.php
-│   │   │   ├── ContactLeadResource.php
-│   │   │   ├── PageResource.php
-│   │   │   ├── SignInRequestResource.php
-│   │   │   └── UserResource.php
-│   │   └── Widgets/
-│   │       ├── AnalyticsOverviewWidget.php
-│   │       ├── DailyVisitorsChart.php
-│   │       ├── LeadSourcesChart.php
-│   │       ├── LeadsOverviewChart.php
-│   │       └── MonthlyConversionsChart.php
-│   ├── Helpers/
-│   │   └── settings.php                # Cached setting() helper
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── BookDemoController.php
-│   │   │   ├── ContactController.php
-│   │   │   ├── PageController.php
-│   │   │   ├── SignInController.php
-│   │   │   └── SitemapController.php
-│   │   ├── Middleware/
-│   │   │   ├── EnsureTrailingSlash.php
-│   │   │   ├── SetPerformanceCacheHeaders.php
-│   │   │   └── TrackVisitor.php
-│   │   └── Requests/
-│   │       ├── ContactFormRequest.php
-│   │       ├── StoreBookDemoRequest.php
-│   │       └── StoreSignInRequest.php
-│   ├── Mail/
-│   │   ├── BookDemoRequestNotification.php
-│   │   ├── ContactLeadNotification.php
-│   │   └── SignInRequestNotification.php
-│   ├── Models/
-│   │   ├── BookDemoRequest.php
-│   │   ├── ContactLead.php
-│   │   ├── Page.php
-│   │   ├── PageVisit.php
-│   │   ├── SignInRequest.php
-│   │   ├── MaintenanceActionLog.php    # Audit log for admin cache maintenance
-│   │   ├── User.php
-│   │   └── WebsiteSetting.php
-│   ├── Modules/                        # Future feature modules (scaffolded)
-│   │   ├── Blog/
-│   │   ├── CaseStudies/
-│   │   ├── Common/Contracts/           # Publishable, Categorizable, Taggable
-│   │   ├── KnowledgeBase/
-│   │   └── Newsletter/
-│   ├── Providers/
-│   │   ├── AppServiceProvider.php
-│   │   └── Filament/AdminPanelProvider.php
-│   ├── Rules/
-│   │   ├── Recaptcha.php
-│   │   └── ValidE164Phone.php
+│   │   ├── Clusters/SmtpSettings/      # SMTP config, test send, email logs
+│   │   ├── Pages/                      # Dashboard, Website Settings, System Logs, Login
+│   │   ├── Resources/                  # CRM leads, Pages, Users, Email Logs
+│   │   └── Widgets/                    # KPI cards, charts, recent sign-ins
+│   ├── Http/Controllers/               # Pages, forms, sitemap, robots
+│   ├── Mail/                           # Lead notifications + test SMTP
+│   ├── Models/                         # Leads, pages, settings, SMTP, email logs
+│   ├── Modules/                        # Scaffolded Blog, Case Studies, KB, Newsletter
+│   ├── Providers/                      # App, Mail, Filament admin panel
 │   ├── Services/
-│   │   ├── ApplicationCacheService.php
-│   │   ├── Maintenance/
-│   │   │   ├── CompiledViewsService.php
-│   │   │   ├── MaintenanceAuditLogger.php
-│   │   │   └── MaintenancePathGuard.php
-│   │   ├── LogParserService.php
-│   │   ├── MediaHelper.php
-│   │   ├── ModulePathGenerator.php     # Spatie path layout by module/collection
-│   │   ├── RecaptchaService.php
-│   │   ├── TrailingSlashUrlGenerator.php
-│   │   └── Seo/
-│   │       ├── Contracts/SeoableInterface.php
-│   │       ├── Traits/HasSeo.php
-│   │       ├── SeoData.php
-│   │       └── SeoService.php
-│   ├── Traits/
-│   │   └── HasStandardMediaConversions.php
-│   └── View/Components/
-│       └── SeoHead.php
-│
+│   │   ├── Calendly/                   # Meeting URL, token, booking import
+│   │   ├── LedgerGenie/                # Public plans + signup API
+│   │   ├── Mail/                       # Dynamic SMTP, recipients, email logs
+│   │   ├── Maintenance/                # Cache/view clears + audit
+│   │   └── Seo/                        # 3-tier SEO
+│   └── Support/                        # PageTemplates, RegionCodeMapper
 ├── config/
-│   ├── pricing.php                     # Plan data for pricing page
-│   ├── media-library.php
-│   └── services.php                    # reCAPTCHA keys
-│
-├── database/migrations/                # Users, cache, jobs, leads, pages, media, visits, settings, maintenance_action_logs
+│   ├── crawler.php                     # ROBOTS_DISALLOW_ALL
+│   ├── ledgergenie.php                 # Product API + trial plan codes
+│   ├── page-templates.php              # CMS template → Blade view
+│   ├── pricing.php                     # Pricing page copy
+│   ├── product-menu.php                # Header product menu items
+│   ├── region_codes.php                # Country name → ISO code
+│   └── services.php                    # reCAPTCHA
+├── database/migrations/                # Users, cache, jobs, leads, pages, media, visits,
+│                                       # settings, SMTP, email logs, maintenance audit
+├── doc/
+│   ├── PRODUCTION_DEPLOYMENT.md        # cPanel production & staging guide
+│   └── Laravel_Cron_Jobs.md            # Server commands, cron, queues
 ├── public/
-│   ├── bootstrap-path.php              # Local / staging / production base path resolver
+│   ├── bootstrap-path.php              # Local / staging / production base path
+│   ├── fonts/inter/                    # Self-hosted Inter variable font
 │   ├── uploads/                        # Media disk root (gitignored contents)
-│   └── robots.txt
-│
-├── resources/
-│   ├── css/
-│   │   ├── app.css
-│   │   └── filament/admin/theme.css
-│   ├── js/app.js
-│   └── views/
-│       ├── components/                 # layout, ui, home, pricing, why-us, contact, seo-head
-│       ├── emails/
-│       ├── errors/404.blade.php
-│       ├── layouts/app.blade.php
-│       └── pages/
-│
+│   └── robots.txt                      # Optional override; see Sitemap & Robots
+├── resources/views/
+│   ├── components/                     # layout, ui, home, pricing, why-us, contact
+│   ├── emails/
+│   ├── layouts/app.blade.php
+│   └── pages/                          # One Blade file per page template
 ├── routes/web.php
-├── tests/
-│   ├── Feature/                        # Forms, emails, sitemap, trailing slash, logs, SEO-related
-│   └── Unit/                           # SeoService unit tests
-├── vite.config.js
-├── PRODUCTION_DEPLOYMENT.md            # cPanel production & staging guide
-├── package.json
-└── composer.json
+├── routes/console.php                  # queue:monitor schedule
+└── tests/                              # Isolated sqlite_testing only
 ```
 
 ---
@@ -572,6 +689,7 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 
 - Leads Overview (stacked bar, 6 months)
 - Daily Visitors (area, 30 days)
+- Recent Sign In Requests (table of the latest onboarding rows)
 - Lead Sources (donut)
 - Monthly Conversions (line, 12 months)
 
@@ -579,18 +697,19 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 | Resource | Key fields |
 |---|---|
 | Contact Leads | Name, email, company, phone, message, source, IP, status, date |
-| Sign In Requests | Region, user type, plan, preferred date, name, email, company, phone, message, status |
-| Book Demo Requests | Region, user type, plan, preferred date/time, name, email, company, phone, message, status (+ CSV export) |
+| Sign In Requests | Region, user type, plan, preferred date, name, email, company, phone, status. Enterprise inquiries are stored here with plan `biz_enterprise` |
+| Book Demo Requests | Region, user type, plan, preferred date/time, name, email, company, phone, message, status, Calendly source (+ CSV export) |
 
 ### CMS Group
 | Resource | Features |
 |---|---|
-| Pages | Title, slug, draft/published/scheduled, SEO tab, featured image |
+| Pages | Title, slug, template, draft/published/scheduled, SEO tab, featured image |
 
 ### Administration Group
 | Page | Description |
 |---|---|
-| Website Settings | General, SEO defaults, social links, analytics IDs, branding assets; **Clear Cache** / **Clear Compiled Views** |
+| Website Settings | General, SEO defaults, Open Graph, robots & custom crawler files, analytics IDs, branding, Calendly meeting URL and API token; **Clear Cache** / **Clear Compiled Views** |
+| SMTP Settings | Dynamic SMTP, notification recipients, test send, email logs |
 | System Logs | Searchable log viewer (super admin only) |
 | Users | Name, email, password, role (`super_admin` / `admin`) |
 
@@ -606,13 +725,14 @@ php artisan test
 
 | Area | Examples |
 |---|---|
-| Forms | `FormSubmissionTest` — validation for Contact, Sign In, Book Demo |
-| Emails | `EmailTemplatesTest` |
-| SEO | `SeoServiceTest` |
-| Sitemap | `SitemapTest` |
-| URLs | `TrailingSlashTest` |
-| Errors | `NotFoundTest` |
-| Admin | `LogViewerTest`, `SocialMediaSettingsTest`, `LogoUploadTest`, `ClearApplicationCacheTest`, `ClearCompiledViewsTest` |
+| Forms | `FormSubmissionTest`, `EnterpriseSalesRequestTest`, `BookDemoSubmissionTest` |
+| Sign In API | `SignInApiIntegrationTest` |
+| Calendly | `CalendlySettingsTest`, `BookDemoCalendlyImportTest`, `BookDemoCalendlyViewTest` |
+| Mail | `EmailTemplatesTest`, `DynamicSmtpSettingsTest`, `QueuedDynamicSmtpTest`, `NotificationRecipientTest`, `EmailLogAndTestSmtpTest`, `SmtpAdminAuthorizationTest` |
+| SEO & crawlers | `SeoServiceTest`, `SeoMetadataTest`, `SitemapTest`, `RobotsTest`, `AnalyticsScriptsTest`, `DeferredThirdPartyScriptsTest` |
+| Pages | `PageTemplateTest`, `PageTemplatesTest` |
+| URLs | `TrailingSlashTest`, `NotFoundTest` |
+| Admin | `LogViewerTest`, `SocialMediaSettingsTest`, `LogoUploadTest`, `ClearApplicationCacheTest`, `ClearCompiledViewsTest`, `MaintenanceAuditLoggerTest`, `AdminDashboardUiTest`, `AdminLoginPageTest` |
 
 Before opening a PR, also format with Pint:
 
@@ -674,13 +794,15 @@ If a required operation could modify or delete existing data, **stop and get exp
 - CSS code splitting enabled
 
 ### Font Optimization
-- Inter self-hosted as WOFF2 under `public/fonts/inter/`
-- Weights `400`, `600`, `700` preloaded
+- Inter is self-hosted as a single variable WOFF2: `public/fonts/inter/InterVariable-latin.woff2`
+- That file is preloaded from `layouts/app.blade.php`
 
 ### Image / Media
 - `HasStandardMediaConversions` for shared Spatie conversions
 - `ModulePathGenerator` for CDN-friendly, module-based paths
-- Hero logo preload with `fetchpriority="high"` where applicable
+- Homepage dashboard screenshot is preloaded as WebP on viewports `640px` and wider
+- reCAPTCHA and `intl-tel-input` load from `resources/js/integrations.js` when a form needs them, not on first paint
+- Calendly widget CSS/JS are preloaded only when a meeting URL is configured
 
 ### HTTP Caching
 `SetPerformanceCacheHeaders` applies:
@@ -711,13 +833,13 @@ If a required operation could modify or delete existing data, **stop and get exp
 - Follow the [Database Safeguard](#database-safeguard): never wipe local/staging/production data; tests stay on isolated SQLite
 
 ### Architecture Notes
-- **Single responsibility** — `SeoService`, `RecaptchaService`, `LogParserService`, `MediaHelper`
+- **Single responsibility** — `SeoService`, `RecaptchaService`, `LogParserService`, `MediaHelper`, `LedgerGenieApiService`, `CalendlyBookDemoSync`, `DynamicSmtpManager`
 - **Open/closed** — `SeoableInterface` lets models supply SEO without changing `SeoService`
 - **Focused contracts** — `PublishableInterface`, `SeoableInterface`, `CategorizableInterface`, `TaggableInterface`
 - **DRY** — `HasSeo`, `HasStandardMediaConversions`, `setting()` helper, `<x-seo-head>`, shared UI components
 
 ### Blade Component Namespaces
-- `<x-layout.*>` — header, footer, modals, navigation
+- `<x-layout.*>` — header, footer, sign-in, free-trial, enterprise, book-demo, analytics scripts
 - `<x-ui.*>` — button, badge, card, container, CTA, phone, pricing-card, section-heading
 - `<x-home.*>` / `<x-pricing.*>` / `<x-why-us.*>` / `<x-contact.*>` — page sections
 - `<x-seo-head>` — head meta renderer
@@ -764,7 +886,7 @@ Polymorphic contracts in `app/Modules/Common/Contracts/` are intended for shared
 ## Deployment
 
 > [!IMPORTANT]
-> For full **cPanel** production and staging steps (folder layout, `.env`, database, permissions, cron, queues, troubleshooting, and checklists), see **[PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)**.
+> For full **cPanel** production and staging steps (folder layout, `.env`, database, permissions, cron, queues, troubleshooting, and checklists), see **[doc/PRODUCTION_DEPLOYMENT.md](doc/PRODUCTION_DEPLOYMENT.md)**. Server commands and cron examples are in **[doc/Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md)**.
 
 ### Multi-environment path bootstrap
 
@@ -798,7 +920,7 @@ user=www-data
 numprocs=2
 ```
 
-On shared cPanel hosts without Supervisor, use the cron/queue patterns documented in [PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md).
+On shared cPanel hosts without Supervisor, use the cron/queue patterns documented in [doc/PRODUCTION_DEPLOYMENT.md](doc/PRODUCTION_DEPLOYMENT.md).
 
 ### Recommended server stack
 - PHP 8.2+ with OPcache

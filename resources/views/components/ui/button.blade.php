@@ -30,7 +30,7 @@ $variantClasses = [
     'danger'        => 'bg-red-600 text-white hover:bg-red-700 active:scale-[0.98] shadow-md',
 ];
 
-$baseClasses = 'btn font-semibold rounded-[0.625rem] transition-all duration-200 cursor-pointer inline-flex items-center whitespace-nowrap border-2 border-transparent';
+$baseClasses = 'btn font-semibold rounded-[0.625rem] transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-200 cursor-pointer inline-flex items-center whitespace-nowrap border-2 border-transparent';
 
 $classes = $baseClasses
     . ' ' . ($sizeClasses[$size] ?? $sizeClasses['md'])

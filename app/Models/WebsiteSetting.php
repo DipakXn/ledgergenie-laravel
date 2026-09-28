@@ -87,6 +87,10 @@ class WebsiteSetting extends Model implements HasMedia
             $map = [];
 
             foreach ($rows as $row) {
+                if ($row->key === 'calendly_api_token') {
+                    continue;
+                }
+
                 $map[$row->key] = $row->value;
             }
 

@@ -2,13 +2,25 @@
      Hero Section Component (World-Class Enterprise SaaS Design)
      Reference: Section 1 of Homepage
      ============================================================ --}}
-<section id="site-hero" class="relative overflow-hidden lg-navy-gradient text-white pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16 lg:pb-20">
+<section id="site-hero" class="relative overflow-hidden lg-navy-gradient text-white pt-6 sm:pt-8 lg:pt-6 pb-4 sm:pb-6 lg:pb-4">
 
     {{-- Shared login-panel atmosphere: dots, cubes, waves --}}
     <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div class="home-hero-dots absolute top-6 right-8 w-40 h-28 opacity-50"></div>
-        <div class="home-hero-cube w-14 h-14 top-[18%] right-[12%] rotate-[22deg]"></div>
-        <div class="home-hero-cube w-9 h-9 top-[36%] right-[7%] -rotate-[16deg] opacity-70"></div>
+        <div class="hidden xl:block absolute top-[18%] right-[12%] z-20 pointer-events-none animate-float opacity-10">
+            <div class="w-14 h-14 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center rotate-[22deg] transform">
+                <svg class="w-7 h-7 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+        </div>
+        <div class="hidden xl:block absolute top-[36%] right-[7%] z-20 pointer-events-none animate-float delay-300 opacity-10">
+            <div class="w-9 h-9 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center -rotate-[16deg] transform">
+                <svg class="w-4 h-4 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+        </div>
         <div class="home-hero-cube w-7 h-7 bottom-[30%] right-[20%] rotate-[28deg] opacity-55"></div>
         <svg class="absolute left-0 right-0 bottom-0 w-full h-44" viewBox="0 0 640 220" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
             <path d="M-20 150C80 110 160 200 280 160C400 120 480 70 660 120" stroke="url(#home-hero-wave-1)" stroke-width="1.4" opacity="0.45"/>
@@ -28,13 +40,13 @@
         </svg>
     </div>
 
-    {{-- Soft ambient glows --}}
-    <div class="absolute top-0 -left-20 w-[550px] h-[550px] bg-[#4caf50]/10 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-0 -right-20 w-[550px] h-[550px] bg-indigo-400/15 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
+    {{-- Soft ambient glows. Gradients stand in for large blurs so the hero can paint faster. --}}
+    <div class="absolute top-0 -left-20 w-[550px] h-[550px] rounded-full pointer-events-none bg-[radial-gradient(circle,rgba(76,175,80,0.22)_0%,rgba(76,175,80,0)_68%)]" aria-hidden="true"></div>
+    <div class="absolute top-0 -right-20 w-[550px] h-[550px] rounded-full pointer-events-none bg-[radial-gradient(circle,rgba(129,140,248,0.28)_0%,rgba(129,140,248,0)_68%)]" aria-hidden="true"></div>
 
     {{-- 4. Clean Glassmorphic Floating Icon Cards --}}
     {{-- Left Chart Card --}}
-    <div class="hidden xl:block absolute top-36 left-10 lg:left-14 z-20 pointer-events-none animate-float">
+    <div class="hidden xl:block absolute top-36 left-10 lg:left-14 z-20 pointer-events-none animate-float opacity-10">
         <div class="w-16 h-16 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center -rotate-6 transform hover:rotate-0 transition-transform">
             <svg class="w-8 h-8 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -43,7 +55,7 @@
     </div>
 
     {{-- Right Gear Card --}}
-    <div class="hidden xl:block absolute top-48 right-10 lg:right-14 z-20 pointer-events-none animate-float delay-300">
+    <div class="hidden xl:block absolute top-48 right-10 lg:right-14 z-20 pointer-events-none animate-float delay-300 opacity-10">
         <div class="w-16 h-16 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center rotate-6 transform hover:rotate-0 transition-transform">
             <svg class="w-8 h-8 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -58,37 +70,34 @@
         <div class="max-w-4xl mx-auto text-center flex flex-col items-center">
 
             {{-- 1. Trust Eyebrow Badge --}}
-            <div class="inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-white mb-8 hover:border-white/35 transition-all duration-300">
+            <div class="inline-flex items-center gap-2.5 px-4.5 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-white mb-3 lg:mb-4 hover:border-white/35 transition-all duration-300">
                 <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white font-bold text-xs shrink-0">✓</span>
                 <span class="text-white/90">Trusted by accounting professionals worldwide</span>
                 <span class="text-white/30">|</span>
                 <span class="text-white font-bold flex items-center gap-1.5">
                     AI-Powered Accounting
-                    <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
                 </span>
             </div>
 
             {{-- 2. Main Heading --}}
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-white leading-[1.10] mb-6">
+            <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-bold tracking-tight text-white leading-[1.12] mb-3">
                 Ledger <span class="text-[#4caf50] font-black">Genie</span>
-                <span class="block text-white/95 mt-2">AI-Powered Bookkeeping Automation</span>
+                <span class="block text-white/95 mt-1">AI-Powered Bookkeeping Automation</span>
             </h1>
 
             {{-- 3. Short Description --}}
-            <p class="text-base sm:text-lg lg:text-xl text-white/75 leading-relaxed max-w-2xl mx-auto mb-10 font-normal">
+            <p class="text-base sm:text-lg lg:text-lg xl:text-xl text-white/75 leading-snug max-w-2xl mx-auto mb-4 lg:mb-5 font-normal">
                 Transforms your accounting workflow with AI-powered automation, intelligent categorization, and seamless integrations. Perfect for accountants, CPA firms, and businesses alike.
             </p>
 
             {{-- 4. CTA Buttons --}}
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-12">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 lg:gap-4 w-full sm:w-auto mb-5 lg:mb-6">
                 <x-ui.button
                     type="button"
                     variant="secondary"
                     size="lg"
                     @click="$dispatch('open-book-demo-modal')"
-                    class="w-full sm:w-auto bg-[#4caf50] hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/35 hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold border-0"
+                    class="w-full sm:w-auto bg-[#4caf50] hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/35 hover:-translate-y-0.5 transition-[color,background-color,border-color,box-shadow,transform,opacity] text-base py-4 px-9 font-bold border-0"
                 >
                     Book Free Demo →
                 </x-ui.button>
@@ -98,14 +107,14 @@
                     variant="outline-white"
                     size="lg"
                     @click="$dispatch('open-sign-in-modal')"
-                    class="w-full sm:w-auto hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold"
+                    class="w-full sm:w-auto hover:-translate-y-0.5 transition-[color,background-color,border-color,box-shadow,transform,opacity] text-base py-4 px-9 font-bold"
                 >
                     Start Your Project →
                 </x-ui.button>
             </div>
 
             {{-- 5. Trust Indicators / Integrations Bar --}}
-            <div class="pt-6 pb-4 flex flex-col items-center gap-3.5 w-full border-t border-white/15">
+            <div class="pt-3 pb-1 flex flex-col items-center gap-2.5 w-full border-t border-white/15">
                 <p class="text-xs font-bold uppercase tracking-wider text-white/50">
                     Seamless Two-Way Integration With Financial Ecosystems
                 </p>
@@ -128,7 +137,7 @@
         </div>
 
         {{-- 6. Large Centered Product / Dashboard Mockup --}}
-        <div class="hidden sm:block max-w-5xl lg:max-w-6xl mx-auto relative mt-10 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
+        <div class="hidden sm:block max-w-5xl lg:max-w-6xl mx-auto relative mt-5 lg:mt-6 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
             
             {{-- Floating UI Badges for Premium SaaS Aesthetic --}}
             <div class="hidden lg:flex absolute -top-6 -left-8 z-30 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 items-center gap-3.5 animate-float pointer-events-none">
@@ -138,7 +147,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-bold text-slate-900">99.8% Accuracy</p>
+                    <p class="text-xs font-bold text-slate-900">80% Less Manual Work</p>
                     <p class="text-[11px] text-slate-500 font-medium">AI-Powered Automation</p>
                 </div>
             </div>
@@ -156,11 +165,11 @@
             </div>
 
             {{-- Dedicated Spotlight Glow behind the Dashboard --}}
-            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-tr from-[#2e2e80]/20 via-indigo-300/30 to-[#4caf50]/20 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-[850px] h-[450px] rounded-full pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(129,140,248,0.34)_0%,rgba(76,175,80,0.16)_46%,transparent_72%)]"></div>
 
             {{-- Multi-layered Backdrop Frame Glow & Shadow Platform for High-Contrast Visibility --}}
-            <div class="absolute -inset-4 bg-gradient-to-r from-[#2e2e80]/25 via-emerald-400/25 to-indigo-500/25 rounded-[3rem] blur-2xl opacity-75 pointer-events-none"></div>
-            <div class="absolute inset-x-12 bottom-2 h-16 bg-slate-900/20 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -inset-4 rounded-[3rem] opacity-75 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(46,46,128,0.2),rgba(52,211,153,0.14)_48%,transparent_74%)]"></div>
+            <div class="absolute inset-x-12 bottom-2 h-16 rounded-full pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(15,23,42,0.22),transparent_70%)]"></div>
 
             {{-- Laptop Frame & Dashboard Screenshot Container --}}
             <div class="relative z-10 flex justify-center items-center">
@@ -187,10 +196,10 @@
                         alt="Ledger Genie Partner Dashboard on Laptop"
                         width="1280"
                         height="637"
-                        class="w-full h-auto max-w-full drop-shadow-[0_25px_35px_rgba(15,23,42,0.25)] object-contain filter"
+                        class="w-full h-auto max-w-full object-contain shadow-[0_25px_35px_rgba(15,23,42,0.18)]"
                         loading="eager"
                         fetchpriority="high"
-                        decoding="async"
+                        decoding="sync"
                     >
                 </picture>
             </div>
