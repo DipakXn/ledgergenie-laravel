@@ -58,7 +58,9 @@ Ensure the following PHP extensions are enabled in cPanel (**PHP Select** or **M
 - **Media Management**: Spatie Media Library using dedicated `media` disk (`MEDIA_ROOT`), eliminating `storage:link` symlink dependency
 - **Path Bootstrapping**: Dynamic base path resolver (`public/bootstrap-path.php`) for seamless Local, Staging, and Production deployment
 - **SEO & Canonical URLs**: Trailing slash enforcement (`EnsureTrailingSlash` middleware) on all public routes
-- **Asynchronous Mail**: Database queue (`QUEUE_CONNECTION=database`) for form notifications
+- **Asynchronous Mail**: Database queue (`QUEUE_CONNECTION=database`) for form notifications. Optional Dynamic SMTP in the admin panel replaces `.env` mail settings when enabled
+- **Sign In / Free Trial**: Proxies the LedgerGenie public plans and signup API (`LEDGERGENIE_*`). Enterprise sales are stored locally and are not sent to that API
+- **Book a Demo**: Calendly inline widget. Meeting URL and API token live in Website Settings, not `.env`
 - **Database Caching & Sessions**: `CACHE_STORE=database` and `SESSION_DRIVER=database`
 
 ---
@@ -169,16 +171,31 @@ MAIL_ENCRYPTION=ssl
 MAIL_FROM_ADDRESS="notifications@ledgergenie.ai"
 MAIL_FROM_NAME="LedgerGenie"
 
-# CUSTOM REQUIREMENT: Form notification destination email
+# CUSTOM REQUIREMENT: Fallback inbox when SMTP Settings has no recipient override
 MAIL_ADMIN_ADDRESS="admin@ledgergenie.ai"
 
-# Google reCAPTCHA v2 (Production Keys)
+# Google reCAPTCHA v2 (Production Keys) — Contact, Enterprise sales, legacy Book Demo
 RECAPTCHA_SITE_KEY=6Lxxxxxx_YOUR_PRODUCTION_SITE_KEY
 RECAPTCHA_SECRET_KEY=6Lxxxxxx_YOUR_PRODUCTION_SECRET_KEY
+
+# Dynamic robots.txt. Leave unset on production so crawlers are allowed.
+# Set true to force Disallow: / (staging should also set robots meta to noindex).
+ROBOTS_DISALLOW_ALL=
+
+# LedgerGenie product API used by Sign In and Free Trial (not stored in Website Settings)
+LEDGERGENIE_API_BASE_URL=https://us.ledgergenie.ai/api
+LEDGERGENIE_APP_BASE_URL=https://us.ledgergenie.ai
+LEDGERGENIE_SIGNUP_SUCCESS_URL=https://us.ledgergenie.ai/signup/complete?session_id={CHECKOUT_SESSION_ID}
+LEDGERGENIE_SIGNUP_CANCEL_URL=https://us.ledgergenie.ai/signup/canceled
+LEDGERGENIE_API_TIMEOUT=30
+LEDGERGENIE_API_CONNECT_TIMEOUT=10
+LEDGERGENIE_PLANS_CACHE_TTL=300
 
 # Vite App Name
 VITE_APP_NAME="${APP_NAME}"
 ```
+
+Calendly meeting URL and API token are **not** environment variables. Set them in `/lg-admin` → **Website Settings** → **Book a Demo** after deploy. Outgoing SMTP can stay on the `MAIL_*` values above, or be replaced from **Administration → SMTP Settings** when Dynamic SMTP is enabled.
 
 ### Media PATH `.env` Setup Environment
 
@@ -187,9 +204,11 @@ To eliminate `storage:link` dependencies and store uploads directly in the webse
 #### 1. Local Development
 ```env
 MEDIA_DISK=media
-MEDIA_ROOT=C:\xampp\htdocs\ledgergenie\public\uploads
+MEDIA_ROOT=public/uploads
 MEDIA_URL=/uploads
 ```
+
+`MEDIA_ROOT` may also be an absolute path, for example `C:\xampp\htdocs\ledgergenie-laravel\public\uploads`.
 
 #### 2. Staging Environment
 ```env
@@ -206,7 +225,7 @@ MEDIA_URL=/uploads
 ```
 
 > [!IMPORTANT]
-> `MAIL_ADMIN_ADDRESS` is a mandatory custom environment variable required by form submission controllers (`ContactController`, `SignInController`, `BookDemoController`). Notification emails for all inbound leads will fail if this is missing.
+> `MAIL_ADMIN_ADDRESS` is the fallback inbox for lead notifications when **SMTP Settings** has no default recipient. Per-form overrides (Contact, Sign In, Book Demo) are stored in `notification_recipient_settings` and take priority. If both are empty, mail falls back to `MAIL_FROM_ADDRESS`.
 
 > [!WARNING]
 > Never set `APP_DEBUG=true` in production. Enabling debug mode exposes database passwords, API keys, and stack traces to visitors during errors.
@@ -356,7 +375,7 @@ $app->handleRequest(Request::capture());
 ### Step 4: Database Migrations & Initial Seeding
 
 > [!CAUTION]
-> **Database safeguard:** Never run `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`, `TRUNCATE`, or `DROP` on staging or production. Use additive `php artisan migrate --force` only. `db:seed` can overwrite existing rows — confirm the target database and take a backup before seeding. See README [Database Safeguard](README.md#database-safeguard).
+> **Database safeguard:** Never run `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`, `TRUNCATE`, or `DROP` on staging or production. Use additive `php artisan migrate --force` only. `db:seed` can overwrite existing rows — confirm the target database and take a backup before seeding. See README [Database Safeguard](../README.md#database-safeguard).
 
 Run database migrations and seed the default admin user, settings, and CMS pages:
 
@@ -367,9 +386,12 @@ cd /home/ledgergenie/ledgergenie
 php artisan migrate --force
 
 # Seed initial admin user, default settings, and static CMS pages
-# Only on a new environment; do not re-run against a database that already has live data
+# Only on a new environment. Re-running resets admin@ledgergenie.ai to password "password"
+# and refreshes seeded settings and the six marketing pages.
 php artisan db:seed --force
 ```
+
+Pending migrations on an existing site include SMTP (`smtp_settings`), notification recipients, email logs, the Calendly invitee column on `book_demo_requests`, page templates, and `maintenance_action_logs`. `php artisan migrate --force` applies whatever is still pending. Do not pass `--seed` on a live database.
 
 > [!NOTE]
 > Default super admin login created by seeder:
@@ -497,9 +519,9 @@ Deploying a staging subdomain (e.g., `stg.ledgergenie.ai`) allows safe testing o
 
 ## 7. Automating Background Tasks & Queues in cPanel
 
-LedgerGenie relies on background processes for two critical systems:
-1. **Scheduled Tasks**: Sitemap updates, cache pruning, scheduled post publications (`status = scheduled`).
-2. **Database Queue**: Asynchronous dispatch of lead notification emails for Contact Us, Sign In, and Book Demo submissions.
+LedgerGenie relies on background processes for two systems:
+1. **Scheduled Tasks**: `routes/console.php` registers one task — `queue:monitor` every minute, using `QUEUE_MONITOR_MAX`. Scheduled CMS pages (`status = scheduled` and `published_at <= now()`) become public on the next request; there is no separate publish cron. Sitemap and robots are generated on request.
+2. **Database Queue**: Asynchronous dispatch of lead notification emails for Contact Us, Sign In, Free Trial, Enterprise sales, and Book Demo. Calendly booking import runs inside the HTTP request and is not a scheduled job. When Dynamic SMTP is enabled, the queue worker applies those settings as each job starts.
 
 ### Laravel Scheduler (Cron Job)
 
@@ -590,21 +612,24 @@ Complete this verification protocol immediately following every production relea
 - [ ] **Static Pages Load**: Verify Home (`/`), Pricing (`/pricing/`), Why Us (`/why-us/`), Contact Us (`/contact-us/`), Privacy (`/privacy-policy/`), and Terms (`/terms-and-conditions/`).
 - [ ] **Custom 404 Page**: Access a non-existent URL (e.g. `/invalid-page/`) and confirm branded 404 template renders.
 - [ ] **Compiled Assets**: Confirm CSS styling, Alpine.js interactions, and `intl-tel-input` country flag dropdowns function cleanly without console errors.
-- [ ] **Dynamic Sitemap**: Visit `https://ledgergenie.ai/sitemap.xml` and verify valid XML structure containing published pages.
+- [ ] **Dynamic Sitemap & Robots**: Visit `https://ledgergenie.ai/sitemap.xml` and `https://ledgergenie.ai/robots.txt`. On production, robots should allow `/` unless Website Settings or `public/robots.txt` overrides generation. A non-empty `public/robots.txt` wins over the generator.
 
 ### Admin Panel & CMS Checklist
 
 - [ ] **Filament Login**: Visit `https://ledgergenie.ai/lg-admin` and verify login page displays with LedgerGenie logo and styling.
-- [ ] **Dashboard Widgets**: Log in and verify that `AnalyticsOverviewWidget` stat cards and all four ApexCharts widgets load without error.
+- [ ] **Dashboard Widgets**: Log in and verify that `AnalyticsOverviewWidget` stat cards, the four ApexCharts widgets, and the Recent Sign In Requests table load without error.
 - [ ] **Settings Form**: Navigate to **Administration** -> **Website Settings**. Save a setting and verify image uploads (Logo, Favicon) update correctly.
 - [ ] **Cache Maintenance**: On **Website Settings**, confirm **Clear Cache** and **Clear Compiled Views** appear for admin users (compiled-views button requires writable `storage/framework/views/` and `bootstrap/cache/`). Test one action and verify a row is created in `maintenance_action_logs`.
 - [ ] **System Logs**: Navigate to **Administration** -> **System Logs** and ensure the log parser renders log entries.
 
 ### Forms & Async Mail Verification
 
-- [ ] **Contact Us Form**: Submit a test message on `/contact-us/`. Confirm reCAPTCHA passes, success message displays, record appears in Filament under **Leads** -> **Contact Leads**, and notification email arrives at `MAIL_ADMIN_ADDRESS`.
-- [ ] **Sign In Popup**: Open Sign In modal, submit form, and verify record created in **Sign In Requests**.
-- [ ] **Book Demo Popup**: Open Book Demo modal, submit form, and verify record created in **Book Demo Requests**.
+- [ ] **Contact Us Form**: Submit a test message on `/contact-us/`. Confirm reCAPTCHA passes, success message displays, record appears in Filament under **CRM** → **Contact Leads**, and notification email arrives at the Contact recipient (or `MAIL_ADMIN_ADDRESS`).
+- [ ] **Sign In Popup**: Open Sign In, submit, and confirm either a checkout redirect or a row in **Sign In Requests**. Confirm the admin email includes the API outcome.
+- [ ] **Free Trial**: Open the free-trial modal from Pricing and confirm a `start_trial` submission.
+- [ ] **Enterprise**: Open the Enterprise card and confirm a Sign In Request with plan `biz_enterprise` and no checkout redirect.
+- [ ] **Book Demo Popup**: Open Book Demo, complete a Calendly booking, and verify a **Book Demo Requests** row whose source is Calendly. Confirm the meeting URL and API token are saved under **Website Settings → Book a Demo** first.
+- [ ] **SMTP**: Under **Administration → SMTP Settings**, send a test message. If Dynamic SMTP is enabled, confirm queued lead mail uses that host.
 
 ---
 
@@ -627,7 +652,7 @@ Complete this verification protocol immediately following every production relea
 
 **Solution**:
 1. Confirm `.env` has the correct `MEDIA_ROOT` for your environment:
-   - **Local**: `MEDIA_ROOT=C:\xampp\htdocs\ledgergenie\public\uploads`
+   - **Local**: `MEDIA_ROOT=public/uploads` (or an absolute path under this project's `public/uploads`)
    - **Staging**: `MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads`
    - **Production**: `MEDIA_ROOT=/home/ledgergenie/public_html/uploads`
 2. Set directory permissions on `uploads/` to `755` (`chmod -R 755 public_html/uploads`).

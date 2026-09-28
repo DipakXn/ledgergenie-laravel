@@ -27,7 +27,7 @@
 
     {{-- Modal Dialog Positioner --}}
     <div class="flex min-h-screen items-start justify-center p-3 text-center sm:items-center sm:p-6 lg:p-8">
-        <div class="relative w-full max-w-[56rem] transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-4 sm:my-8">
+        <div class="relative w-full max-w-[35rem] transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-4 sm:my-8">
             {{-- Modal Header --}}
             <div class="bg-gradient-to-br from-[#4caf50] via-[#388e3c] to-[#2e7d32] px-5 py-4 sm:px-6 sm:py-5 text-white relative overflow-hidden">
                 <div class="absolute -top-12 -right-12 w-48 h-48 bg-white/20 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>

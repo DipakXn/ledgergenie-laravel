@@ -7,8 +7,20 @@
     {{-- Shared login-panel atmosphere: dots, cubes, waves --}}
     <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div class="home-hero-dots absolute top-6 right-8 w-40 h-28 opacity-50"></div>
-        <div class="home-hero-cube w-14 h-14 top-[18%] right-[12%] rotate-[22deg]"></div>
-        <div class="home-hero-cube w-9 h-9 top-[36%] right-[7%] -rotate-[16deg] opacity-70"></div>
+        <div class="hidden xl:block absolute top-[18%] right-[12%] z-20 pointer-events-none animate-float opacity-10">
+            <div class="w-14 h-14 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center rotate-[22deg] transform">
+                <svg class="w-7 h-7 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+        </div>
+        <div class="hidden xl:block absolute top-[36%] right-[7%] z-20 pointer-events-none animate-float delay-300 opacity-10">
+            <div class="w-9 h-9 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg shadow-indigo-950/5 border border-slate-200/70 flex items-center justify-center -rotate-[16deg] transform">
+                <svg class="w-4 h-4 text-[#2e2e80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+        </div>
         <div class="home-hero-cube w-7 h-7 bottom-[30%] right-[20%] rotate-[28deg] opacity-55"></div>
         <svg class="absolute left-0 right-0 bottom-0 w-full h-44" viewBox="0 0 640 220" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
             <path d="M-20 150C80 110 160 200 280 160C400 120 480 70 660 120" stroke="url(#home-hero-wave-1)" stroke-width="1.4" opacity="0.45"/>

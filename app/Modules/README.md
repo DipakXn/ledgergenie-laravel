@@ -17,17 +17,17 @@ All future modules will be organized under the `App\Modules` namespace. This kee
 ---
 
 ## 2. Common Contracts & Interfaces
-Core behaviors are extracted into interfaces inside [app/Modules/Common/Contracts/](file:///c:/Users/dipak.kavathe/Documents/GitHub/ledgergenie-laravel/app/Modules/Common/Contracts/):
+Core behaviors are extracted into interfaces inside `app/Modules/Common/Contracts/`:
 
-1. **[PublishableInterface](file:///c:/Users/dipak.kavathe/Documents/GitHub/ledgergenie-laravel/app/Modules/Common/Contracts/PublishableInterface.php)**:
+1. **`PublishableInterface`** (`app/Modules/Common/Contracts/PublishableInterface.php`):
    - Implemented by: `Page`, and future `Article` (Blog), `CaseStudy`, `KnowledgeBaseDoc`.
    - Forces uniform status validation and schedule date queries.
 
-2. **[CategorizableInterface](file:///c:/Users/dipak.kavathe/Documents/GitHub/ledgergenie-laravel/app/Modules/Common/Contracts/CategorizableInterface.php)**:
+2. **`CategorizableInterface`** (`app/Modules/Common/Contracts/CategorizableInterface.php`):
    - Implemented by: `Page` (optional), and future `Article`, `KnowledgeBaseDoc`.
    - Defines a `MorphToMany` relationship to Category models.
 
-3. **[TaggableInterface](file:///c:/Users/dipak.kavathe/Documents/GitHub/ledgergenie-laravel/app/Modules/Common/Contracts/TaggableInterface.php)**:
+3. **`TaggableInterface`** (`app/Modules/Common/Contracts/TaggableInterface.php`):
    - Implemented by: `Page` (optional), and future `Article`.
    - Defines a `MorphToMany` relationship to Tag models.
 

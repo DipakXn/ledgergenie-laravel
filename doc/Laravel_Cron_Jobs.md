@@ -5,7 +5,12 @@ This document contains important Laravel commands for the LedgerGenie project, i
 > **Project paths**
 >
 > Staging: `/home/ledgergenie/ledgergenie-staging`  
-> Production: Update the commands with the correct production project path.
+> Production: `/home/ledgergenie/ledgergenie`  
+> Replace the staging path below when you run the same command on production.
+
+The only application schedule is `queue:monitor` (see `routes/console.php`). Sitemap, robots, and scheduled page visibility are resolved on each request. Calendly imports happen during `POST /book-demo/calendly/` and do not need their own cron.
+
+The database queue delivers Contact, Sign In, Free Trial, Enterprise sales, and Book Demo notification emails. A worker must be running or those messages stay in `jobs`. Dynamic SMTP, when enabled in the admin panel, is applied when each queued job starts.
 
 ---
 
@@ -199,7 +204,7 @@ Run every minute:
 * * * * * cd /home/ledgergenie/ledgergenie-staging && /usr/local/bin/ea-php84 artisan schedule:run >> /dev/null 2>&1
 ```
 
-Laravel will internally determine which scheduled tasks need to run.
+Laravel will internally determine which scheduled tasks need to run. Today that is `queue:monitor` once per minute.
 
 ---
 
