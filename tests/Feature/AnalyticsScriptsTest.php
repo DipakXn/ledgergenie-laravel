@@ -64,6 +64,26 @@ class AnalyticsScriptsTest extends TestCase
         $this->assertTrue(strpos($html, 'custom-body-probe') < strrpos($html, '</body>'));
     }
 
+    public function test_blocking_custom_head_scripts_are_injected_after_load(): void
+    {
+        WebsiteSetting::set(
+            'custom_head_code',
+            '<script id="cookieyes" type="text/javascript" src="https://cdn-cookieyes.com/client_data/example/script.js"></script>',
+            'analytics'
+        );
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee(
+            '<script id="cookieyes" type="text/javascript" src="https://cdn-cookieyes.com/client_data/example/script.js"></script>',
+            false
+        );
+        $response->assertSee('window.addEventListener("load",function()', false);
+        $response->assertSee('https://cdn-cookieyes.com/client_data/example/script.js', false);
+        $response->assertSee('s.id="cookieyes"', false);
+    }
+
     public function test_website_settings_can_save_analytics_fields(): void
     {
         $user = User::factory()->create(['role' => 'super_admin']);

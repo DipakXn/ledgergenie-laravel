@@ -106,9 +106,7 @@ function bookDemoModal() {
             if (!this.calendlyUrl) {
                 this.calendlyReady = true;
                 this.calendlyError = 'Scheduling is temporarily unavailable. Please try again later.';
-                return;
             }
-            this.mountCalendly();
         },
 
         openModal() {

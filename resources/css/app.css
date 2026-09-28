@@ -19,6 +19,16 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Arial metrics matched to Inter so the swap does not shift text. */
+@font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial');
+    size-adjust: 107.64%;
+    ascent-override: 90.49%;
+    descent-override: 22.56%;
+    line-gap-override: 0%;
+}
+
 /* ============================================================
    LedgerGenie Design System — Tailwind v4 CSS-first config
    ============================================================ */
@@ -42,8 +52,8 @@
     --color-muted-light: #94A3B8;
 
     /* Typography */
-    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
 
     /* Border Radius */
     --radius-lg: 0.75rem;
@@ -118,7 +128,9 @@ body {
     gap: 0.5rem;
     font-weight: 600;
     border-radius: 0.625rem;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 0.2s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
     text-decoration: none;
     white-space: nowrap;
@@ -404,6 +416,7 @@ body {
 
 .animate-float {
     animation: float 4s ease-in-out infinite;
+    will-change: transform;
 }
 
 .animate-pulse-slow {

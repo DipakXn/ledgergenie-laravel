@@ -193,9 +193,10 @@ Alpine.data('stickyHeader', () => ({
         this.hero = document.getElementById('site-hero');
         this.hasHero = Boolean(this.hero);
         this._scrollTicking = false;
+        this.measureHero();
         this.handleScroll();
 
-        const onScrollOrResize = () => {
+        window.addEventListener('scroll', () => {
             if (this._scrollTicking) {
                 return;
             }
@@ -205,10 +206,17 @@ Alpine.data('stickyHeader', () => ({
                 this.handleScroll();
                 this._scrollTicking = false;
             });
-        };
+        }, { passive: true });
 
-        window.addEventListener('scroll', onScrollOrResize, { passive: true });
-        window.addEventListener('resize', onScrollOrResize, { passive: true });
+        window.addEventListener('resize', () => {
+            this.measureHero();
+            this.handleScroll();
+        }, { passive: true });
+    },
+
+    measureHero() {
+        this._headerHeight = this.$el.offsetHeight || 80;
+        this._heroBottom = this.hero ? this.hero.offsetTop + this.hero.offsetHeight : 0;
     },
 
     handleScroll() {
@@ -217,8 +225,7 @@ Alpine.data('stickyHeader', () => ({
             return;
         }
 
-        const headerHeight = this.$el.offsetHeight || 80;
-        this.scrolled = this.hero.getBoundingClientRect().bottom <= headerHeight;
+        this.scrolled = window.scrollY + this._headerHeight >= this._heroBottom;
     },
 }));
 

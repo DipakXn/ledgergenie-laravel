@@ -11,6 +11,39 @@
     $bingVerification = trim((string) setting('bing_site_verification', ''));
     $customHead = trim((string) setting('custom_head_code', ''));
     $customBodyEnd = trim((string) setting('custom_body_end_code', ''));
+
+    // Parser-blocking third-party tags in custom head (CookieYes) hold up first paint.
+    // Keep the same src and id, but inject them after the load event.
+    if ($customHead !== '') {
+        $deferredCustomHead = preg_replace_callback(
+            '/<script\b([^>]*?)\bsrc\s*=\s*([\'"])(.*?)\2([^>]*)>\s*<\/script>/is',
+            static function (array $matches): string {
+                $attrs = $matches[1] . $matches[4];
+
+                if (preg_match('/\b(?:async|defer)\b/i', $attrs)) {
+                    return $matches[0];
+                }
+
+                $id = '';
+                if (preg_match('/\bid\s*=\s*([\'"])(.*?)\1/i', $attrs, $idMatch)) {
+                    $id = $idMatch[2];
+                }
+
+                $flags = JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+                $srcJson = json_encode($matches[3], $flags);
+                $idJson = json_encode($id, $flags);
+                $idLine = $id !== '' ? 's.id=' . $idJson . ';' : '';
+
+                return '<script>window.addEventListener("load",function(){var s=document.createElement("script");s.src='
+                    . $srcJson . ';s.async=true;' . $idLine . 'document.body.appendChild(s);});</script>';
+            },
+            $customHead
+        );
+
+        if (is_string($deferredCustomHead)) {
+            $customHead = $deferredCustomHead;
+        }
+    }
 @endphp
 
 @if($position === 'head')

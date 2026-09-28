@@ -40,9 +40,9 @@
         </svg>
     </div>
 
-    {{-- Soft ambient glows --}}
-    <div class="absolute top-0 -left-20 w-[550px] h-[550px] bg-[#4caf50]/10 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute top-0 -right-20 w-[550px] h-[550px] bg-indigo-400/15 rounded-full blur-[130px] pointer-events-none" aria-hidden="true"></div>
+    {{-- Soft ambient glows. Gradients stand in for large blurs so the hero can paint faster. --}}
+    <div class="absolute top-0 -left-20 w-[550px] h-[550px] rounded-full pointer-events-none bg-[radial-gradient(circle,rgba(76,175,80,0.22)_0%,rgba(76,175,80,0)_68%)]" aria-hidden="true"></div>
+    <div class="absolute top-0 -right-20 w-[550px] h-[550px] rounded-full pointer-events-none bg-[radial-gradient(circle,rgba(129,140,248,0.28)_0%,rgba(129,140,248,0)_68%)]" aria-hidden="true"></div>
 
     {{-- 4. Clean Glassmorphic Floating Icon Cards --}}
     {{-- Left Chart Card --}}
@@ -97,7 +97,7 @@
                     variant="secondary"
                     size="lg"
                     @click="$dispatch('open-book-demo-modal')"
-                    class="w-full sm:w-auto bg-[#4caf50] hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/35 hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold border-0"
+                    class="w-full sm:w-auto bg-[#4caf50] hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/35 hover:-translate-y-0.5 transition-[color,background-color,border-color,box-shadow,transform,opacity] text-base py-4 px-9 font-bold border-0"
                 >
                     Book Free Demo →
                 </x-ui.button>
@@ -107,7 +107,7 @@
                     variant="outline-white"
                     size="lg"
                     @click="$dispatch('open-sign-in-modal')"
-                    class="w-full sm:w-auto hover:-translate-y-0.5 transition-all text-base py-4 px-9 font-bold"
+                    class="w-full sm:w-auto hover:-translate-y-0.5 transition-[color,background-color,border-color,box-shadow,transform,opacity] text-base py-4 px-9 font-bold"
                 >
                     Start Your Project →
                 </x-ui.button>
@@ -165,11 +165,11 @@
             </div>
 
             {{-- Dedicated Spotlight Glow behind the Dashboard --}}
-            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-tr from-[#2e2e80]/20 via-indigo-300/30 to-[#4caf50]/20 rounded-full blur-[100px] pointer-events-none"></div>
+            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-[850px] h-[450px] rounded-full pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(129,140,248,0.34)_0%,rgba(76,175,80,0.16)_46%,transparent_72%)]"></div>
 
             {{-- Multi-layered Backdrop Frame Glow & Shadow Platform for High-Contrast Visibility --}}
-            <div class="absolute -inset-4 bg-gradient-to-r from-[#2e2e80]/25 via-emerald-400/25 to-indigo-500/25 rounded-[3rem] blur-2xl opacity-75 pointer-events-none"></div>
-            <div class="absolute inset-x-12 bottom-2 h-16 bg-slate-900/20 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -inset-4 rounded-[3rem] opacity-75 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(46,46,128,0.2),rgba(52,211,153,0.14)_48%,transparent_74%)]"></div>
+            <div class="absolute inset-x-12 bottom-2 h-16 rounded-full pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(15,23,42,0.22),transparent_70%)]"></div>
 
             {{-- Laptop Frame & Dashboard Screenshot Container --}}
             <div class="relative z-10 flex justify-center items-center">
@@ -196,10 +196,10 @@
                         alt="Ledger Genie Partner Dashboard on Laptop"
                         width="1280"
                         height="637"
-                        class="w-full h-auto max-w-full drop-shadow-[0_25px_35px_rgba(15,23,42,0.25)] object-contain filter"
+                        class="w-full h-auto max-w-full object-contain shadow-[0_25px_35px_rgba(15,23,42,0.18)]"
                         loading="eager"
                         fetchpriority="high"
-                        decoding="async"
+                        decoding="sync"
                     >
                 </picture>
             </div>

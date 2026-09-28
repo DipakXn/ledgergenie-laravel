@@ -7,7 +7,7 @@
 @endphp
 <header
     x-data="stickyHeader"
-    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300 ease-in-out {{ $startsOverHero ? 'lg-navy-gradient border-transparent' : 'site-header--solid bg-white border-gray-200/80' }}"
+    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-[background-color,border-color,box-shadow,color] duration-300 ease-in-out {{ $startsOverHero ? 'lg-navy-gradient border-transparent' : 'site-header--solid bg-white border-gray-200/80' }}"
     :class="{
         'site-header--over-hero lg-navy-gradient border-transparent': isOverHero && ! $store.productMenu.open,
         'site-header--product-open lg-navy-gradient border-transparent': $store.productMenu.open,
