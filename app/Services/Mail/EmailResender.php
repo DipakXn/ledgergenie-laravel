@@ -83,7 +83,7 @@ class EmailResender
             return $this->recipients->admin(\App\Enums\NotificationKey::Contact);
         }
 
-        if ($mailable instanceof SignInRequestNotification || $mailable instanceof \App\Mail\EnterpriseSalesRequestNotification) {
+        if ($mailable instanceof SignInRequestNotification) {
             return $this->recipients->admin(\App\Enums\NotificationKey::SignIn);
         }
 

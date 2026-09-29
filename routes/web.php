@@ -35,7 +35,6 @@ Route::middleware('throttle:30,1')->group(function () {
 Route::middleware('throttle:5,1')->group(function () {
     Route::post('/contact-us/', [ContactController::class, 'store'])->name('contact.store');
     Route::post('/sign-in/', [SignInController::class, 'store'])->name('sign-in.store');
-    Route::post('/sign-in/enterprise/', [SignInController::class, 'storeEnterprise'])->name('sign-in.enterprise');
     Route::post('/book-demo/', [BookDemoController::class, 'store'])->name('book-demo.store');
     Route::post('/book-demo/calendly/', [BookDemoController::class, 'storeFromCalendly'])->name('book-demo.calendly');
 });

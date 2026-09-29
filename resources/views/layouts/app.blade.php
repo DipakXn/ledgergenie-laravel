@@ -1,8 +1,15 @@
+@php
+    // Some HTTP errors are raised before the web middleware shares $errors.
+    // Modals in this layout use @error, which expects that bag to exist.
+    if (! view()->shared('errors') instanceof \Illuminate\Support\ViewErrorBag) {
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag);
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="{{ setting('seo_default_language', str_replace('_', '-', app()->getLocale())) }}" prefix="og: https://ogp.me/ns#" class="scroll-smooth">
 <head>
-    {{-- Centralized Hierarchical SEO Metadata --}}
-    <x-seo-head :seoable="$page ?? null" />
+    {{-- Centralized Hierarchical SEO Metadata. Error views may pass $errorSeoOverrides. --}}
+    <x-seo-head :seoable="$page ?? null" :overrides="$errorSeoOverrides ?? []" />
 
     {{-- Analytics, verification, GTM/GA, and custom <head> scripts --}}
     <x-layout.analytics-scripts position="head" />
@@ -63,9 +70,6 @@
 
     {{-- Free Trial Modal --}}
     <x-layout.free-trial-modal />
-
-    {{-- Enterprise Sales Modal --}}
-    <x-layout.enterprise-sales-modal />
 
     {{-- Book a Demo Modal --}}
     <x-layout.book-demo-modal />

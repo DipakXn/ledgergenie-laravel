@@ -474,7 +474,7 @@ function freeTrialModal() {
             document.body.style.overflow = 'hidden';
 
             if (detail && typeof detail === 'object' && detail.userType) {
-                this.form.userType = detail.userType;
+                    this.form.userType = detail.userType;
             }
         },
 

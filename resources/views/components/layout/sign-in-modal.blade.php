@@ -373,7 +373,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </template>
-                            <span x-text="loading ? (redirecting ? 'Redirecting to checkout...' : 'Continuing...') : 'Continue to Checkout'"></span>
+                            <span x-text="submitButtonLabel"></span>
                         </button>
                     </div>
 
@@ -391,9 +391,7 @@
                         Thank You!
                     </h3>
 
-                    <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
-                        Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!
-                    </p>
+                    <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed" x-text="successMessage"></p>
 
                     <div class="bg-indigo-50/40 border border-indigo-200/80 rounded-2xl p-4 text-left text-xs text-gray-700 space-y-2 max-w-md mx-auto">
                         <div class="flex justify-between">
@@ -434,6 +432,8 @@ function signInModal() {
         cpaPlans: [],
         businessPlans: [],
         plansLoading: false,
+        successMessage: 'Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!',
+        enterprisePlanCode: @json(config('ledgergenie.enterprise_plan_code', 'biz_enterprise')),
 
         form: {
             region: '',
@@ -457,6 +457,22 @@ function signInModal() {
                    this.form.plan.trim() !== '';
         },
 
+        get isEnterprisePlan() {
+            return this.form.plan === this.enterprisePlanCode;
+        },
+
+        get submitButtonLabel() {
+            if (this.loading) {
+                if (this.redirecting) {
+                    return 'Redirecting to checkout...';
+                }
+
+                return this.isEnterprisePlan ? 'Submitting...' : 'Continuing...';
+            }
+
+            return this.isEnterprisePlan ? 'Submit' : 'Continue to Checkout';
+        },
+
         get canSubmit() {
             const baseReady = this.form.region.trim() !== '' &&
                    this.form.userType.trim() !== '' &&
@@ -466,7 +482,18 @@ function signInModal() {
                    this.form.company.trim() !== '' &&
                    this.form.consent === true;
 
-            return baseReady;
+            if (! baseReady) {
+                return false;
+            }
+
+            if (this.isEnterprisePlan) {
+                const hiddenPhone = document.getElementById('modal_phone');
+                const phoneVal = hiddenPhone ? hiddenPhone.value.trim() : this.form.phone.trim();
+
+                return phoneVal !== '';
+            }
+
+            return true;
         },
 
         mapPlanOptions(plans) {
@@ -583,6 +610,7 @@ function signInModal() {
             this.redirecting = false;
             this.serverError = '';
             this.errors = {};
+            this.successMessage = 'Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!';
             this.form = {
                 region: '',
                 userType: 'CPA',
@@ -634,6 +662,12 @@ function signInModal() {
                 if (response.ok && data.success && data.redirect_url) {
                     this.redirecting = true;
                     window.location.href = data.redirect_url;
+                    return;
+                }
+
+                if (response.ok && data.success && ! data.redirect_url) {
+                    this.successMessage = data.message || this.successMessage;
+                    this.step = 'success';
                     return;
                 }
 

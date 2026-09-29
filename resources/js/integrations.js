@@ -218,10 +218,10 @@ export function observePhoneInputs() {
         }
     });
 
-    ['open-sign-in-modal', 'open-free-trial-modal', 'open-enterprise-sales-modal', 'open-book-demo-modal'].forEach((eventName) => {
+    ['open-sign-in-modal', 'open-free-trial-modal', 'open-book-demo-modal'].forEach((eventName) => {
         window.addEventListener(eventName, () => {
             init(document);
-            if (eventName === 'open-book-demo-modal' || eventName === 'open-enterprise-sales-modal') {
+            if (eventName === 'open-book-demo-modal') {
                 loadRecaptcha();
             }
         });

@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\NotificationKey;
-use App\Http\Requests\StoreEnterpriseSalesRequest;
 use App\Http\Requests\StoreSignInRequest;
-use App\Mail\EnterpriseSalesRequestNotification;
 use App\Mail\SignInRequestNotification;
 use App\Models\SignInRequest;
 use App\Services\LedgerGenie\LedgerGenieApiService;
@@ -81,6 +79,10 @@ class SignInController extends Controller
             ], 500);
         }
 
+        if ($this->ledgerGenieApi->isEnterprisePlanCode($planCode)) {
+            return $this->completeEnterpriseInquiry($signInRequest, $validated, $startTrial);
+        }
+
         $apiPayload = $this->buildSignupPayload($validated);
         $apiResult = $this->ledgerGenieApi->signup($userType, $apiPayload);
         $outcome = $this->describeApiOutcome($apiResult, $startTrial);
@@ -153,56 +155,72 @@ class SignInController extends Controller
     }
 
     /**
-     * Store an Enterprise sales inquiry locally without LedgerGenie signup/checkout.
+     * @param  array<string, mixed>  $validated
      */
-    public function storeEnterprise(StoreEnterpriseSalesRequest $request): JsonResponse
+    protected function completeEnterpriseInquiry(SignInRequest $signInRequest, array $validated, bool $startTrial): JsonResponse
     {
-        $validated = $request->validated();
+        $apiPayload = $this->buildEnterpriseInquiryPayload($validated);
+        $apiResult = $this->ledgerGenieApi->enterpriseInquiry($apiPayload);
+        $outcome = array_merge($this->describeApiOutcome($apiResult, $startTrial), [
+            'enterprise_inquiry' => true,
+        ]);
 
-        try {
-            $signInRequest = SignInRequest::create([
-                'region'     => '',
-                'user_type'  => 'Business',
-                'plan'       => config('ledgergenie.enterprise_plan_code', 'biz_enterprise'),
-                'name'       => $validated['name'],
-                'email'      => $validated['email'],
-                'company'    => $validated['company'],
-                'phone'      => $validated['phone'] ?? null,
-                'message'    => $validated['message'],
-                'ip_address' => $request->ip(),
-            ]);
-        } catch (Throwable $e) {
-            Log::error('Enterprise sales SignInRequest create failed', [
-                'error' => $e->getMessage(),
-            ]);
+        $this->sendAdminNotification($signInRequest, $outcome);
 
+        if ($apiResult->successful) {
             return response()->json([
-                'success' => false,
-                'message' => 'Unable to submit your request right now. Please try again shortly.',
-            ], 500);
+                'success' => true,
+                'message' => $apiResult->successMessage() ?? 'Thank you. Our sales team will contact you shortly.',
+            ]);
         }
 
-        $this->sendEnterpriseSalesNotification($signInRequest);
+        $status = match (true) {
+            $apiResult->httpStatus === 409 => 409,
+            $apiResult->httpStatus === 429 => 429,
+            in_array($apiResult->httpStatus, [502, 503], true) => 503,
+            $apiResult->httpStatus === 422 => 422,
+            default => 502,
+        };
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Thank you. Our sales team will review your requirements and contact you shortly.',
-        ]);
+        $response = [
+            'success' => false,
+            'message' => $this->mapApiErrorMessage($apiResult),
+        ];
+
+        if ($apiResult->errorField !== null) {
+            $field = $this->mapApiFieldToFormField($apiResult->errorField);
+            $response['errors'] = [
+                $field => [$apiResult->errorMessage ?? 'Please check this field.'],
+            ];
+        }
+
+        return response()->json($response, $status);
     }
 
-    protected function sendEnterpriseSalesNotification(SignInRequest $signInRequest): void
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function buildEnterpriseInquiryPayload(array $validated): array
     {
-        try {
-            app(OutboundMail::class)->send(
-                app(NotificationRecipientResolver::class)->admin(NotificationKey::SignIn),
-                new EnterpriseSalesRequestNotification($signInRequest)
-            );
-        } catch (Throwable $e) {
-            Log::error('EnterpriseSalesRequestNotification mail failed', [
-                'sign_in_request_id' => $signInRequest->id,
-                'error'              => app(MailErrorSanitizer::class)->sanitize($e),
-            ]);
+        $payload = [
+            'full_name'       => $validated['name'],
+            'business_email'  => $validated['email'],
+            'company_name'    => $validated['company'],
+            'contact_number'  => $validated['phone'],
+        ];
+
+        $regionCode = RegionCodeMapper::toRegionCode($validated['region']);
+
+        if ($regionCode !== null) {
+            $payload['region_code'] = $regionCode;
         }
+
+        if (! empty($validated['message'])) {
+            $payload['message'] = $validated['message'];
+        }
+
+        return $payload;
     }
 
     /**
@@ -285,6 +303,8 @@ class SignInController extends Controller
             'trial_not_eligible' => 'This email has already used a free trial. Please choose a paid plan to continue.',
             'active_subscription' => 'This email already has an active subscription.',
             'owner_type_mismatch' => 'This email is registered under a different account type. Please sign in to continue.',
+            'email_already_exists' => 'An account with this email already exists.',
+            'company_name_exists' => 'A company with this name already exists. Please use a different company name.',
             default => match ($result->httpStatus) {
                 429 => 'Too many requests. Please try again shortly.',
                 502, 503 => 'The service is temporarily unavailable. Please retry, and contact support if the problem persists.',

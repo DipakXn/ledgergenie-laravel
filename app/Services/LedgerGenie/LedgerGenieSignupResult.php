@@ -24,4 +24,15 @@ class LedgerGenieSignupResult
     {
         return is_array($this->data) ? ($this->data['session_id'] ?? null) : null;
     }
+
+    public function successMessage(): ?string
+    {
+        if (! is_array($this->data)) {
+            return null;
+        }
+
+        $message = $this->data['message'] ?? null;
+
+        return is_string($message) && $message !== '' ? $message : null;
+    }
 }
