@@ -33,7 +33,7 @@
             x-transition:leave="transition ease-in duration-200"
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
-            class="relative w-full max-w-2xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
+            class="relative w-full max-w-xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
         >
             {{-- Modal Header --}}
             <div class="bg-gradient-to-br from-[#2e2e80] via-[#242468] to-[#1f1f59] px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden">
