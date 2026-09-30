@@ -177,8 +177,14 @@ export async function initPhoneInputs(root = document) {
             }
         });
 
-        input.addEventListener('change', updateHiddenValue);
-        input.addEventListener('countrychange', updateHiddenValue);
+        input.addEventListener('change', () => {
+            updateHiddenValue();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        input.addEventListener('countrychange', () => {
+            updateHiddenValue();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
 
         if (hiddenInput && hiddenInput.value) {
             iti.setNumber(hiddenInput.value);

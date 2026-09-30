@@ -304,8 +304,9 @@
                                 id="modal_phone"
                                 label="Contact Number"
                                 placeholder="000-000-0000"
-                                x-on:input="clearError('phone')"
-                                x-on:change="clearError('phone')"
+                                x-on:input="syncPhoneFromInput(); clearError('phone')"
+                                x-on:change="syncPhoneFromInput(); clearError('phone')"
+                                x-on:countrychange="syncPhoneFromInput(); clearError('phone')"
                             />
                             <template x-if="errors.phone">
                                 <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.phone[0]"></p>
@@ -487,13 +488,15 @@ function signInModal() {
             }
 
             if (this.isEnterprisePlan) {
-                const hiddenPhone = document.getElementById('modal_phone');
-                const phoneVal = hiddenPhone ? hiddenPhone.value.trim() : this.form.phone.trim();
-
-                return phoneVal !== '';
+                return this.form.phone.trim() !== '';
             }
 
             return true;
+        },
+
+        syncPhoneFromInput() {
+            const hiddenPhone = document.getElementById('modal_phone');
+            this.form.phone = hiddenPhone ? hiddenPhone.value.trim() : '';
         },
 
         mapPlanOptions(plans) {
@@ -594,6 +597,9 @@ function signInModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
+                this.$nextTick(() => {
+                    this.syncPhoneFromInput();
+                });
             }
         },
 
