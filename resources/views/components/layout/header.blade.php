@@ -3,7 +3,7 @@
      Props: none (reads global state from Alpine store)
      ============================================================ --}}
 @php
-    $startsOverHero = request()->routeIs('home');
+    $startsOverHero = request()->routeIs('home') || in_array(request()->path(), ['/', ''], true);
 @endphp
 <header
     x-data="stickyHeader"

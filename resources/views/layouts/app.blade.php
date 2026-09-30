@@ -4,6 +4,9 @@
     if (! view()->shared('errors') instanceof \Illuminate\Support\ViewErrorBag) {
         view()->share('errors', new \Illuminate\Support\ViewErrorBag);
     }
+
+    // Local subdirectory requests can match the catch-all page route while path() is still "/".
+    $isHome = request()->routeIs('home') || in_array(request()->path(), ['/', ''], true);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ setting('seo_default_language', str_replace('_', '-', app()->getLocale())) }}" prefix="og: https://ogp.me/ns#" class="scroll-smooth">
@@ -18,16 +21,24 @@
     <link rel="preload" href="{{ asset('fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
 
     {{-- Preload the homepage LCP image only on viewports that actually render it --}}
-    @if(request()->routeIs('home'))
+    @if($isHome)
         <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" type="image/webp" media="(min-width: 640px)" fetchpriority="high">
     @endif
 
     {{-- Page-specific head content --}}
     @stack('head')
 
-    {{-- Vite Assets: global CSS/JS plus optional page-specific CSS --}}
+    @if($isHome)
+        <x-layout.critical-css />
+    @endif
+
+    {{-- Vite Assets: global CSS/JS plus optional page-specific CSS.
+         Homepage CSS is linked below without blocking first paint. --}}
     @php
-        $viteAssets = ['resources/css/app.css', 'resources/js/app.js'];
+        $deferAppCss = $isHome && ! is_file(public_path('hot'));
+        $viteAssets = $deferAppCss
+            ? ['resources/js/app.js']
+            : ['resources/css/app.css', 'resources/js/app.js'];
         $cssKeys = [];
 
         if (isset($page) && is_object($page) && is_string($page->template ?? null) && preg_match('/^[a-z0-9_-]+$/i', $page->template)) {
@@ -47,6 +58,12 @@
         }
     @endphp
     @vite($viteAssets)
+
+    @if($deferAppCss)
+        <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}" as="style">
+        <link rel="stylesheet" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}" media="print" onload="this.media='all'">
+        <noscript><link rel="stylesheet" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}"></noscript>
+    @endif
 
     <x-layout.analytics-scripts position="head-end" />
 </head>

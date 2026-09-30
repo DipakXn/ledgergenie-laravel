@@ -140,7 +140,8 @@
         <div class="hidden sm:block max-w-5xl lg:max-w-6xl mx-auto relative mt-5 lg:mt-6 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
             
             {{-- Floating UI Badges for Premium SaaS Aesthetic --}}
-            <div class="hidden lg:flex absolute -top-6 -left-8 z-30 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 items-center gap-3.5 animate-float pointer-events-none">
+            <div class="hidden lg:flex absolute -top-6 -left-8 z-30 animate-float pointer-events-none">
+                <div class="bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 flex items-center gap-3.5">
                 <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#4caf50] flex items-center justify-center shrink-0 border border-emerald-100">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
@@ -150,9 +151,11 @@
                     <p class="text-xs font-bold text-slate-900">80% Less Manual Work</p>
                     <p class="text-[11px] text-slate-500 font-medium">AI-Powered Automation</p>
                 </div>
+                </div>
             </div>
 
-            <div class="hidden lg:flex absolute top-12 -right-8 z-30 bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 items-center gap-3.5 animate-float delay-300 pointer-events-none">
+            <div class="hidden lg:flex absolute top-12 -right-8 z-30 animate-float delay-300 pointer-events-none">
+                <div class="bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-xl rounded-2xl p-4 flex items-center gap-3.5">
                 <div class="w-11 h-11 rounded-xl bg-indigo-50 text-[#2e2e80] flex items-center justify-center shrink-0 border border-indigo-100">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -161,6 +164,7 @@
                 <div>
                     <p class="text-xs font-bold text-slate-900">2-Way Live Sync</p>
                     <p class="text-[11px] text-emerald-600 font-semibold">QuickBooks Connected</p>
+                </div>
                 </div>
             </div>
 
@@ -174,10 +178,11 @@
             {{-- Laptop Frame & Dashboard Screenshot Container --}}
             <div class="relative z-10 flex justify-center items-center">
                 <picture>
+                    {{-- Below 640px the mockup is hidden. A data URI avoids requesting the desktop file. --}}
                     <source
                         media="(max-width: 639px)"
-                        srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-mobile.webp') }}"
-                        type="image/webp"
+                        srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAICTAEAOw=="
+                        type="image/gif"
                     >
                     <source
                         media="(min-width: 640px) and (max-width: 1023px)"
@@ -192,14 +197,14 @@
                         type="image/webp"
                     >
                     <img
-                        src="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}"
+                        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAICTAEAOw=="
                         alt="Ledger Genie Partner Dashboard on Laptop"
                         width="1280"
                         height="637"
                         class="w-full h-auto max-w-full object-contain shadow-[0_25px_35px_rgba(15,23,42,0.18)]"
                         loading="eager"
                         fetchpriority="high"
-                        decoding="sync"
+                        decoding="async"
                     >
                 </picture>
             </div>

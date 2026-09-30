@@ -180,6 +180,25 @@ Alpine.data('productSectionNav', () => ({
     },
 }));
 
+// Read once, before Alpine writes header classes. A layout read after those
+// writes is the forced reflow PageSpeed attributes to this bundle.
+function readStickyHeaderMetrics() {
+    const header = document.querySelector('.site-header');
+    const hero = document.getElementById('site-hero');
+    const headerHeight = header?.offsetHeight || 80;
+    const heroBottom = hero ? hero.offsetTop + hero.offsetHeight : 0;
+
+    return {
+        hero,
+        hasHero: Boolean(hero),
+        headerHeight,
+        heroBottom,
+        scrolled: hero ? window.scrollY + headerHeight >= heroBottom : true,
+    };
+}
+
+const stickyHeaderMetrics = readStickyHeaderMetrics();
+
 // Header scroll effect: navy over the hero, white once the hero is left
 Alpine.data('stickyHeader', () => ({
     scrolled: false,
@@ -190,11 +209,12 @@ Alpine.data('stickyHeader', () => ({
     },
 
     init() {
-        this.hero = document.getElementById('site-hero');
-        this.hasHero = Boolean(this.hero);
+        this.hero = stickyHeaderMetrics.hero;
+        this.hasHero = stickyHeaderMetrics.hasHero;
+        this._headerHeight = stickyHeaderMetrics.headerHeight;
+        this._heroBottom = stickyHeaderMetrics.heroBottom;
+        this.scrolled = stickyHeaderMetrics.scrolled;
         this._scrollTicking = false;
-        this.measureHero();
-        this.handleScroll();
 
         window.addEventListener('scroll', () => {
             if (this._scrollTicking) {
@@ -209,8 +229,16 @@ Alpine.data('stickyHeader', () => ({
         }, { passive: true });
 
         window.addEventListener('resize', () => {
-            this.measureHero();
-            this.handleScroll();
+            if (this._scrollTicking) {
+                return;
+            }
+
+            this._scrollTicking = true;
+            requestAnimationFrame(() => {
+                this.measureHero();
+                this.handleScroll();
+                this._scrollTicking = false;
+            });
         }, { passive: true });
     },
 

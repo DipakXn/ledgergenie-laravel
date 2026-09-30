@@ -114,11 +114,11 @@
                                 </svg>
                             </div>
 
-                            <div class="absolute left-1/2 top-[55%] flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white shadow-md">
+                            <!-- <div class="absolute left-1/2 top-[55%] flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white shadow-md">
                                 <svg class="ml-0.5 h-4 w-4 text-brand-blue" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M8 5v14l11-7L8 5z"/>
                                 </svg>
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                 </div>

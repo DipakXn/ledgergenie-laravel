@@ -39,16 +39,17 @@ class AppServiceProvider extends ServiceProvider
     {
         date_default_timezone_set(config('app.timezone'));
 
-        // CSS stays preloaded. JS chunks are discovered from the module graph so they
-        // do not compete with the stylesheet, font, and hero image.
+        // Keep heavy JS chunks off the preload scanner. Alpine is the one exception:
+        // the entry module imports it, so preloading it removes a network round trip.
         Vite::usePreloadTagAttributes(function (string $src, string $url) {
             $path = parse_url($url, PHP_URL_PATH) ?: $src;
 
-            if (str_ends_with($path, '.js')) {
+            if (str_ends_with(strtolower($path), '.js') && ! str_contains(strtolower($path), 'alpine')) {
                 return false;
             }
 
             return [];
         });
+
     }
 }
