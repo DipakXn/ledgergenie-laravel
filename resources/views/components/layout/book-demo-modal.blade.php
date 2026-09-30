@@ -56,9 +56,9 @@
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/20 text-white border border-white/30 mb-0.5">
                                 Live Walkthrough
                             </span>
-                            <h2 id="demo-modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+                            <p id="demo-modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
                                 Schedule Your Demo
-                            </h2>
+                            </p>
                         </div>
                     </div>
                     <p class="mt-2 text-xs sm:text-sm text-white/90 leading-relaxed max-w-lg">

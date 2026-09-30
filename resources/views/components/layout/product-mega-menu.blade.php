@@ -74,9 +74,9 @@
                             See it in action
                         </span>
 
-                        <h3 class="text-xl font-bold leading-tight text-white lg:text-[1.35rem]">
+                        <p class="text-xl font-bold leading-tight text-white lg:text-[1.35rem]">
                             See LedgerGenie in action
-                        </h3>
+                        </p>
 
                         <p class="mt-2 max-w-[240px] text-sm leading-relaxed text-blue-100/90">
                             Book a 15-minute walkthrough with our team and get your questions answered live.

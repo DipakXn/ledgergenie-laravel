@@ -64,9 +64,9 @@
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/15 text-white border border-white/20 mb-0.5">
                                 Project Kickoff
                             </span>
-                            <h2 id="modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+                            <p id="modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
                                 Start Your Project
-                            </h2>
+                            </p>
                         </div>
                     </div>
                     <p class="mt-2 text-xs sm:text-sm text-white/90 leading-relaxed max-w-lg">
@@ -388,9 +388,9 @@
                         </svg>
                     </div>
 
-                    <h3 class="text-2xl font-extrabold text-gray-900 font-display">
+                    <p class="text-2xl font-extrabold text-gray-900 font-display">
                         Thank You!
-                    </h3>
+                    </p>
 
                     <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed" x-text="successMessage"></p>
 

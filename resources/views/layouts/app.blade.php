@@ -65,22 +65,18 @@
     {{-- Mobile Menu --}}
     <x-layout.mobile-menu />
 
-    {{-- Paid Signup Modal --}}
-    <x-layout.sign-in-modal />
-
-    {{-- Free Trial Modal --}}
-    <x-layout.free-trial-modal />
-
-    {{-- Book a Demo Modal --}}
-    <x-layout.book-demo-modal />
-
-    {{-- Main Content --}}
+    {{-- Main Content. Page H1 must be the first heading in document order. --}}
     <main id="main-content" class="flex-grow flex flex-col">
         @yield('content')
     </main>
 
     {{-- Footer --}}
     <x-layout.footer />
+
+    {{-- Dialogs render after page content so their titles cannot precede the page H1. --}}
+    <x-layout.sign-in-modal />
+    <x-layout.free-trial-modal />
+    <x-layout.book-demo-modal />
 
     {{-- Page-specific scripts --}}
     @stack('scripts')
