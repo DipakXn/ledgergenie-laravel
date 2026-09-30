@@ -1,0 +1,24 @@
+{
+    "name": "Ledger Genie",
+    "short_name": "Ledger Genie",
+    "description": "AI-powered bookkeeping and accounting automation for CPA firms and SMBs.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#2e2e80",
+    "icons": [
+        {
+            "src": "images/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "images/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

@@ -452,11 +452,16 @@ for dir in css js fonts; do
   fi
 done
 
-for file in robots.txt favicon.ico favicon-16.png favicon-32.png; do
+for file in robots.txt favicon.ico favicon.svg favicon-16.png favicon-32.png favicon-96x96.png site.webmanifest; do
   if [[ -f "$REPO_DIR/public/$file" ]]; then
     /bin/cp -f "$REPO_DIR/public/$file" "$PUBLIC_DIR/$file"
   fi
 done
+
+if [[ -d "$REPO_DIR/public/images" ]]; then
+  mkdir -p "$PUBLIC_DIR/images"
+  "$RSYNC" -a "$REPO_DIR/public/images/" "$PUBLIC_DIR/images/"
+fi
 
 mkdir -p \
   "$APP_DIR/storage/app/public" \

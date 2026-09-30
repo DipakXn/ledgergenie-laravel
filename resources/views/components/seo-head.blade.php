@@ -84,12 +84,14 @@
 <meta name="twitter:data2" content="{{ $seoData->twitterData2 }}">
 @endif
 
-{{-- Small favicons. The uploaded brand file is a large PNG and is not used as the tab icon. --}}
+{{-- Favicon, Apple touch icon, and web app manifest. Artwork is the LedgerGenie mark. --}}
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon-96x96.png') }}">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16.png') }}">
-@if(!empty($seoData->appleTouchIconUrl))
-<link rel="apple-touch-icon" sizes="180x180" href="{{ $seoData->appleTouchIconUrl }}">
-@endif
+<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
 {{-- Global Organization JSON-LD Schema --}}
 <script type="application/ld+json">
