@@ -137,7 +137,7 @@
         </div>
 
         {{-- 6. Large Centered Product / Dashboard Mockup --}}
-        <div class="hidden sm:block max-w-5xl lg:max-w-6xl mx-auto relative mt-5 lg:mt-6 -mb-28 sm:-mb-36 lg:-mb-44 z-20">
+        <div class="hero-shot">
             
             {{-- Floating UI Badges for Premium SaaS Aesthetic --}}
             <div class="hidden lg:flex absolute -top-6 -left-8 z-30 animate-float pointer-events-none">
@@ -192,8 +192,7 @@
                     >
                     <source
                         media="(min-width: 1024px)"
-                        srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }} 1280w, {{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }} 1987w"
-                        sizes="min(1152px, 92vw)"
+                        srcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}"
                         type="image/webp"
                     >
                     <img

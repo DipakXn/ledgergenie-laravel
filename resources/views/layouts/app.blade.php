@@ -13,7 +13,7 @@
 <head>
     {{-- Desktop LCP image. The media query keeps phones from downloading it. --}}
     @if($isHome)
-        <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" imagesrcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }} 1280w, {{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }} 1987w" imagesizes="min(1152px, 92vw)" type="image/webp" media="(min-width: 1024px)" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" type="image/webp" media="(min-width: 1024px)" fetchpriority="high">
     @endif
 
     {{-- Centralized Hierarchical SEO Metadata. Error views may pass $errorSeoOverrides. --}}
@@ -60,7 +60,6 @@
     @vite($viteAssets)
 
     @if($deferAppCss)
-        <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}" as="style">
         <link rel="stylesheet" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}" media="print" onload="this.media='all'">
         <noscript><link rel="stylesheet" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}"></noscript>
     @endif

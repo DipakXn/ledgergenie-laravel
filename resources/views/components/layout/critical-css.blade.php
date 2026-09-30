@@ -102,7 +102,9 @@ button{font-family:inherit;margin:0}
 .invert{--tw-invert:invert(100%)}
 .brightness-0,.invert{filter:var(--tw-brightness,) var(--tw-invert,)}
 .btn{cursor:pointer;white-space:nowrap;border-style:solid;border-width:2px;border-radius:.625rem;justify-content:center;align-items:center;gap:.5rem;font-weight:600;text-decoration:none}
+.hero-shot{display:none;position:relative;z-index:20;margin-inline:auto}
 @media (min-width:40rem){
+.hero-shot{display:block;max-width:64rem;margin-top:1.25rem;margin-bottom:-9rem}
 .sm\:block{display:block}
 .sm\:h-12{height:3rem}
 .sm\:w-52{width:13rem}
@@ -118,6 +120,7 @@ button{font-family:inherit;margin:0}
 .sm\:text-4xl{font-size:2.25rem;line-height:var(--tw-leading,1.111)}
 }
 @media (min-width:64rem){
+.hero-shot{max-width:72rem;margin-top:1.5rem;margin-bottom:-11rem}
 .lg\:block{display:block}
 .lg\:flex{display:flex}
 .lg\:hidden{display:none}
