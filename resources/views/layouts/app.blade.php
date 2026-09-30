@@ -11,6 +11,11 @@
 <!DOCTYPE html>
 <html lang="{{ setting('seo_default_language', str_replace('_', '-', app()->getLocale())) }}" prefix="og: https://ogp.me/ns#" class="scroll-smooth">
 <head>
+    {{-- Desktop LCP image. The media query keeps phones from downloading it. --}}
+    @if($isHome)
+        <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" imagesrcset="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }} 1280w, {{ asset('uploads/images/lg-laptop-dashboard-screen.webp') }} 1987w" imagesizes="min(1152px, 92vw)" type="image/webp" media="(min-width: 1024px)" fetchpriority="high">
+    @endif
+
     {{-- Centralized Hierarchical SEO Metadata. Error views may pass $errorSeoOverrides. --}}
     <x-seo-head :seoable="$page ?? null" :overrides="$errorSeoOverrides ?? []" />
 
@@ -19,11 +24,6 @@
 
     {{-- Preload only the critical Inter variable font used by above-the-fold text --}}
     <link rel="preload" href="{{ asset('fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
-
-    {{-- Preload the homepage LCP image only on viewports that actually render it --}}
-    @if($isHome)
-        <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" type="image/webp" media="(min-width: 640px)" fetchpriority="high">
-    @endif
 
     {{-- Page-specific head content --}}
     @stack('head')

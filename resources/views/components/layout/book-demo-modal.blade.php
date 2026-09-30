@@ -1,6 +1,7 @@
 <div
     x-data="bookDemoModal()"
     x-init="init()"
+    x-show="open"
     x-cloak
     @keydown.escape.window="open && closeModal()"
     @open-book-demo-modal.window="openModal()"

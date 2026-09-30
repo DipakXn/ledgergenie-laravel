@@ -10,6 +10,7 @@ html{line-height:1.5;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fff;color:#111827;font-family:Inter,"Inter Fallback",ui-sans-serif,system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 h1,p{margin:0}
 img{max-width:100%;height:auto;display:block}
+#site-hero picture img{aspect-ratio:1280/637;width:100%;height:auto}
 button{font-family:inherit;margin:0}
 [x-cloak]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border-width:0}
