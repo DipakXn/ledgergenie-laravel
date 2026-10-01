@@ -176,7 +176,7 @@
             <div class="absolute inset-x-12 bottom-2 h-16 rounded-full pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(15,23,42,0.22),transparent_70%)]"></div>
 
             {{-- Laptop Frame & Dashboard Screenshot Container --}}
-            <div class="relative z-10 flex justify-center items-center">
+            <div class="relative z-10 flex justify-center items-center" style="display:block;position:relative;width:100%;aspect-ratio:1280/637">
                 <picture>
                     {{-- Below 640px the mockup is hidden. A data URI avoids requesting the desktop file. --}}
                     <source
@@ -201,6 +201,7 @@
                         width="1280"
                         height="637"
                         class="w-full h-auto max-w-full object-contain shadow-[0_25px_35px_rgba(15,23,42,0.18)]"
+                        style="position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain"
                         loading="eager"
                         fetchpriority="high"
                         decoding="async"

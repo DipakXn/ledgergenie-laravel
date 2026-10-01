@@ -10,7 +10,9 @@ html{line-height:1.5;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fff;color:#111827;font-family:Inter,"Inter Fallback",ui-sans-serif,system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 h1,p{margin:0}
 img{max-width:100%;height:auto;display:block}
-#site-hero picture img{aspect-ratio:1280/637;width:100%;height:auto}
+#site-hero .hero-shot > .relative{display:block;width:100%;aspect-ratio:1280/637}
+#site-hero .hero-shot picture{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0}
+#site-hero .hero-shot picture img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain}
 button{font-family:inherit;margin:0}
 [x-cloak]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border-width:0}
@@ -52,6 +54,35 @@ button{font-family:inherit;margin:0}
 .h-10{height:2.5rem}
 .h-16{height:4rem}
 .h-44{height:11rem}
+.h-7{height:1.75rem}
+.h-9{height:2.25rem}
+.h-14{height:3.5rem}
+.h-28{height:7rem}
+.h-\[550px\]{height:550px}
+.w-7{width:1.75rem}
+.w-9{width:2.25rem}
+.w-14{width:3.5rem}
+.w-16{width:4rem}
+.w-40{width:10rem}
+.w-\[550px\]{width:550px}
+.top-6{top:1.5rem}
+.top-36{top:9rem}
+.top-48{top:12rem}
+.top-\[18\%\]{top:18%}
+.top-\[36\%\]{top:36%}
+.right-8{right:2rem}
+.right-10{right:2.5rem}
+.right-\[7\%\]{right:7%}
+.right-\[12\%\]{right:12%}
+.right-\[20\%\]{right:20%}
+.bottom-\[30\%\]{bottom:30%}
+.-left-20{left:-5rem}
+.-right-20{right:-5rem}
+.left-10{left:2.5rem}
+.opacity-50{opacity:.5}
+.opacity-55{opacity:.55}
+.rotate-\[28deg\]{transform:rotate(28deg)}
+.home-hero-cube{position:absolute}
 .w-44{width:11rem}
 .w-auto{width:auto}
 .w-full{width:100%}
@@ -137,6 +168,8 @@ button{font-family:inherit;margin:0}
 .lg\:mt-6{margin-top:1.5rem}
 .lg\:-mb-44{margin-bottom:-11rem}
 .lg\:max-w-6xl{max-width:72rem}
+.lg\:left-14{left:3.5rem}
+.lg\:right-14{right:3.5rem}
 .lg\:gap-4{gap:1rem}
 .lg\:text-lg{font-size:1.125rem;line-height:var(--tw-leading,1.555)}
 .lg\:text-\[2\.75rem\]{font-size:2.75rem;line-height:var(--tw-leading,1.2)}
@@ -146,4 +179,8 @@ button{font-family:inherit;margin:0}
 .xl\:text-xl{font-size:1.25rem;line-height:var(--tw-leading,1.4)}
 .xl\:text-5xl{font-size:3rem;line-height:var(--tw-leading,1)}
 }
+#site-hero h1{line-height:1.12}
+#site-hero .border-t{padding-top:.75rem;padding-bottom:.25rem}
+#site-hero .border-t svg{width:1rem;height:1rem}
+#site-hero .border-t .rounded-xl{padding:.5rem .875rem}
 </style>
