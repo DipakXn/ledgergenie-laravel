@@ -183,4 +183,28 @@ button{font-family:inherit;margin:0}
 #site-hero .border-t{padding-top:.75rem;padding-bottom:.25rem}
 #site-hero .border-t svg{width:1rem;height:1rem}
 #site-hero .border-t .rounded-xl{padding:.5rem .875rem}
+.site-header .nav-link{appearance:none;background:transparent;border:0;position:relative;font-weight:500;color:#ffffffeb;text-decoration:none;padding:.5rem 1.25rem;font-size:1rem;line-height:1.5;cursor:pointer}
+.site-header .btn{appearance:none;background:#ffffff1a;color:#fff;border-color:#ffffff59;box-shadow:none;font-size:.875rem;line-height:1.25rem;padding:.5rem 1rem}
+.site-header:not(.site-header--solid) .site-logo{filter:brightness(0) invert(1)}
+.-top-6{top:-1.5rem}
+.-left-8{left:-2rem}
+.top-12{top:3rem}
+.-right-8{right:-2rem}
+.z-30{z-index:30}
+.w-8{width:2rem}
+.h-8{height:2rem}
+.opacity-10{opacity:.1}
+.-rotate-6{transform:rotate(-6deg)}
+.rotate-6{transform:rotate(6deg)}
+.rotate-\[22deg\]{transform:rotate(22deg)}
+.-rotate-\[16deg\]{transform:rotate(-16deg)}
+#site-hero .bg-white\/90,#site-hero .hero-shot .bg-white\/95{border-radius:1rem;border-style:solid;border-width:1px}
+#site-hero .bg-white\/90{background-color:#ffffffe6;border-color:#e2e8f0b3;box-shadow:0 10px 15px -3px rgb(0 0 0 / .1),0 4px 6px -4px rgb(0 0 0 / .1)}
+#site-hero .hero-shot .bg-white\/95{background-color:#fffffff2;border-color:#e2e8f0e6;padding:1rem;box-shadow:0 20px 25px -5px rgb(0 0 0 / .1),0 8px 10px -6px rgb(0 0 0 / .1)}
+#site-hero .hero-shot .gap-3\.5{gap:.875rem}
+#site-hero .text-\[\#2e2e80\]{color:#2e2e80}
+#site-hero .hero-shot .text-slate-900{color:#0f172a}
+#site-hero .hero-shot .text-slate-500{color:#64748b}
+#site-hero .hero-shot .text-emerald-600{color:#059669}
+#site-hero .hero-shot .text-\[11px\]{font-size:11px;line-height:1.25}
 </style>

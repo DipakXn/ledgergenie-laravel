@@ -1,3 +1,10 @@
+.env
+.env.*
+!.env.example
+/public/hot
+/public/hot.bak
+deploy-config.sh
+
 /.phpunit.cache
 /database/*.sqlite
 /database/*.sqlite-journal
