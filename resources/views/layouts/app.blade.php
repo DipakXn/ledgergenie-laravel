@@ -28,17 +28,11 @@
     {{-- Page-specific head content --}}
     @stack('head')
 
-    @if($isHome)
-        <x-layout.critical-css />
-    @endif
-
     {{-- Vite Assets: global CSS/JS plus optional page-specific CSS.
-         Homepage CSS is linked below without blocking first paint. --}}
+         The full stylesheet loads before first paint on every page, including home,
+         so sections are styled on the first frame instead of shifting in later. --}}
     @php
-        $deferAppCss = $isHome && ! is_file(public_path('hot'));
-        $viteAssets = $deferAppCss
-            ? ['resources/js/app.js']
-            : ['resources/css/app.css', 'resources/js/app.js'];
+        $viteAssets = ['resources/css/app.css', 'resources/js/app.js'];
         $cssKeys = [];
 
         if (isset($page) && is_object($page) && is_string($page->template ?? null) && preg_match('/^[a-z0-9_-]+$/i', $page->template)) {
@@ -58,11 +52,6 @@
         }
     @endphp
     @vite($viteAssets)
-
-    @if($deferAppCss)
-        <link rel="stylesheet" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}" media="print" onload="this.media='all'">
-        <noscript><link rel="stylesheet" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/css/app.css') }}"></noscript>
-    @endif
 
     <x-layout.analytics-scripts position="head-end" />
 </head>
