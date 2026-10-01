@@ -1,8 +1,23 @@
+@php
+    // Some HTTP errors are raised before the web middleware shares $errors.
+    // Modals in this layout use @error, which expects that bag to exist.
+    if (! view()->shared('errors') instanceof \Illuminate\Support\ViewErrorBag) {
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag);
+    }
+
+    // Local subdirectory requests can match the catch-all page route while path() is still "/".
+    $isHome = request()->routeIs('home') || in_array(request()->path(), ['/', ''], true);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ setting('seo_default_language', str_replace('_', '-', app()->getLocale())) }}" prefix="og: https://ogp.me/ns#" class="scroll-smooth">
 <head>
-    {{-- Centralized Hierarchical SEO Metadata --}}
-    <x-seo-head :seoable="$page ?? null" />
+    {{-- Desktop LCP image. The media query keeps phones from downloading it. --}}
+    @if($isHome)
+        <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" type="image/webp" media="(min-width: 1024px)" fetchpriority="high">
+    @endif
+
+    {{-- Centralized Hierarchical SEO Metadata. Error views may pass $errorSeoOverrides. --}}
+    <x-seo-head :seoable="$page ?? null" :overrides="$errorSeoOverrides ?? []" />
 
     {{-- Analytics, verification, GTM/GA, and custom <head> scripts --}}
     <x-layout.analytics-scripts position="head" />
@@ -10,15 +25,12 @@
     {{-- Preload only the critical Inter variable font used by above-the-fold text --}}
     <link rel="preload" href="{{ asset('fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
 
-    {{-- Preload the homepage LCP image only on viewports that actually render it --}}
-    @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset('uploads/images/lg-laptop-dashboard-screen-1280.webp') }}" type="image/webp" media="(min-width: 640px)" fetchpriority="high">
-    @endif
-
     {{-- Page-specific head content --}}
     @stack('head')
 
-    {{-- Vite Assets: global CSS/JS plus optional page-specific CSS --}}
+    {{-- Vite Assets: global CSS/JS plus optional page-specific CSS.
+         The full stylesheet loads before first paint on every page, including home,
+         so sections are styled on the first frame instead of shifting in later. --}}
     @php
         $viteAssets = ['resources/css/app.css', 'resources/js/app.js'];
         $cssKeys = [];
@@ -58,25 +70,18 @@
     {{-- Mobile Menu --}}
     <x-layout.mobile-menu />
 
-    {{-- Paid Signup Modal --}}
-    <x-layout.sign-in-modal />
-
-    {{-- Free Trial Modal --}}
-    <x-layout.free-trial-modal />
-
-    {{-- Enterprise Sales Modal --}}
-    <x-layout.enterprise-sales-modal />
-
-    {{-- Book a Demo Modal --}}
-    <x-layout.book-demo-modal />
-
-    {{-- Main Content --}}
+    {{-- Main Content. Page H1 must be the first heading in document order. --}}
     <main id="main-content" class="flex-grow flex flex-col">
         @yield('content')
     </main>
 
     {{-- Footer --}}
     <x-layout.footer />
+
+    {{-- Dialogs render after page content so their titles cannot precede the page H1. --}}
+    <x-layout.sign-in-modal />
+    <x-layout.free-trial-modal />
+    <x-layout.book-demo-modal />
 
     {{-- Page-specific scripts --}}
     @stack('scripts')

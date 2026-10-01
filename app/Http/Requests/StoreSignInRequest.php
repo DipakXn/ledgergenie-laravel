@@ -40,6 +40,7 @@ class StoreSignInRequest extends FormRequest
             'company' => ['required', 'string', 'max:255'],
             'consent' => ['accepted'],
             'source_page' => ['nullable', 'string', 'max:255'],
+            'message' => ['nullable', 'string', 'max:5000'],
         ];
 
         if ($this->boolean('start_trial') && $this->input('user_type') === 'Business') {
@@ -54,12 +55,36 @@ class StoreSignInRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
+            $userType = (string) $this->input('user_type', '');
+            $planCode = (string) $this->input('plan', '');
+            $enterprisePlan = config('ledgergenie.enterprise_plan_code', 'biz_enterprise');
+
+            if ($planCode === $enterprisePlan) {
+                if ($userType !== 'Business') {
+                    $validator->errors()->add(
+                        'plan',
+                        'The Enterprise plan is only available for Business accounts.'
+                    );
+                }
+
+                if ($this->boolean('start_trial')) {
+                    $validator->errors()->add(
+                        'start_trial',
+                        'Free trial is not available for the Enterprise plan.'
+                    );
+                }
+
+                if (blank($this->input('phone'))) {
+                    $validator->errors()->add(
+                        'phone',
+                        'Please enter your contact number.'
+                    );
+                }
+            }
+
             if (! $this->boolean('start_trial')) {
                 return;
             }
-
-            $userType = (string) $this->input('user_type', '');
-            $planCode = (string) $this->input('plan', '');
 
             if ($userType === '' || $planCode === '') {
                 return;

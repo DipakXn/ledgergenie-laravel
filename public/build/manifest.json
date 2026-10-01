@@ -28,7 +28,7 @@
     "src": "node_modules/intl-tel-input/dist/img/flags@2x.webp"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BAv1_I3F.css",
+    "file": "assets/app-DW8KUGMq.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -38,7 +38,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-BsnXkVke.js",
+    "file": "assets/app-eX-1cG4e.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

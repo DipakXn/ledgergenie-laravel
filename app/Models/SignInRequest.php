@@ -50,8 +50,7 @@ class SignInRequest extends Model
 
     public function isEnterpriseSalesRequest(): bool
     {
-        return $this->plan === config('ledgergenie.enterprise_plan_code', 'biz_enterprise')
-            && filled($this->message);
+        return $this->plan === config('ledgergenie.enterprise_plan_code', 'biz_enterprise');
     }
 
     public function planDisplayLabel(): string

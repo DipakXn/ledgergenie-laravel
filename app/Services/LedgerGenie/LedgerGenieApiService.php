@@ -96,15 +96,85 @@ class LedgerGenieApiService
 
     public function isTrialEligiblePlan(string $userType, string $planCode): bool
     {
+        if ($this->isEnterprisePlanCode($planCode)) {
+            return false;
+        }
+
         $modelType = $this->modelTypeForUserType($userType);
         $eligiblePlan = config("ledgergenie.trial_plan_codes.{$modelType}");
 
         return is_string($eligiblePlan) && $eligiblePlan === $planCode;
     }
 
+    public function isEnterprisePlanCode(string $planCode): bool
+    {
+        return $planCode === config('ledgergenie.enterprise_plan_code', 'biz_enterprise');
+    }
+
     public function invalidatePlansCache(string $userType): void
     {
         Cache::forget('ledgergenie.plans.' . $this->modelTypeForUserType($userType));
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    public function enterpriseInquiry(array $payload): LedgerGenieSignupResult
+    {
+        $url = $this->apiUrl('/public/enterprise/inquiry');
+
+        try {
+            $response = Http::acceptJson()
+                ->asJson()
+                ->connectTimeout(config('ledgergenie.connect_timeout', 10))
+                ->timeout(config('ledgergenie.timeout', 30))
+                ->post($url, $payload);
+        } catch (ConnectionException $e) {
+            Log::error('LedgerGenie enterprise inquiry connection failed', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return new LedgerGenieSignupResult(
+                successful: false,
+                httpStatus: 0,
+                errorMessage: 'Unable to submit your request. Please try again.',
+            );
+        } catch (Throwable $e) {
+            Log::error('LedgerGenie enterprise inquiry failed', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return new LedgerGenieSignupResult(
+                successful: false,
+                httpStatus: 0,
+                errorMessage: 'Unable to submit your request. Please try again.',
+            );
+        }
+
+        $json = $response->json();
+        $data = is_array($json) ? $json : [];
+        $status = $response->status();
+
+        if ($response->successful() && ($data['success'] ?? false) === true) {
+            return new LedgerGenieSignupResult(
+                successful: true,
+                httpStatus: $status,
+                data: $data,
+            );
+        }
+
+        $errorCode = strtolower((string) ($data['code'] ?? ''));
+        $errorMessage = (string) ($data['error'] ?? $data['message'] ?? 'Unable to submit your request. Please try again.');
+        $errorField = is_string($data['field'] ?? null) ? $data['field'] : null;
+
+        return new LedgerGenieSignupResult(
+            successful: false,
+            httpStatus: $status,
+            data: $data,
+            errorCode: $errorCode !== '' ? $errorCode : null,
+            errorMessage: $errorMessage,
+            errorField: $errorField,
+        );
     }
 
     /**

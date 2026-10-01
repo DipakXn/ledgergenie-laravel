@@ -33,7 +33,7 @@
             x-transition:leave="transition ease-in duration-200"
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
-            class="relative w-full max-w-2xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
+            class="relative w-full max-w-xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
         >
             {{-- Modal Header --}}
             <div class="bg-gradient-to-br from-[#2e2e80] via-[#242468] to-[#1f1f59] px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden">
@@ -64,9 +64,9 @@
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/15 text-white border border-white/20 mb-0.5">
                                 Project Kickoff
                             </span>
-                            <h2 id="modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+                            <p id="modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
                                 Start Your Project
-                            </h2>
+                            </p>
                         </div>
                     </div>
                     <p class="mt-2 text-xs sm:text-sm text-white/90 leading-relaxed max-w-lg">
@@ -304,8 +304,9 @@
                                 id="modal_phone"
                                 label="Contact Number"
                                 placeholder="000-000-0000"
-                                x-on:input="clearError('phone')"
-                                x-on:change="clearError('phone')"
+                                x-on:input="syncPhoneFromInput(); clearError('phone')"
+                                x-on:change="syncPhoneFromInput(); clearError('phone')"
+                                x-on:countrychange="syncPhoneFromInput(); clearError('phone')"
                             />
                             <template x-if="errors.phone">
                                 <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors.phone[0]"></p>
@@ -373,7 +374,7 @@
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             </template>
-                            <span x-text="loading ? (redirecting ? 'Redirecting to checkout...' : 'Continuing...') : 'Continue to Checkout'"></span>
+                            <span x-text="submitButtonLabel"></span>
                         </button>
                     </div>
 
@@ -387,13 +388,11 @@
                         </svg>
                     </div>
 
-                    <h3 class="text-2xl font-extrabold text-gray-900 font-display">
+                    <p class="text-2xl font-extrabold text-gray-900 font-display">
                         Thank You!
-                    </h3>
-
-                    <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
-                        Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!
                     </p>
+
+                    <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed" x-text="successMessage"></p>
 
                     <div class="bg-indigo-50/40 border border-indigo-200/80 rounded-2xl p-4 text-left text-xs text-gray-700 space-y-2 max-w-md mx-auto">
                         <div class="flex justify-between">
@@ -434,6 +433,8 @@ function signInModal() {
         cpaPlans: [],
         businessPlans: [],
         plansLoading: false,
+        successMessage: 'Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!',
+        enterprisePlanCode: @json(config('ledgergenie.enterprise_plan_code', 'biz_enterprise')),
 
         form: {
             region: '',
@@ -457,6 +458,22 @@ function signInModal() {
                    this.form.plan.trim() !== '';
         },
 
+        get isEnterprisePlan() {
+            return this.form.plan === this.enterprisePlanCode;
+        },
+
+        get submitButtonLabel() {
+            if (this.loading) {
+                if (this.redirecting) {
+                    return 'Redirecting to checkout...';
+                }
+
+                return this.isEnterprisePlan ? 'Submitting...' : 'Continuing...';
+            }
+
+            return this.isEnterprisePlan ? 'Submit' : 'Continue to Checkout';
+        },
+
         get canSubmit() {
             const baseReady = this.form.region.trim() !== '' &&
                    this.form.userType.trim() !== '' &&
@@ -466,7 +483,20 @@ function signInModal() {
                    this.form.company.trim() !== '' &&
                    this.form.consent === true;
 
-            return baseReady;
+            if (! baseReady) {
+                return false;
+            }
+
+            if (this.isEnterprisePlan) {
+                return this.form.phone.trim() !== '';
+            }
+
+            return true;
+        },
+
+        syncPhoneFromInput() {
+            const hiddenPhone = document.getElementById('modal_phone');
+            this.form.phone = hiddenPhone ? hiddenPhone.value.trim() : '';
         },
 
         mapPlanOptions(plans) {
@@ -567,6 +597,9 @@ function signInModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
+                this.$nextTick(() => {
+                    this.syncPhoneFromInput();
+                });
             }
         },
 
@@ -583,6 +616,7 @@ function signInModal() {
             this.redirecting = false;
             this.serverError = '';
             this.errors = {};
+            this.successMessage = 'Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!';
             this.form = {
                 region: '',
                 userType: 'CPA',
@@ -634,6 +668,12 @@ function signInModal() {
                 if (response.ok && data.success && data.redirect_url) {
                     this.redirecting = true;
                     window.location.href = data.redirect_url;
+                    return;
+                }
+
+                if (response.ok && data.success && ! data.redirect_url) {
+                    this.successMessage = data.message || this.successMessage;
+                    this.step = 'success';
                     return;
                 }
 

@@ -23,49 +23,106 @@
                         </h4>
                         <p class="text-xs text-slate-500 font-medium mt-0.5">All transactions for ABC Corp</p>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <div class="relative">
-                            <input type="text" readonly value="Search by category or description..." class="text-xs border border-slate-200 rounded-xl px-3.5 py-2 w-48 sm:w-64 bg-white text-slate-500 shadow-2xs">
+                    <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                        <div class="relative min-w-0 flex-1 sm:flex-none">
+                            <label for="auto-cat-search" class="sr-only">Search by category or description</label>
+                            <input id="auto-cat-search" type="text" readonly value="Search by category or description..." class="text-xs border border-slate-200 rounded-xl px-3.5 py-2 w-full sm:w-64 bg-white text-slate-500 shadow-2xs">
                         </div>
-                        <select class="text-xs border border-slate-200 rounded-xl px-3.5 py-2 bg-white text-slate-700 font-medium shadow-2xs">
-                            <option>All Statues</option>
+                        <label for="auto-cat-status" class="sr-only">Filter transactions by status</label>
+                        <select id="auto-cat-status" class="shrink-0 text-xs border border-slate-200 rounded-xl px-3.5 py-2 bg-white text-slate-700 font-medium shadow-2xs">
+                            <option>All Statuses</option>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
+            @php
+                $previewTransactions = [
+                    [
+                        'date' => '1/5/2026',
+                        'amount' => '$245.67',
+                        'category' => 'Office Expenses',
+                        'description' => 'Office Supplies - Staples',
+                        'priority' => 'Medium',
+                        'priorityClass' => 'text-amber-600',
+                    ],
+                    [
+                        'date' => '1/4/2026',
+                        'amount' => '$1299.00',
+                        'category' => 'Software',
+                        'description' => 'Monthly Software Subscription',
+                        'priority' => 'High',
+                        'priorityClass' => 'text-rose-600',
+                    ],
+                ];
+            @endphp
+
+            {{-- Phone layout: each transaction stacks so the category name stays intact --}}
+            <div class="lg:hidden divide-y divide-slate-100">
+                @foreach ($previewTransactions as $transaction)
+                    <div class="p-4 sm:p-5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs text-slate-500">{{ $transaction['date'] }}</span>
+                                    <span class="text-sm font-bold text-slate-900">{{ $transaction['amount'] }}</span>
+                                </div>
+                                <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">{{ $transaction['description'] }}</p>
+                            </div>
+                            <span class="inline-flex shrink-0 items-center justify-center text-slate-400" role="img" aria-label="View transaction">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-lg bg-blue-50 text-brand-blue font-bold text-xs border border-blue-100/80">{{ $transaction['category'] }}</span>
+                            <span class="inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-[11px] border border-purple-200/60">Pending</span>
+                            <span class="{{ $transaction['priorityClass'] }} font-semibold text-xs">{{ $transaction['priority'] }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="hidden lg:block overflow-x-auto">
                 <table class="w-full text-left text-xs sm:text-sm">
                     <thead class="bg-slate-100/70 border-b border-slate-200/80 text-slate-600 uppercase font-bold text-[11px] tracking-wider">
                         <tr>
-                            <th class="py-3.5 px-4 sm:px-6">Date</th>
-                            <th class="py-3.5 px-4 sm:px-6">Amount</th>
-                            <th class="py-3.5 px-4 sm:px-6">Category</th>
-                            <th class="py-3.5 px-4 sm:px-6">Description</th>
-                            <th class="py-3.5 px-4 sm:px-6">Status</th>
-                            <th class="py-3.5 px-4 sm:px-6">Priority</th>
-                            <th class="py-3.5 px-4 sm:px-6 text-center">Action</th>
+                            <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Date</th>
+                            <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Amount</th>
+                            <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Category</th>
+                            <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Description</th>
+                            <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Status</th>
+                            <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Priority</th>
+                            <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap text-center">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-800 font-medium">
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4.5 px-4 sm:px-6">1/5/2026</td>
-                            <td class="py-4.5 px-4 sm:px-6 font-bold text-slate-900">$245.67</td>
-                            <td class="py-4.5 px-4 sm:px-6"><span class="px-3 py-1.5 rounded-lg bg-blue-50 text-brand-blue font-bold text-xs border border-blue-100/80">Office Expenses</span></td>
-                            <td class="py-4.5 px-4 sm:px-6 text-slate-600">Office Supplies - Staples</td>
-                            <td class="py-4.5 px-4 sm:px-6"><span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-[11px] border border-purple-200/60">Pending</span></td>
-                            <td class="py-4.5 px-4 sm:px-6"><span class="text-amber-600 font-semibold text-xs">Medium</span></td>
-                            <td class="py-4.5 px-4 sm:px-6 text-center text-slate-400">👁️</td>
-                        </tr>
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4.5 px-4 sm:px-6">1/4/2026</td>
-                            <td class="py-4.5 px-4 sm:px-6 font-bold text-slate-900">$1299.00</td>
-                            <td class="py-4.5 px-4 sm:px-6"><span class="px-3 py-1.5 rounded-lg bg-blue-50 text-brand-blue font-bold text-xs border border-blue-100/80">Software</span></td>
-                            <td class="py-4.5 px-4 sm:px-6 text-slate-600">Monthly Software Subscription</td>
-                            <td class="py-4.5 px-4 sm:px-6"><span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-[11px] border border-purple-200/60">Pending</span></td>
-                            <td class="py-4.5 px-4 sm:px-6"><span class="text-rose-600 font-semibold text-xs">High</span></td>
-                            <td class="py-4.5 px-4 sm:px-6 text-center text-slate-400">👁️</td>
-                        </tr>
+                        @foreach ($previewTransactions as $transaction)
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="py-4.5 px-4 sm:px-6 whitespace-nowrap">{{ $transaction['date'] }}</td>
+                                <td class="py-4.5 px-4 sm:px-6 whitespace-nowrap font-bold text-slate-900">{{ $transaction['amount'] }}</td>
+                                <td class="py-4.5 px-4 sm:px-6 whitespace-nowrap">
+                                    <span class="inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-lg bg-blue-50 text-brand-blue font-bold text-xs border border-blue-100/80">{{ $transaction['category'] }}</span>
+                                </td>
+                                <td class="py-4.5 px-4 sm:px-6 whitespace-nowrap text-slate-600">{{ $transaction['description'] }}</td>
+                                <td class="py-4.5 px-4 sm:px-6 whitespace-nowrap">
+                                    <span class="inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-[11px] border border-purple-200/60">Pending</span>
+                                </td>
+                                <td class="py-4.5 px-4 sm:px-6 whitespace-nowrap">
+                                    <span class="{{ $transaction['priorityClass'] }} font-semibold text-xs">{{ $transaction['priority'] }}</span>
+                                </td>
+                                <td class="py-4.5 px-4 sm:px-6 text-center">
+                                    <span class="inline-flex items-center justify-center text-slate-400" role="img" aria-label="View transaction">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>

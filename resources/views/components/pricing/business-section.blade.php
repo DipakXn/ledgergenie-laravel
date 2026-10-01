@@ -121,31 +121,20 @@
                                 'starter' => 'biz_starter',
                                 'standard' => 'biz_standard',
                                 'growth' => 'biz_growth',
+                                'enterprise' => 'biz_enterprise',
                                 default => '',
                             };
                         @endphp
                         <div class="mt-4">
-                            @if($plan['id'] === 'enterprise')
-                                <x-ui.button
-                                    type="button"
-                                    variant="{{ $plan['highlighted'] ? 'secondary' : 'outline' }}"
-                                    size="md"
-                                    @click="$dispatch('open-enterprise-sales-modal')"
-                                    class="w-full justify-center shadow-sm hover:scale-[1.02] transition-transform duration-200"
-                                >
-                                    {{ $plan['cta_label'] }}
-                                </x-ui.button>
-                            @else
-                                <x-ui.button
-                                    type="button"
-                                    variant="{{ $plan['highlighted'] ? 'secondary' : 'outline' }}"
-                                    size="md"
-                                    @click="$dispatch('open-sign-in-modal', { userType: 'Business', planCode: '{{ $businessPlanCode }}' })"
-                                    class="w-full justify-center shadow-sm hover:scale-[1.02] transition-transform duration-200"
-                                >
-                                    {{ $plan['cta_label'] }}
-                                </x-ui.button>
-                            @endif
+                            <x-ui.button
+                                type="button"
+                                variant="{{ $plan['highlighted'] ? 'secondary' : 'outline' }}"
+                                size="md"
+                                @click="$dispatch('open-sign-in-modal', { userType: 'Business', planCode: '{{ $businessPlanCode }}' })"
+                                class="w-full justify-center shadow-sm hover:scale-[1.02] transition-transform duration-200"
+                            >
+                                {{ $plan['cta_label'] }}
+                            </x-ui.button>
                         </div>
 
                     </div>

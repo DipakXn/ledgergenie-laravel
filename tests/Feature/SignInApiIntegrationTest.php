@@ -70,6 +70,15 @@ class SignInApiIntegrationTest extends TestCase
                         'currency'      => 'USD',
                         'trial_enabled' => false,
                     ],
+                    [
+                        'plan_code'     => 'biz_enterprise',
+                        'plan_name'     => 'Enterprise',
+                        'model_type'    => 'business',
+                        'billing_cycle' => 'monthly',
+                        'amount'        => '75.00',
+                        'currency'      => 'USD',
+                        'trial_enabled' => false,
+                    ],
                 ],
             ], 200),
         ]);
@@ -412,6 +421,64 @@ class SignInApiIntegrationTest extends TestCase
             return ($body['plan_code'] ?? null) === 'biz_growth'
                 && ! array_key_exists('start_trial', $body)
                 && ! array_key_exists('preferred_start_date', $body);
+        });
+    }
+
+    public function test_business_enterprise_uses_inquiry_api_and_returns_success_message(): void
+    {
+        $this->fakePlans();
+
+        Http::fake([
+            'https://us.ledgergenie.ai/api/public/plans*' => Http::response([
+                'success' => true,
+                'data'    => [[
+                    'plan_code'     => 'biz_enterprise',
+                    'plan_name'     => 'Enterprise',
+                    'model_type'    => 'business',
+                    'billing_cycle' => 'monthly',
+                    'amount'        => '75.00',
+                    'currency'      => 'USD',
+                    'trial_enabled' => false,
+                ]],
+            ], 200),
+            'https://us.ledgergenie.ai/api/public/enterprise/inquiry' => Http::response([
+                'success' => true,
+                'message' => 'Thanks for choosing Enterprise. Our team will contact you shortly.',
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/sign-in/', $this->basePayload([
+            'user_type' => 'Business',
+            'plan'      => 'biz_enterprise',
+            'phone'     => '+14155552671',
+        ]));
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'Thanks for choosing Enterprise. Our team will contact you shortly.')
+            ->assertJsonMissing(['redirect_url']);
+
+        $this->assertDatabaseHas('sign_in_requests', [
+            'plan'      => 'biz_enterprise',
+            'user_type' => 'Business',
+        ]);
+
+        Http::assertSent(function ($request) {
+            if ($request->url() !== 'https://us.ledgergenie.ai/api/public/enterprise/inquiry') {
+                return false;
+            }
+
+            $body = $request->data();
+
+            return ($body['full_name'] ?? null) === 'Jane Smith'
+                && ($body['business_email'] ?? null) === 'jane@example.com'
+                && ($body['company_name'] ?? null) === 'Acme Inc'
+                && ($body['contact_number'] ?? null) === '+14155552671'
+                && ($body['region_code'] ?? null) === 'US';
+        });
+
+        Http::assertNotSent(function ($request) {
+            return str_contains($request->url(), '/public/signup/');
         });
     }
 

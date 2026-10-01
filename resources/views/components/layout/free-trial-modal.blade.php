@@ -33,7 +33,7 @@
             x-transition:leave="transition ease-in duration-200"
             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
             x-transition:leave-end="opacity-0 scale-95 translate-y-4"
-            class="relative w-full max-w-2xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
+            class="relative w-full max-w-xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all my-8"
         >
             {{-- Modal Header --}}
             <div class="bg-gradient-to-br from-[#2e2e80] via-[#242468] to-[#1f1f59] px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden">
@@ -64,9 +64,9 @@
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/15 text-white border border-white/20 mb-0.5">
                                 Free Trial
                             </span>
-                            <h2 id="trial-modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+                            <p id="trial-modal-headline" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
                                 Start Your Free Trial
-                            </h2>
+                            </p>
                         </div>
                     </div>
                     <p class="mt-2 text-xs sm:text-sm text-white/90 leading-relaxed max-w-lg">
@@ -375,9 +375,9 @@
                         </svg>
                     </div>
 
-                    <h3 class="text-2xl font-extrabold text-gray-900 font-display">
+                    <p class="text-2xl font-extrabold text-gray-900 font-display">
                         Thank You!
-                    </h3>
+                    </p>
 
                     <p class="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
                         Your project onboarding request has been submitted successfully. Our team will review your project requirements and reach out shortly!
@@ -474,7 +474,7 @@ function freeTrialModal() {
             document.body.style.overflow = 'hidden';
 
             if (detail && typeof detail === 'object' && detail.userType) {
-                this.form.userType = detail.userType;
+                    this.form.userType = detail.userType;
             }
         },
 

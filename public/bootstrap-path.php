@@ -26,7 +26,7 @@ return match (true) {
     // Production
     $host === 'ledgergenie.ai' ||
     $host === 'www.ledgergenie.ai' =>
-        '/home/ledgergenie/ledgergenie',
+        '/home/ledgergenie/ledgergenie-production',
 
     // Fallback
     default =>

@@ -51,6 +51,13 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
+# Favicon and web app manifest types
+<IfModule mod_mime.c>
+    AddType image/svg+xml .svg
+    AddType application/manifest+json .webmanifest
+    AddType image/x-icon .ico
+</IfModule>
+
 # Gzip / Brotli Compression
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml

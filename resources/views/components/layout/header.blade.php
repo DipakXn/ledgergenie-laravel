@@ -3,7 +3,7 @@
      Props: none (reads global state from Alpine store)
      ============================================================ --}}
 @php
-    $startsOverHero = request()->routeIs('home');
+    $startsOverHero = request()->routeIs('home') || in_array(request()->path(), ['/', ''], true);
 @endphp
 <header
     x-data="stickyHeader"
@@ -29,8 +29,7 @@
                         <img
                             src="{{ $logoUrl }}"
                             alt="{{ setting('site_name', 'LedgerGenie') }}"
-                            class="h-10 sm:h-12 lg:h-14 w-auto object-contain bg-transparent transition-[filter] duration-300 {{ $startsOverHero ? 'brightness-0 invert' : '' }}"
-                            :class="(isOverHero || $store.productMenu.open) ? 'brightness-0 invert' : 'brightness-100 invert-0'"
+                            class="site-logo h-10 sm:h-12 lg:h-14 w-auto object-contain bg-transparent"
                             width="200"
                             height="56"
                             decoding="async"
