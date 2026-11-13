@@ -52,15 +52,15 @@ What happens when you click **Deploy HEAD Commit** in cPanel:
 1. cPanel downloads the latest commit into that environment’s repo folder (`/home/ledgergenie/repos/...`).
 2. cPanel reads `.cpanel.yml` from that commit and runs `deploy.sh`.
 3. `deploy.sh` looks at which repo folder it is sitting in, then reads the matching `deploy-config.sh` from `/home/ledgergenie/deploy-configs/`. That settings file is not in git.
-4. The script turns the site off for a minute (visitors see a short maintenance page).
+4. The script activates Laravel maintenance mode with `php artisan down --retry=15`. Visitors receive a 503 "Service Unavailable" page during the deploy, preventing them from seeing errors while files are being replaced.
 5. It saves a backup of the current code.
 6. It copies application code into the app folder, and compiled CSS/JS into the website folder.
 7. It runs Composer so PHP libraries in `vendor` stay in step with `composer.lock`. It does not delete `vendor` first.
 8. It clears Laravel’s cache and rebuilds it.
-9. It turns the site back on.
+9. It runs `php artisan up` from an EXIT trap to bring the site back online after success or a normal deploy failure. A hard kill or a failure of `artisan up` itself can still require manual recovery.
 10. It does **not** change the database. You run migrations yourself, only when a release needs them. See [section 4](#4-database-migrations).
 
-If the script fails halfway, it puts the previous code back and turns the site on again.
+If the script fails halfway and its EXIT trap runs, it puts the previous code back and runs `artisan up`. See [section 3.5](#35-maintenance-mode-during-deploy) for cases that need manual recovery.
 
 You build CSS and JavaScript on your computer (`npm run build`) and commit the `public/build` folder. The shared server does not need Node.js.
 
@@ -790,6 +790,53 @@ Change deploy behaviour in one place (`deploy.sh`), commit it to `staging`, test
 
 ---
 
+## 3.5 Maintenance mode during deploy
+
+Before copying files, the script runs this command from the app folder:
+
+```bash
+( cd "$APP_DIR" && "$PHP_BIN" artisan down --retry=15 ) || log "Could not show the maintenance page. Continuing."
+```
+
+Laravel returns **503 Service Unavailable** responses while the site is in maintenance mode, with a `Retry-After: 15` header. If `resources/views/errors/503.blade.php` exists, Laravel uses it for the maintenance page; otherwise, visitors see Laravel's standard page. If the `artisan down` command fails, the script logs that message and continues the deploy.
+
+When the deploy script exits, its EXIT trap runs this command:
+
+```bash
+( cd "$APP_DIR" && "$PHP_BIN" artisan up ) || true
+```
+
+The trap makes a normal deploy exit resilient:
+
+- **Success:** the EXIT trap runs `artisan up` after the deploy finishes.
+- **Failure:** the EXIT trap attempts to restore the previous code, then runs `artisan up`.
+- **Mid-way termination:** if the shell exits in a way that lets its EXIT trap run, the trap attempts recovery and runs `artisan up`. A hard kill such as `SIGKILL` or a server shutdown can bypass the trap.
+- **`artisan up` fails:** the trap still runs, but the command failure is ignored (`|| true`), so it cannot guarantee maintenance mode was cleared. Use the manual recovery command below.
+
+If the site remains in maintenance mode, run the following in cPanel Terminal. Use the matching app folder:
+
+Staging:
+
+```bash
+cd /home/ledgergenie/ledgergenie-staging
+/usr/local/bin/ea-php84 artisan up
+```
+
+Production:
+
+```bash
+cd /home/ledgergenie/ledgergenie-production
+/usr/local/bin/ea-php84 artisan up
+```
+
+Maintenance usually lasts **30–60 seconds**. The time depends mostly on how quickly files copy, Composer installs dependencies, and Laravel refreshes its caches; server load also affects it.
+
+To test it manually, keep the site open in a browser tab, trigger a deploy, and refresh the page while files are being copied. You should see the 503 maintenance page, then be able to reload successfully after the deploy finishes.
+
+To customize that page, add `resources/views/errors/503.blade.php` and commit it like any other view.
+
+---
+
 ## 4. Database migrations
 
 Deploy copies new migration files. It does not run them.
@@ -966,6 +1013,7 @@ Do this after every Staging deploy and every Production deploy.
 - A sample image from an existing page still loads (uploads were not wiped).
 - Open one CSS or JS file under `/build/` and confirm it is the new release, not a missing-file error.
 - The admin login page loads.
+- If visitors were on the site during the deploy, they saw the standard Laravel maintenance page (503) and were able to reload successfully after the deploy finished.
 - Send a test through one form you changed, or confirm an unchanged form still submits.
 - `storage/logs/laravel.log` in that app folder has no new error from the pages you just opened.
 - `.env` in that app folder still has that site’s database name. Do not paste `.env` into chat or into git.
@@ -1063,5 +1111,7 @@ In File Manager, delete `/home/ledgergenie/deploy-logs/deploy.lock`, then deploy
 | Server settings in `/home/ledgergenie/deploy-configs/` | `public/build/` |
 | The git checkouts in `/home/ledgergenie/repos/` (cPanel updates those; the script reads them) | `public/css/`, `public/js/`, `public/fonts/` |
 | | `robots.txt` and favicon files |
+
+The script also runs `php artisan down` before copying and `php artisan up` after. These commands do not modify application files; they only create and remove `storage/framework/down`. Nothing in `storage/framework/` needs to be preserved across deploys.
 
 Caches in `storage/framework` and `bootstrap/cache` are cleared and rebuilt on purpose. That does not remove uploads or logs.

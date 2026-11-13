@@ -56,7 +56,7 @@
                             </div>
                             <div>
                                 <h4 class="text-sm font-bold text-slate-900">Real-Time Financial Visibility</h4>
-                                <p class="text-xs text-slate-500 mt-0.5">Live two-way sync across QuickBooks, Xero, and bank feeds.</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Live two-way sync across QuickBooks and bank feeds.</p>
                             </div>
                         </div>
 
