@@ -60,6 +60,9 @@ class ErrorPagesTest extends TestCase
         $response->assertSee('Pricing Plans');
         $response->assertSee('Book a Demo');
         $response->assertDontSee('error-status-icon', false);
+        $response->assertSee('name="robots" content="noindex, follow', false);
+        $response->assertDontSee('name="robots" content="noindex, nofollow', false);
+        $response->assertDontSee('name="robots" content="index, follow', false);
     }
 
     /**
@@ -83,11 +86,13 @@ class ErrorPagesTest extends TestCase
         $clientError->assertStatus(408);
         $clientError->assertSee('Request Timeout');
         $clientError->assertSee("couldn't complete that request");
+        $clientError->assertSee('noindex, nofollow', false);
 
         $serverError = $this->renderHttpError(502);
         $serverError->assertStatus(502);
         $serverError->assertSee('Bad Gateway');
         $serverError->assertSee('Something went wrong on our side');
+        $serverError->assertSee('noindex, nofollow', false);
     }
 
     private function renderHttpError(int $status): TestResponse
