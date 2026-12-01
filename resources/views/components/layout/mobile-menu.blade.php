@@ -8,6 +8,7 @@
     $mobileLinks = [
         ['label' => 'Why Us',        'route' => 'why-us',   'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['label' => 'Pricing',       'route' => 'pricing',  'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
+        ['label' => 'Blog',          'route' => 'blogs.index', 'active' => ['blogs.index', 'blog.show'], 'icon' => 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v10a2 2 0 01-2 2z'],
         ['label' => 'Contact Us',    'route' => 'contact',  'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
         ['label' => 'Privacy Policy','route' => 'privacy',  'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
     ];
@@ -131,12 +132,15 @@
                 </li>
 
                 @foreach($mobileLinks as $link)
+                    @php
+                        $isActive = Request::routeIs(...($link['active'] ?? [$link['route']]));
+                    @endphp
                     <li>
                         <a
                             href="{{ route($link['route']) }}"
                             @click="$store.nav.close()"
-                            class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-colors {{ Request::routeIs($link['route']) ? 'bg-brand-blue/5 text-brand-blue' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }}"
-                            @if(Request::routeIs($link['route'])) aria-current="page" @endif
+                            class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-colors {{ $isActive ? 'bg-brand-blue/5 text-brand-blue' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }}"
+                            @if($isActive) aria-current="page" @endif
                         >
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $link['icon'] }}"/>

@@ -2,6 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\BookDemoRequest;
+use App\Models\ContactLead;
+use App\Models\Page;
+use App\Models\SignInRequest;
+use App\Models\User;
+use App\Models\WebsiteSetting;
+use App\Modules\Blog\Models\Article;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\MediaLibrary\Support\PathGenerator\PathGenerator;
 
@@ -12,7 +19,7 @@ class ModulePathGenerator implements PathGenerator
      */
     public function getPath(Media $media): string
     {
-        return $this->getBasePath($media) . '/';
+        return $this->getBasePath($media).'/';
     }
 
     /**
@@ -20,7 +27,7 @@ class ModulePathGenerator implements PathGenerator
      */
     public function getPathForConversions(Media $media): string
     {
-        return $this->getBasePath($media) . '/conversions/';
+        return $this->getBasePath($media).'/conversions/';
     }
 
     /**
@@ -28,7 +35,7 @@ class ModulePathGenerator implements PathGenerator
      */
     public function getPathForResponsiveImages(Media $media): string
     {
-        return $this->getBasePath($media) . '/responsive-images/';
+        return $this->getBasePath($media).'/responsive-images/';
     }
 
     /**
@@ -39,10 +46,10 @@ class ModulePathGenerator implements PathGenerator
         $prefix = config('media-library.prefix', '');
         $folder = $this->determineFolder($media);
 
-        $path = $folder . '/' . $media->getKey();
+        $path = $folder.'/'.$media->getKey();
 
         if (! empty($prefix)) {
-            $path = rtrim($prefix, '/') . '/' . $path;
+            $path = rtrim($prefix, '/').'/'.$path;
         }
 
         return $path;
@@ -62,60 +69,69 @@ class ModulePathGenerator implements PathGenerator
         $collection = $media->collection_name;
 
         // 1. WebsiteSetting Model
-        if (is_a($modelType, \App\Models\WebsiteSetting::class, true)) {
+        if (is_a($modelType, WebsiteSetting::class, true)) {
             return match ($collection) {
-                'logo'              => 'logos/website',
-                'favicon'           => 'logos/branding',
-                'apple_touch_icon'  => 'logos/branding',
-                'og_image'          => 'seo/og-images',
-                'twitter_image'     => 'seo/social-share',
-                default             => 'logos/branding',
+                'logo' => 'logos/website',
+                'favicon' => 'logos/branding',
+                'apple_touch_icon' => 'logos/branding',
+                'og_image' => 'seo/og-images',
+                'twitter_image' => 'seo/social-share',
+                default => 'logos/branding',
             };
         }
 
         // 2. Page Model
-        if (is_a($modelType, \App\Models\Page::class, true)) {
+        if (is_a($modelType, Page::class, true)) {
             $page = $media->model;
             $slug = 'general';
-            if ($page && !empty($page->slug)) {
+            if ($page && ! empty($page->slug)) {
                 $slug = $page->slug === '/' ? 'home' : trim($page->slug, '/');
             }
 
             return match ($collection) {
-                'og_image'       => "pages/{$slug}/seo",
+                'og_image' => "pages/{$slug}/seo",
                 'featured_image' => "pages/{$slug}",
-                default          => "pages/{$slug}",
+                default => "pages/{$slug}",
             };
         }
 
         // 3. User Model
-        if (is_a($modelType, \App\Models\User::class, true)) {
+        if (is_a($modelType, User::class, true)) {
             return match ($collection) {
                 'avatar', 'avatars' => 'users/avatars',
-                'profile'          => 'users/profiles',
-                default            => 'users/profiles',
+                'profile' => 'users/profiles',
+                default => 'users/profiles',
             };
         }
 
         // 4. ContactLead Model
-        if (is_a($modelType, \App\Models\ContactLead::class, true)) {
+        if (is_a($modelType, ContactLead::class, true)) {
             return 'contact/attachments';
         }
 
         // 5. SignInRequest Model
-        if (is_a($modelType, \App\Models\SignInRequest::class, true)) {
+        if (is_a($modelType, SignInRequest::class, true)) {
             return 'sign-in';
         }
 
         // 6. BookDemoRequest Model
-        if (is_a($modelType, \App\Models\BookDemoRequest::class, true)) {
+        if (is_a($modelType, BookDemoRequest::class, true)) {
             return 'book-demo';
         }
 
-        // 7. Future Modules (Blogs, Case Studies, White Papers, etc.)
-        if (str_contains($modelType, 'Blog')) {
-            return 'blogs';
+        // 7. Blog posts
+        if (is_a($modelType, Article::class, true)) {
+            $article = $media->model;
+            $slug = ($article && ! empty($article->slug)) ? trim($article->slug, '/') : 'general';
+
+            return match ($collection) {
+                'og_image' => "blogs/{$slug}/seo",
+                'featured_image' => "blogs/{$slug}",
+                default => "blogs/{$slug}",
+            };
         }
+
+        // 8. Future Modules (Case Studies, White Papers, etc.)
         if (str_contains($modelType, 'CaseStudy')) {
             return 'case-studies';
         }
@@ -140,6 +156,7 @@ class ModulePathGenerator implements PathGenerator
 
         // Fallback: Chronological YYYY/MM for unmapped generic uploads
         $date = $media->created_at ? $media->created_at : now();
+
         return $date->format('Y/m');
     }
 }

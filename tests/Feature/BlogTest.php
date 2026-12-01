@@ -1,0 +1,250 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Page;
+use App\Modules\Blog\Models\Article;
+use App\Modules\Common\Models\Category;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class BlogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_listing_shows_published_posts_and_hides_drafts_and_future_scheduled_posts(): void
+    {
+        $published = Article::factory()->published()->create([
+            'title' => 'Published automation note',
+            'slug' => 'published-automation-note',
+            'excerpt' => 'A short excerpt for the card.',
+            'content' => '<p>Visible body copy.</p>',
+        ]);
+
+        Article::factory()->create([
+            'title' => 'Hidden draft note',
+            'slug' => 'hidden-draft-note',
+            'status' => 'draft',
+            'content' => '<p>Draft body.</p>',
+        ]);
+
+        Article::factory()->create([
+            'title' => 'Future scheduled note',
+            'slug' => 'future-scheduled-note',
+            'status' => 'scheduled',
+            'published_at' => now()->addDay(),
+            'content' => '<p>Future body.</p>',
+        ]);
+
+        $response = $this->get('/blogs/');
+
+        $response->assertOk();
+        $response->assertSee($published->title);
+        $response->assertSee('A short excerpt for the card.');
+        $response->assertDontSee('Hidden draft note');
+        $response->assertDontSee('Future scheduled note');
+        $this->assertSame(1, substr_count($response->getContent(), '<title>'));
+        $response->assertSee('property="og:type" content="website"', false);
+        $response->assertSee('rel="canonical"', false);
+        $response->assertSee('name="robots" content="index, follow', false);
+    }
+
+    public function test_past_scheduled_post_is_public_and_keeps_scheduled_status(): void
+    {
+        $article = Article::factory()->create([
+            'title' => 'Already live schedule',
+            'slug' => 'already-live-schedule',
+            'status' => 'scheduled',
+            'published_at' => now()->subHour(),
+            'excerpt' => 'Scheduled excerpt.',
+            'content' => '<p>Scheduled body.</p>',
+        ]);
+
+        $this->get('/blogs/')->assertOk()->assertSee('Already live schedule');
+        $this->get('/blog/already-live-schedule/')->assertOk()->assertSee('Scheduled body.');
+
+        $this->assertSame('scheduled', $article->fresh()->status);
+    }
+
+    public function test_detail_page_renders_published_post_and_draft_returns_not_found(): void
+    {
+        Article::factory()->published()->create([
+            'title' => 'Published automation note',
+            'slug' => 'published-automation-note',
+            'excerpt' => 'A short excerpt for the card.',
+            'content' => '<p>Visible body copy.</p><script>alert(1)</script>',
+            'author_name' => 'Avery Quinn',
+        ]);
+
+        Article::factory()->create([
+            'title' => 'Hidden draft note',
+            'slug' => 'hidden-draft-note',
+            'status' => 'draft',
+        ]);
+
+        $stored = Article::query()->where('slug', 'published-automation-note')->first();
+        $this->assertNotNull($stored);
+        $this->assertStringNotContainsString('<script>', (string) $stored->content);
+        $this->assertStringContainsString('Visible body copy.', (string) $stored->content);
+
+        $response = $this->get('/blog/published-automation-note/');
+
+        $response->assertOk();
+        $response->assertSee('Published automation note');
+        $response->assertSee('Visible body copy.');
+        $response->assertSee('Avery Quinn');
+        $response->assertDontSee('alert(1)', false);
+        $this->assertSame(1, substr_count($response->getContent(), '<title>'));
+        $response->assertSee('property="og:type" content="article"', false);
+        $response->assertSee('property="article:published_time"', false);
+        $response->assertSee('BlogPosting', false);
+        $response->assertSee('rel="canonical"', false);
+
+        $this->get('/blog/hidden-draft-note/')->assertNotFound();
+    }
+
+    public function test_listing_without_trailing_slash_redirects(): void
+    {
+        $this->get('/blogs')->assertRedirect('/blogs/')->assertStatus(301);
+    }
+
+    public function test_sitemap_includes_listing_and_published_posts_only(): void
+    {
+        Article::factory()->published()->create([
+            'title' => 'Indexed post',
+            'slug' => 'indexed-post',
+            'content' => '<p>Indexed.</p>',
+        ]);
+
+        Article::factory()->published()->create([
+            'title' => 'Hidden from crawlers',
+            'slug' => 'hidden-from-crawlers',
+            'content' => '<p>Hidden.</p>',
+            'robots_meta' => 'noindex, follow',
+        ]);
+
+        Article::factory()->create([
+            'title' => 'Draft post',
+            'slug' => 'draft-post',
+            'status' => 'draft',
+            'content' => '<p>Draft.</p>',
+        ]);
+
+        $response = $this->get('/sitemap.xml');
+
+        $response->assertOk();
+        $response->assertSee('/blogs/', false);
+        $response->assertSee('/blog/indexed-post/', false);
+        $response->assertDontSee('/blog/hidden-from-crawlers/', false);
+        $response->assertDontSee('/blog/draft-post/', false);
+    }
+
+    public function test_duplicate_slug_is_rejected(): void
+    {
+        Article::factory()->create([
+            'title' => 'First post',
+            'slug' => 'same-slug',
+        ]);
+
+        $this->expectException(ValidationException::class);
+
+        Article::factory()->create([
+            'title' => 'Second post',
+            'slug' => 'same-slug',
+        ]);
+    }
+
+    public function test_signed_preview_shows_draft_and_unsigned_preview_is_private(): void
+    {
+        Article::factory()->create([
+            'title' => 'Draft preview post',
+            'slug' => 'draft-preview-post',
+            'status' => 'draft',
+            'content' => '<p>Draft only body.</p>',
+        ]);
+
+        $url = URL::temporarySignedRoute('blog.preview', now()->addHour(), ['slug' => 'draft-preview-post']);
+        $parts = parse_url($url);
+
+        $signed = $this->get($parts['path'].'?'.$parts['query']);
+        $signed->assertOk();
+        $signed->assertSee('Draft only body.');
+        $signed->assertSee('noindex, nofollow', false);
+        $this->assertMatchesRegularExpression('/private/', (string) $signed->headers->get('Cache-Control'));
+        $this->assertMatchesRegularExpression('/no-store/', (string) $signed->headers->get('Cache-Control'));
+        $this->assertDoesNotMatchRegularExpression('/public/', (string) $signed->headers->get('Cache-Control'));
+
+        $unsigned = $this->get('/blog/draft-preview-post/preview/');
+        $unsigned->assertForbidden();
+        $this->assertMatchesRegularExpression('/private/', (string) $unsigned->headers->get('Cache-Control'));
+        $this->assertMatchesRegularExpression('/no-store/', (string) $unsigned->headers->get('Cache-Control'));
+        $this->assertDoesNotMatchRegularExpression('/public/', (string) $unsigned->headers->get('Cache-Control'));
+    }
+
+    public function test_blog_detail_route_is_not_handled_by_the_page_catch_all(): void
+    {
+        Article::factory()->published()->create([
+            'title' => 'Published automation note',
+            'slug' => 'published-automation-note',
+            'content' => '<p>Visible body copy.</p>',
+        ]);
+
+        $matched = Route::getRoutes()->match(Request::create('/blog/published-automation-note/', 'GET'));
+
+        $this->assertSame('blog.show', $matched->getName());
+        $this->get('/blog/published-automation-note/')->assertOk()->assertSee('Visible body copy.');
+    }
+
+    public function test_category_query_limits_the_listing_and_unknown_filters_do_not(): void
+    {
+        $automation = Category::query()->create([
+            'name' => 'Automation',
+            'slug' => 'automation',
+        ]);
+        $payroll = Category::query()->create([
+            'name' => 'Payroll',
+            'slug' => 'payroll',
+        ]);
+
+        $included = Article::factory()->published()->create([
+            'title' => 'In automation',
+            'slug' => 'in-automation',
+            'content' => '<p>Automation body.</p>',
+        ]);
+        $excluded = Article::factory()->published()->create([
+            'title' => 'In payroll',
+            'slug' => 'in-payroll',
+            'content' => '<p>Payroll body.</p>',
+        ]);
+
+        $included->categories()->attach($automation);
+        $excluded->categories()->attach($payroll);
+
+        $filtered = $this->get('/blogs/?category=automation');
+        $filtered->assertOk();
+        $filtered->assertSee('In automation');
+        $filtered->assertDontSee('In payroll');
+        $filtered->assertSee('name="robots" content="noindex, follow', false);
+
+        $unknown = $this->get('/blogs/?category=missing-category');
+        $unknown->assertOk();
+        $unknown->assertSee('In automation');
+        $unknown->assertSee('In payroll');
+        $unknown->assertSee('name="robots" content="index, follow', false);
+    }
+
+    public function test_page_slugs_reserved_for_the_blog_are_rejected(): void
+    {
+        $this->expectException(ValidationException::class);
+
+        Page::query()->create([
+            'title' => 'Blog',
+            'slug' => 'blog',
+            'status' => 'draft',
+        ]);
+    }
+}

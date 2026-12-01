@@ -115,6 +115,7 @@
                 <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Company</h3>
                 <ul class="space-y-3" role="list">
                     @foreach([
+                        ['label' => 'Blog',                'route' => 'blogs.index'],
                         ['label' => 'Contact Us',          'route' => 'contact'],
                         ['label' => 'Privacy Policy',      'route' => 'privacy'],
                         ['label' => 'Terms & Conditions',  'route' => 'terms'],

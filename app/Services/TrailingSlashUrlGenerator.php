@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Routing\Route;
 use Illuminate\Routing\UrlGenerator as BaseUrlGenerator;
 use Illuminate\Support\Str;
 
@@ -13,7 +14,7 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
      *
      * @param  string  $root
      * @param  string  $path
-     * @param  \Illuminate\Routing\Route|null  $route
+     * @param  Route|null  $route
      * @return string
      */
     public function format($root, $path, $route = null)
@@ -28,7 +29,7 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
             $path = call_user_func($this->formatPathUsing, $path, $route);
         }
 
-        $url = rtrim($root, '/') . $path;
+        $url = rtrim($root, '/').$path;
 
         $cleanPath = ltrim($path, '/');
         $relative = preg_replace('#^public/#i', '', $cleanPath);
@@ -84,6 +85,12 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
         ], $relative);
 
         if ($isMediaOrAsset) {
+            return rtrim($url, '/');
+        }
+
+        // Signed preview URLs must stay slash-free. Laravel validates signatures
+        // against Request::url(), which trims a trailing slash.
+        if (preg_match('#^blog/[^/]+/preview$#', trim($path, '/')) === 1) {
             return rtrim($url, '/');
         }
 

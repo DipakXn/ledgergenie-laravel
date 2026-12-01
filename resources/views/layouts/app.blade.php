@@ -17,7 +17,15 @@
     @endif
 
     {{-- Centralized Hierarchical SEO Metadata. Error views may pass $errorSeoOverrides. --}}
-    <x-seo-head :seoable="$page ?? null" :overrides="$errorSeoOverrides ?? []" />
+    @php
+        $seoable = $seoable ?? ($page ?? null);
+        $seoOverrides = $seoOverrides ?? ($errorSeoOverrides ?? []);
+    @endphp
+    <x-seo-head :seoable="$seoable" :overrides="$seoOverrides" />
+
+    @foreach($headLinks ?? [] as $headLink)
+        <link rel="{{ $headLink['rel'] }}" href="{{ $headLink['href'] }}">
+    @endforeach
 
     {{-- Analytics, verification, GTM/GA, and custom <head> scripts --}}
     <x-layout.analytics-scripts position="head" />

@@ -6,17 +6,19 @@ use App\Modules\Common\Contracts\PublishableInterface;
 use App\Services\Seo\Contracts\SeoableInterface;
 use App\Services\Seo\Traits\HasSeo;
 use App\Traits\HasStandardMediaConversions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Page extends Model implements PublishableInterface, HasMedia, SeoableInterface
+class Page extends Model implements HasMedia, PublishableInterface, SeoableInterface
 {
     use HasFactory, HasSeo;
-    use InteractsWithMedia, HasStandardMediaConversions {
+    use HasStandardMediaConversions, InteractsWithMedia {
         HasStandardMediaConversions::registerMediaConversions insteadof InteractsWithMedia;
     }
 
@@ -65,7 +67,8 @@ class Page extends Model implements PublishableInterface, HasMedia, SeoableInter
         }
 
         if ($this->og_image) {
-            $disk = \Illuminate\Support\Facades\Storage::disk(config('media-library.disk_name', 'media'));
+            $disk = Storage::disk(config('media-library.disk_name', 'media'));
+
             return $disk->url($this->og_image);
         }
 
@@ -105,6 +108,13 @@ class Page extends Model implements PublishableInterface, HasMedia, SeoableInter
                 $page->slug = Str::slug($slugInput);
             }
 
+            if (in_array($page->slug, ['blog', 'blogs'], true)) {
+                throw ValidationException::withMessages([
+                    'slug' => 'The slug is reserved for the blog.',
+                    'data.slug' => 'The slug is reserved for the blog.',
+                ]);
+            }
+
             // Set published_at if status changes to published and it is not already set
             if ($page->status === 'published' && empty($page->published_at)) {
                 $page->published_at = now();
@@ -141,11 +151,11 @@ class Page extends Model implements PublishableInterface, HasMedia, SeoableInter
     {
         return $query->where(function (Builder $q) {
             $q->where('status', 'published')
-              ->orWhere(function (Builder $sub) {
-                  $sub->where('status', 'scheduled')
-                      ->whereNotNull('published_at')
-                      ->where('published_at', '<=', now());
-              });
+                ->orWhere(function (Builder $sub) {
+                    $sub->where('status', 'scheduled')
+                        ->whereNotNull('published_at')
+                        ->where('published_at', '<=', now());
+                });
         });
     }
 

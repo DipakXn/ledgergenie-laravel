@@ -5,6 +5,7 @@
     $links = [
         ['label' => 'Why Us',     'route' => 'why-us'],
         ['label' => 'Pricing',    'route' => 'pricing'],
+        ['label' => 'Blog',       'route' => 'blogs.index', 'active' => ['blogs.index', 'blog.show']],
         ['label' => 'Contact Us', 'route' => 'contact'],
     ];
 @endphp
@@ -44,12 +45,15 @@
         </li>
 
         @foreach($links as $link)
+            @php
+                $isActive = Request::routeIs(...($link['active'] ?? [$link['route']]));
+            @endphp
             <li>
                 <a
                     href="{{ route($link['route']) }}"
                     @click="$store.productMenu.close()"
-                    class="nav-link rounded-lg text-sm lg:text-base font-semibold {{ Request::routeIs($link['route']) ? 'active' : '' }} transition-colors duration-200"
-                    @if(Request::routeIs($link['route'])) aria-current="page" @endif
+                    class="nav-link rounded-lg text-sm lg:text-base font-semibold {{ $isActive ? 'active' : '' }} transition-colors duration-200"
+                    @if($isActive) aria-current="page" @endif
                 >
                     {{ $link['label'] }}
                 </a>

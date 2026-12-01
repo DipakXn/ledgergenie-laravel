@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\SitemapController;
+use App\Modules\Blog\Http\Controllers\BlogController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,8 +40,16 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/book-demo/calendly/', [BookDemoController::class, 'storeFromCalendly'])->name('book-demo.calendly');
 });
 
+Route::get('/blogs/', [BlogController::class, 'index'])->name('blogs.index');
+Route::get('/blog/{slug}/preview/', [BlogController::class, 'preview'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->middleware('signed')
+    ->name('blog.preview');
+Route::get('/blog/{slug}/', [BlogController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('blog.show');
+
 // Fallback catch-all route for any new CMS pages created via Filament
 Route::get('/{slug}/', [PageController::class, 'show'])
     ->where('slug', '.*')
     ->name('page.show');
-

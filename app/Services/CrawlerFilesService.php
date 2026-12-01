@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Page;
+use App\Modules\Blog\Models\Article;
 use Illuminate\Support\Facades\File;
 
 class CrawlerFilesService
@@ -62,40 +63,46 @@ class CrawlerFilesService
     {
         $staticUrls = [
             [
-                'loc'        => url('/'),
-                'lastmod'    => now()->toAtomString(),
+                'loc' => url('/'),
+                'lastmod' => now()->toAtomString(),
                 'changefreq' => 'daily',
-                'priority'   => '1.0',
+                'priority' => '1.0',
             ],
             [
-                'loc'        => url('/pricing/'),
-                'lastmod'    => now()->toAtomString(),
+                'loc' => url('/pricing/'),
+                'lastmod' => now()->toAtomString(),
                 'changefreq' => 'weekly',
-                'priority'   => '0.9',
+                'priority' => '0.9',
             ],
             [
-                'loc'        => url('/why-us/'),
-                'lastmod'    => now()->toAtomString(),
+                'loc' => url('/why-us/'),
+                'lastmod' => now()->toAtomString(),
                 'changefreq' => 'weekly',
-                'priority'   => '0.8',
+                'priority' => '0.8',
             ],
             [
-                'loc'        => url('/contact-us/'),
-                'lastmod'    => now()->toAtomString(),
+                'loc' => url('/contact-us/'),
+                'lastmod' => now()->toAtomString(),
                 'changefreq' => 'monthly',
-                'priority'   => '0.8',
+                'priority' => '0.8',
             ],
             [
-                'loc'        => url('/privacy-policy/'),
-                'lastmod'    => now()->toAtomString(),
+                'loc' => url('/privacy-policy/'),
+                'lastmod' => now()->toAtomString(),
                 'changefreq' => 'monthly',
-                'priority'   => '0.5',
+                'priority' => '0.5',
             ],
             [
-                'loc'        => url('/terms-and-conditions/'),
-                'lastmod'    => now()->toAtomString(),
+                'loc' => url('/terms-and-conditions/'),
+                'lastmod' => now()->toAtomString(),
                 'changefreq' => 'monthly',
-                'priority'   => '0.5',
+                'priority' => '0.5',
+            ],
+            [
+                'loc' => url('/blogs/'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
             ],
         ];
 
@@ -107,16 +114,30 @@ class CrawlerFilesService
             ->reject(fn (Page $page) => $this->isNoIndex($page->robots_meta))
             ->map(function (Page $page) {
                 return [
-                    'loc'        => url('/' . ltrim($page->slug, '/') . '/'),
-                    'lastmod'    => ($page->updated_at ?? $page->published_at ?? now())->toAtomString(),
+                    'loc' => url('/'.ltrim($page->slug, '/').'/'),
+                    'lastmod' => ($page->updated_at ?? $page->published_at ?? now())->toAtomString(),
                     'changefreq' => 'weekly',
-                    'priority'   => '0.7',
+                    'priority' => '0.7',
                 ];
             })
             ->values()
             ->all();
 
-        $urls = array_merge($staticUrls, $dynamicPages);
+        $articles = Article::published()
+            ->get(['id', 'slug', 'status', 'published_at', 'updated_at', 'robots_meta'])
+            ->reject(fn (Article $article) => $this->isNoIndex($article->robots_meta))
+            ->map(function (Article $article) {
+                return [
+                    'loc' => route('blog.show', ['slug' => $article->slug]),
+                    'lastmod' => ($article->updated_at ?? $article->published_at ?? now())->toAtomString(),
+                    'changefreq' => 'weekly',
+                    'priority' => '0.6',
+                ];
+            })
+            ->values()
+            ->all();
+
+        $urls = array_merge($staticUrls, $dynamicPages, $articles);
 
         return view('sitemap', compact('urls'))->render();
     }

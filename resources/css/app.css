@@ -1,6 +1,8 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @source "../views/pages/**/*.blade.php";
+@source "../views/blogs/**/*.blade.php";
 @source "../views/components/**/*.blade.php";
 @source "../views/layouts/**/*.blade.php";
 @source "../views/errors/**/*.blade.php";
@@ -583,6 +585,22 @@ body {
     background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1.1px, transparent 1.1px);
     background-size: 14px 14px;
     mask-image: linear-gradient(180deg, #000 40%, transparent 100%);
+}
+
+.blog-content h1,
+.blog-content h2,
+.blog-content h3,
+.blog-content h4 {
+    color: var(--color-brand-blue);
+}
+
+.blog-content a {
+    color: var(--color-brand-blue);
+    font-weight: 600;
+}
+
+.blog-content a:hover {
+    color: var(--color-brand-green);
 }
 
 .home-hero-cube {
