@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\Models\Category;
 use App\Modules\Common\Models\Tag;
+use App\Support\BlogTemplates;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ class BlogController extends Controller
             $headLinks[] = ['rel' => 'next', 'href' => $posts->nextPageUrl()];
         }
 
-        return view('blogs.index', [
+        return BlogTemplates::renderListing([
             'posts' => $posts,
             'filtered' => $filtered,
             'headLinks' => $headLinks,
@@ -102,7 +103,7 @@ class BlogController extends Controller
             $overrides['robots'] = 'noindex, nofollow';
         }
 
-        return view('blogs.show', [
+        return BlogTemplates::render($article, [
             'article' => $article,
             'related' => $article->relatedPosts(),
             'seoable' => $article,

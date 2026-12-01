@@ -6,6 +6,8 @@ use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
 use App\Modules\Blog\Models\Article;
+use App\Support\BlogTemplates;
+use App\Support\RichText;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -17,7 +19,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
@@ -25,7 +26,6 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Support\Exceptions\Halt;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -91,6 +91,21 @@ class ArticleResource extends Resource
                                             ->unique(ignoreRecord: true)
                                             ->helperText('Public URL is /blog/{slug}/. The slug is the one saved on this post.'),
 
+                                        Select::make('template')
+                                            ->label('Template')
+                                            ->options(fn (): array => BlogTemplates::postOptions())
+                                            ->default(BlogTemplates::DEFAULT_POST)
+                                            ->required()
+                                            ->searchable()
+                                            ->native(false)
+                                            ->live()
+                                            ->helperText(function (Get $get): string {
+                                                $description = BlogTemplates::descriptionFor($get('template'));
+                                                $suffix = $description ? " {$description}" : '';
+
+                                                return 'Frontend layout lives in this Blade template, shared by posts that select it.'.$suffix.' Add templates in config/blog-templates.php and resources/views/blogs/.';
+                                            }),
+
                                         Textarea::make('excerpt')
                                             ->maxLength(500)
                                             ->rows(3)
@@ -106,21 +121,18 @@ class ArticleResource extends Resource
                                                 ['table', 'attachFiles'],
                                                 ['undo', 'redo'],
                                             ])
-                                            ->required(fn (Get $get): bool => in_array($get('status'), ['published', 'scheduled'], true))
                                             ->rule(function (Get $get): \Closure {
                                                 return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
                                                     if (! in_array($get('status'), ['published', 'scheduled'], true)) {
                                                         return;
                                                     }
 
-                                                    $text = trim(strip_tags(is_string($value) ? $value : ''));
-
-                                                    if ($text === '') {
+                                                    if (RichText::isBlank($value)) {
                                                         $fail('Content is required when the post is published or scheduled.');
                                                     }
                                                 };
                                             })
-                                            ->helperText('Headings, lists, links, quotes, and images. HTML is sanitized when the post is saved.'),
+                                            ->helperText('Headings, lists, links, quotes, and images. HTML is sanitized when the post is saved and rendered inside the selected template.'),
 
                                         SpatieMediaLibraryFileUpload::make('featured_image')
                                             ->label('Featured Image')
@@ -324,8 +336,6 @@ class ArticleResource extends Resource
                 EditAction::make(),
                 static::viewAction(),
                 static::previewAction(),
-                static::publishAction(),
-                static::unpublishAction(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
@@ -347,58 +357,6 @@ class ArticleResource extends Resource
             'create' => CreateArticle::route('/create'),
             'edit' => EditArticle::route('/{record}/edit'),
         ];
-    }
-
-    public static function publishAction(): Action
-    {
-        return Action::make('publish')
-            ->label('Publish')
-            ->icon('heroicon-o-globe-alt')
-            ->color('success')
-            ->requiresConfirmation()
-            ->visible(fn (Article $record): bool => $record->status !== 'published')
-            ->action(function (Article $record): void {
-                if (trim(strip_tags((string) $record->content)) === '') {
-                    Notification::make()
-                        ->title('Add content before publishing.')
-                        ->danger()
-                        ->send();
-
-                    throw new Halt;
-                }
-
-                $record->status = 'published';
-
-                if (blank($record->published_at)) {
-                    $record->published_at = now();
-                }
-
-                $record->save();
-
-                Notification::make()
-                    ->title('Post published.')
-                    ->success()
-                    ->send();
-            });
-    }
-
-    public static function unpublishAction(): Action
-    {
-        return Action::make('unpublish')
-            ->label('Unpublish')
-            ->icon('heroicon-o-x-circle')
-            ->color('warning')
-            ->requiresConfirmation()
-            ->visible(fn (Article $record): bool => $record->status !== 'draft')
-            ->action(function (Article $record): void {
-                $record->status = 'draft';
-                $record->save();
-
-                Notification::make()
-                    ->title('Post unpublished.')
-                    ->success()
-                    ->send();
-            });
     }
 
     public static function viewAction(): Action

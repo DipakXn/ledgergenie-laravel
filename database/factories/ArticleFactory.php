@@ -23,6 +23,7 @@ class ArticleFactory extends Factory
         return [
             'title' => $title,
             'slug' => Str::slug($title),
+            'template' => 'post',
             'excerpt' => fake()->paragraph(),
             'content' => '<p>'.e(fake()->paragraph()).'</p>',
             'author_name' => fake()->name(),

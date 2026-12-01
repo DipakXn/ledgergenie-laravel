@@ -10,6 +10,7 @@ use App\Modules\Common\Models\Category;
 use App\Modules\Common\Models\Tag;
 use App\Services\Seo\Contracts\SeoableInterface;
 use App\Services\Seo\Traits\HasSeo;
+use App\Support\BlogTemplates;
 use App\Support\HtmlSanitizer;
 use App\Traits\HasStandardMediaConversions;
 use Database\Factories\ArticleFactory;
@@ -37,6 +38,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
     protected $fillable = [
         'title',
         'slug',
+        'template',
         'excerpt',
         'content',
         'author_id',
@@ -80,6 +82,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
                 $article->content = $clean === '' ? null : $clean;
             }
 
+            $article->template = BlogTemplates::postKey($article->template);
             $article->slug = static::normalizeSlug($article->slug, $article->title, $article->id);
 
             if ($article->status === 'published' && empty($article->published_at)) {

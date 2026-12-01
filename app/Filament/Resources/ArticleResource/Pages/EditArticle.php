@@ -15,8 +15,6 @@ class EditArticle extends EditRecord
         return [
             ArticleResource::viewAction(),
             ArticleResource::previewAction(),
-            ArticleResource::publishAction(),
-            ArticleResource::unpublishAction(),
             DeleteAction::make(),
         ];
     }

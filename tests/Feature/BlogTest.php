@@ -2,14 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\ArticleResource\Pages\EditArticle;
+use App\Filament\Resources\ArticleResource\Pages\ListArticles;
 use App\Models\Page;
+use App\Models\User;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\Models\Category;
+use App\Support\RichText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class BlogTest extends TestCase
@@ -235,6 +240,64 @@ class BlogTest extends TestCase
         $unknown->assertSee('In automation');
         $unknown->assertSee('In payroll');
         $unknown->assertSee('name="robots" content="index, follow', false);
+    }
+
+    public function test_published_post_keeps_existing_content_when_other_fields_change(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $article = Article::factory()->published()->create([
+            'title' => 'Published automation note',
+            'slug' => 'published-automation-note',
+            'excerpt' => 'Original excerpt.',
+            'content' => '<p>Visible body copy.</p>',
+            'template' => 'post',
+        ]);
+
+        $editor = Livewire::actingAs($user)
+            ->test(EditArticle::class, ['record' => $article->getKey()]);
+
+        $this->assertFalse(
+            RichText::isBlank($editor->get('data.content')),
+            'Saved content was not loaded into the editor. State: '.json_encode($editor->get('data.content'))
+        );
+
+        $editor
+            ->assertDontSee('Unpublish')
+            ->set('data.excerpt', 'Updated excerpt.')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $article->refresh();
+
+        $this->assertSame('Updated excerpt.', $article->excerpt);
+        $this->assertStringContainsString('Visible body copy.', (string) $article->content);
+        $this->assertSame('post', $article->template);
+
+        Livewire::actingAs($user)
+            ->test(ListArticles::class)
+            ->assertDontSee('Unpublish');
+    }
+
+    public function test_rich_text_treats_the_editor_document_as_existing_content(): void
+    {
+        $document = [
+            'type' => 'doc',
+            'content' => [
+                [
+                    'type' => 'paragraph',
+                    'content' => [
+                        ['type' => 'text', 'text' => 'Visible body copy.'],
+                    ],
+                ],
+            ],
+        ];
+
+        $this->assertFalse(RichText::isBlank($document));
+        $this->assertSame('Visible body copy.', RichText::plainText($document));
+        $this->assertTrue(RichText::isBlank(['type' => 'doc', 'content' => [['type' => 'paragraph']]]));
+        $this->assertFalse(RichText::isBlank('<p>Visible body copy.</p>'));
+        $this->assertTrue(RichText::isBlank('<p><br></p>'));
     }
 
     public function test_page_slugs_reserved_for_the_blog_are_rejected(): void

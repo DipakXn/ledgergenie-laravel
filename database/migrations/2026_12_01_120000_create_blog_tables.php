@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->string('slug')->unique();
+            $table->string('template')->default('post');
             $table->text('excerpt')->nullable();
             $table->longText('content')->nullable();
             $table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
