@@ -276,11 +276,15 @@ class MediaLibraryTest extends TestCase
             ->call('select', $asset->id)
             ->assertSet('selectedId', $asset->id);
 
-        Livewire::actingAs($this->admin)
+        $component = Livewire::actingAs($this->admin)
             ->test(EditArticle::class, ['record' => $article->getKey()])
-            ->call('chooseLibraryFile', $asset->id, 'featured_image');
+            ->call('chooseLibraryFile', $asset->id, 'featured_image')
+            ->assertSet('data.featured_image', fn (mixed $state): bool => is_array($state) && count($state) === 1);
+
+        $mediaUuid = (string) array_key_first($component->get('data.featured_image'));
 
         $this->assertTrue($article->fresh()->hasMedia('featured_image'));
+        $this->assertSame($mediaUuid, $article->fresh()->getFirstMedia('featured_image')?->uuid);
         Storage::disk($asset->disk)->assertExists($asset->path);
     }
 
