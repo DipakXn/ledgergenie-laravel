@@ -31,9 +31,11 @@ class HtmlSanitizer
         'b' => [],
         'em' => [],
         'i' => [],
+        'u' => [],
         'code' => [],
         'pre' => [],
         'table' => [],
+        'caption' => [],
         'thead' => [],
         'tbody' => [],
         'tfoot' => [],
@@ -60,6 +62,13 @@ class HtmlSanitizer
         'svg',
         'math',
     ];
+
+    public static function safeUrl(?string $url): ?string
+    {
+        $url = trim((string) $url);
+
+        return self::isSafeUrl($url) ? $url : null;
+    }
 
     public static function clean(?string $html): string
     {

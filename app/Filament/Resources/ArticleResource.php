@@ -2,19 +2,18 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\ArticleContentBuilder;
 use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
 use App\Modules\Blog\Models\Article;
 use App\Support\BlogTemplates;
-use App\Support\RichText;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
@@ -112,27 +111,7 @@ class ArticleResource extends Resource
                                             ->columnSpanFull()
                                             ->helperText('Short summary for the listing card and the meta description when no SEO override is set.'),
 
-                                        RichEditor::make('content')
-                                            ->columnSpanFull()
-                                            ->toolbarButtons([
-                                                ['bold', 'italic', 'link'],
-                                                ['h2', 'h3'],
-                                                ['blockquote', 'code', 'codeBlock', 'bulletList', 'orderedList'],
-                                                ['table', 'attachFiles'],
-                                                ['undo', 'redo'],
-                                            ])
-                                            ->rule(function (Get $get): \Closure {
-                                                return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
-                                                    if (! in_array($get('status'), ['published', 'scheduled'], true)) {
-                                                        return;
-                                                    }
-
-                                                    if (RichText::isBlank($value)) {
-                                                        $fail('Content is required when the post is published or scheduled.');
-                                                    }
-                                                };
-                                            })
-                                            ->helperText('Headings, lists, links, quotes, and images. HTML is sanitized when the post is saved and rendered inside the selected template.'),
+                                        ArticleContentBuilder::section(),
 
                                         SpatieMediaLibraryFileUpload::make('featured_image')
                                             ->label('Featured Image')

@@ -11,7 +11,8 @@ use App\Modules\Common\Models\Tag;
 use App\Services\Seo\Contracts\SeoableInterface;
 use App\Services\Seo\Traits\HasSeo;
 use App\Support\BlogTemplates;
-use App\Support\HtmlSanitizer;
+use App\Support\Content\AsContentBlocks;
+use App\Support\Content\ContentBlocks;
 use App\Traits\HasStandardMediaConversions;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,10 +51,13 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
         'canonical_url',
         'robots_meta',
         'schema_markup',
+        'additional_css',
+        'additional_js',
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
+        'content' => AsContentBlocks::class,
     ];
 
     protected static function newFactory(): ArticleFactory
@@ -77,10 +81,10 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
     protected static function booted(): void
     {
         static::saving(function (Article $article): void {
-            if (is_string($article->content)) {
-                $clean = HtmlSanitizer::clean($article->content);
-                $article->content = $clean === '' ? null : $clean;
-            }
+            $css = ContentBlocks::pageStyle($article->additional_css);
+            $js = ContentBlocks::pageScript($article->additional_js);
+            $article->additional_css = $css === '' ? null : $css;
+            $article->additional_js = $js === '' ? null : $js;
 
             $article->template = BlogTemplates::postKey($article->template);
             $article->slug = static::normalizeSlug($article->slug, $article->title, $article->id);
@@ -88,6 +92,26 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
             if ($article->status === 'published' && empty($article->published_at)) {
                 $article->published_at = now();
             }
+        });
+
+        static::saved(function (Article $article): void {
+            if (! $article->wasChanged('content')) {
+                return;
+            }
+
+            ContentBlocks::deleteAbandonedFiles(
+                $article->getRawOriginal('content'),
+                $article->content,
+                $article->id,
+            );
+        });
+
+        static::deleted(function (Article $article): void {
+            ContentBlocks::deleteAbandonedFiles(
+                $article->getRawOriginal('content') ?: $article->content,
+                [],
+                $article->id,
+            );
         });
     }
 
@@ -159,7 +183,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
 
     public function readingTimeMinutes(): int
     {
-        $words = str_word_count(trim(strip_tags((string) $this->content)));
+        $words = str_word_count(ContentBlocks::plainText($this->content));
 
         return max(1, (int) ceil($words / 200));
     }

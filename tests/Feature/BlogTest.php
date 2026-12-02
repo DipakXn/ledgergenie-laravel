@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\Models\Category;
+use App\Support\Content\ContentBlocks;
 use App\Support\RichText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -93,8 +94,10 @@ class BlogTest extends TestCase
 
         $stored = Article::query()->where('slug', 'published-automation-note')->first();
         $this->assertNotNull($stored);
-        $this->assertStringNotContainsString('<script>', (string) $stored->content);
-        $this->assertStringContainsString('Visible body copy.', (string) $stored->content);
+        $storedContent = json_encode($stored->content);
+        $this->assertStringNotContainsString('<script>', (string) $storedContent);
+        $this->assertStringNotContainsString('html_code', (string) $storedContent);
+        $this->assertStringContainsString('Visible body copy.', (string) $storedContent);
 
         $response = $this->get('/blog/published-automation-note/');
 
@@ -258,7 +261,7 @@ class BlogTest extends TestCase
             ->test(EditArticle::class, ['record' => $article->getKey()]);
 
         $this->assertFalse(
-            RichText::isBlank($editor->get('data.content')),
+            ContentBlocks::isBlank($editor->get('data.content')),
             'Saved content was not loaded into the editor. State: '.json_encode($editor->get('data.content'))
         );
 
@@ -271,7 +274,7 @@ class BlogTest extends TestCase
         $article->refresh();
 
         $this->assertSame('Updated excerpt.', $article->excerpt);
-        $this->assertStringContainsString('Visible body copy.', (string) $article->content);
+        $this->assertStringContainsString('Visible body copy.', (string) json_encode($article->content));
         $this->assertSame('post', $article->template);
 
         Livewire::actingAs($user)

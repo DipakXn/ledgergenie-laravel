@@ -60,10 +60,23 @@
                     >
                 @endif
 
+                @php
+                    $pageStyle = \App\Support\Content\ContentBlocks::pageStyle($article->additional_css);
+                    $pageScript = \App\Support\Content\ContentBlocks::pageScript($article->additional_js);
+                @endphp
+                @if($pageStyle !== '')
+                    @push('head')
+                        <style>{!! $pageStyle !!}</style>
+                    @endpush
+                @endif
+                @if($pageScript !== '')
+                    @push('scripts')
+                        <script>{!! $pageScript !!}</script>
+                    @endpush
+                @endif
+
                 @if(filled($article->content))
-                    <div class="blog-content prose prose-lg max-w-none prose-headings:text-brand-blue prose-a:text-brand-blue prose-a:font-semibold">
-                        {!! $article->content !!}
-                    </div>
+                    <x-content.blocks :blocks="$article->content" />
                 @endif
 
                 @if($article->tags->isNotEmpty())
