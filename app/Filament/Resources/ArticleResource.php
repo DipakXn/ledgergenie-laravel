@@ -8,6 +8,7 @@ use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
 use App\Modules\Blog\Models\Article;
+use App\Modules\Common\TaxonomyType;
 use App\Support\BlogTemplates;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -32,6 +33,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Unique;
 
 class ArticleResource extends Resource
 {
@@ -155,7 +157,11 @@ class ArticleResource extends Resource
                                                     ->afterStateUpdated(fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state))),
                                                 TextInput::make('slug')
                                                     ->maxLength(255)
-                                                    ->unique('categories', 'slug'),
+                                                    ->unique(
+                                                        table: 'categories',
+                                                        column: 'slug',
+                                                        modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', TaxonomyType::BLOG),
+                                                    ),
                                             ])
                                             ->columnSpanFull(),
 
@@ -172,7 +178,11 @@ class ArticleResource extends Resource
                                                     ->afterStateUpdated(fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state))),
                                                 TextInput::make('slug')
                                                     ->maxLength(255)
-                                                    ->unique('tags', 'slug'),
+                                                    ->unique(
+                                                        table: 'tags',
+                                                        column: 'slug',
+                                                        modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', TaxonomyType::BLOG),
+                                                    ),
                                             ])
                                             ->columnSpanFull(),
                                     ]),

@@ -11,6 +11,8 @@ use App\Models\Page;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\Models\Category;
+use App\Modules\Common\Models\Tag;
+use App\Modules\Common\TaxonomyType;
 use App\Modules\Newsletter\Models\Subscriber;
 use App\Support\Content\ContentBlocks;
 use App\Support\RichText;
@@ -491,5 +493,91 @@ class BlogTest extends TestCase
             ->assertSee('Newsletter')
             ->assertSee('reader@firm.com')
             ->assertSee('Active');
+    }
+
+    public function test_category_and_tag_links_stay_hidden_until_blog_posts_is_open(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $pages = $this->actingAs($user)->get('/lg-admin/pages');
+
+        $pages->assertOk();
+        $pages->assertDontSee('/lg-admin/categories', false);
+        $pages->assertDontSee('/lg-admin/tags', false);
+    }
+
+    public function test_category_and_tag_links_show_under_blog_posts(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $posts = $this->actingAs($user)->get('/lg-admin/articles');
+
+        $posts->assertOk();
+        $posts->assertSee('/lg-admin/categories', false);
+        $posts->assertSee('/lg-admin/tags', false);
+    }
+
+    public function test_blog_categories_and_tags_stay_separate_from_other_content_types(): void
+    {
+        $blogCategory = Category::query()->create([
+            'type' => TaxonomyType::BLOG,
+            'name' => 'Automation',
+            'slug' => 'automation',
+        ]);
+        $ebookCategory = Category::query()->create([
+            'type' => 'ebook',
+            'name' => 'Automation',
+            'slug' => 'automation',
+        ]);
+        Category::query()->create([
+            'type' => 'ebook',
+            'name' => 'Firm guides',
+            'slug' => 'firm-guides',
+        ]);
+        $ebookTag = Tag::query()->create([
+            'type' => 'ebook',
+            'name' => 'Guides',
+            'slug' => 'guides',
+        ]);
+
+        $post = Article::factory()->published()->create([
+            'title' => 'In automation',
+            'slug' => 'in-automation',
+            'content' => '<p>Automation body.</p>',
+        ]);
+        $other = Article::factory()->published()->create([
+            'title' => 'Other note',
+            'slug' => 'other-note',
+            'content' => '<p>Other body.</p>',
+        ]);
+        $post->categories()->attach($blogCategory);
+
+        $filtered = $this->get('/blogs/?category=automation');
+        $filtered->assertOk();
+        $filtered->assertSee('In automation');
+        $filtered->assertDontSee('Other note');
+
+        $ebookFilter = $this->get('/blogs/?category=firm-guides');
+        $ebookFilter->assertOk();
+        $ebookFilter->assertSee('In automation');
+        $ebookFilter->assertSee('Other note');
+        $ebookFilter->assertSee('name="robots" content="index, follow', false);
+
+        $this->assertTrue($post->categories->contains($blogCategory));
+        $this->assertFalse($post->categories->contains($ebookCategory));
+
+        try {
+            $post->categories()->attach($ebookCategory);
+            $this->fail('An ebook category was attached to a blog post.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('categories', $exception->errors());
+        }
+
+        try {
+            $post->tags()->attach($ebookTag);
+            $this->fail('An ebook tag was attached to a blog post.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('tags', $exception->errors());
+        }
     }
 }

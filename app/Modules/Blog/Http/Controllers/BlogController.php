@@ -19,6 +19,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -40,13 +41,13 @@ class BlogController extends Controller
         $tag = $request->query('tag');
         $search = $this->searchTerm($request->query('q'));
 
-        if (is_string($category) && $category !== '' && Category::query()->where('slug', $category)->exists()) {
+        if (is_string($category) && $category !== '' && Category::query()->forBlog()->where('slug', $category)->exists()) {
             $query->whereHas('categories', fn ($categories) => $categories->where('slug', $category));
             $filtered = true;
             $activeCategory = $category;
         }
 
-        if (is_string($tag) && $tag !== '' && Tag::query()->where('slug', $tag)->exists()) {
+        if (is_string($tag) && $tag !== '' && Tag::query()->forBlog()->where('slug', $tag)->exists()) {
             $query->whereHas('tags', fn ($tags) => $tags->where('slug', $tag));
             $filtered = true;
             $activeTag = $tag;
@@ -179,11 +180,12 @@ class BlogController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, Category>
+     * @return Collection<int, Category>
      */
     protected function listingCategories()
     {
         return Category::query()
+            ->forBlog()
             ->withCount(['articles as published_count' => fn (Builder $articles) => $articles->published()])
             ->orderBy('name')
             ->get()

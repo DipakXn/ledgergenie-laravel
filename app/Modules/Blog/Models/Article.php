@@ -6,13 +6,16 @@ use App\Models\User;
 use App\Modules\Common\Contracts\CategorizableInterface;
 use App\Modules\Common\Contracts\PublishableInterface;
 use App\Modules\Common\Contracts\TaggableInterface;
+use App\Modules\Common\Models\Categorizable;
 use App\Modules\Common\Models\Category;
 use App\Modules\Common\Models\Tag;
+use App\Modules\Common\Models\Taggable;
+use App\Modules\Common\TaxonomyType;
+use App\Modules\Media\Services\MediaCatalog;
 use App\Services\Seo\Contracts\SeoableInterface;
 use App\Services\Seo\Traits\HasSeo;
 use App\Support\BlogTemplates;
 use App\Support\Content\AsContentBlocks;
-use App\Modules\Media\Services\MediaCatalog;
 use App\Support\Content\ContentBlocks;
 use App\Traits\HasStandardMediaConversions;
 use Database\Factories\ArticleFactory;
@@ -125,12 +128,16 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
 
     public function categories(): MorphToMany
     {
-        return $this->morphToMany(Category::class, 'categorizable');
+        return $this->morphToMany(Category::class, 'categorizable')
+            ->using(Categorizable::class)
+            ->where('categories.type', TaxonomyType::BLOG);
     }
 
     public function tags(): MorphToMany
     {
-        return $this->morphToMany(Tag::class, 'taggable');
+        return $this->morphToMany(Tag::class, 'taggable')
+            ->using(Taggable::class)
+            ->where('tags.type', TaxonomyType::BLOG);
     }
 
     public function scopePublished(Builder $query): Builder

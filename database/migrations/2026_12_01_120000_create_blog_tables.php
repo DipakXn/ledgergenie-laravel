@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Add blog posts, shared categories, and shared tags.
+     * Add blog posts plus categories and tags partitioned by content type.
      * Additive only: existing tables and rows are left unchanged.
      */
     public function up(): void
@@ -35,17 +35,23 @@ return new class extends Migration
 
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
+            $table->string('type')->default('blog');
             $table->string('name');
-            $table->string('slug')->unique();
+            $table->string('slug');
             $table->text('description')->nullable();
             $table->timestamps();
+
+            $table->unique(['type', 'slug']);
         });
 
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
+            $table->string('type')->default('blog');
             $table->string('name');
-            $table->string('slug')->unique();
+            $table->string('slug');
             $table->timestamps();
+
+            $table->unique(['type', 'slug']);
         });
 
         Schema::create('categorizables', function (Blueprint $table) {

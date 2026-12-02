@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Modules\Common\Models\Category;
+use App\Modules\Common\TaxonomyType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,7 @@ class CategoryFactory extends Factory
         $name = fake()->unique()->words(2, true);
 
         return [
+            'type' => TaxonomyType::BLOG,
             'name' => Str::title($name),
             'slug' => Str::slug($name),
             'description' => fake()->sentence(),
