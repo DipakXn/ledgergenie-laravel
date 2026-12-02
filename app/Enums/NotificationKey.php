@@ -8,6 +8,7 @@ enum NotificationKey: string
     case Contact = 'contact';
     case SignIn = 'sign_in';
     case BookDemo = 'book_demo';
+    case Newsletter = 'newsletter';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum NotificationKey: string
             self::Contact => 'Contact form',
             self::SignIn => 'Sign-in / onboarding',
             self::BookDemo => 'Book a demo',
+            self::Newsletter => 'Newsletter',
         };
     }
 

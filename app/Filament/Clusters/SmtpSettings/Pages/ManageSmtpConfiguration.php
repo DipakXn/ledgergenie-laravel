@@ -165,6 +165,11 @@ class ManageSmtpConfiguration extends Page
                             ->label('Book a demo override')
                             ->email()
                             ->maxLength(255),
+
+                        TextInput::make('recipient_newsletter')
+                            ->label('Newsletter override')
+                            ->email()
+                            ->maxLength(255),
                     ])
                     ->columns(2),
             ])
@@ -200,6 +205,7 @@ class ManageSmtpConfiguration extends Page
         $this->saveRecipient(NotificationKey::Contact, $data['recipient_contact'] ?? null);
         $this->saveRecipient(NotificationKey::SignIn, $data['recipient_sign_in'] ?? null);
         $this->saveRecipient(NotificationKey::BookDemo, $data['recipient_book_demo'] ?? null);
+        $this->saveRecipient(NotificationKey::Newsletter, $data['recipient_newsletter'] ?? null);
 
         app(DynamicSmtpManager::class)->applyToRuntime();
 
@@ -232,6 +238,7 @@ class ManageSmtpConfiguration extends Page
             'recipient_contact' => NotificationRecipientSetting::emailFor(NotificationKey::Contact),
             'recipient_sign_in' => NotificationRecipientSetting::emailFor(NotificationKey::SignIn),
             'recipient_book_demo' => NotificationRecipientSetting::emailFor(NotificationKey::BookDemo),
+            'recipient_newsletter' => NotificationRecipientSetting::emailFor(NotificationKey::Newsletter),
         ];
     }
 

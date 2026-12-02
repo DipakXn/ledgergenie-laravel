@@ -4,14 +4,19 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
+use App\Filament\Resources\SubscriberResource\Pages\ListSubscribers;
+use App\Mail\NewsletterSubscriptionNotification;
+use App\Mail\NewsletterWelcomeMail;
 use App\Models\Page;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\Models\Category;
+use App\Modules\Newsletter\Models\Subscriber;
 use App\Support\Content\ContentBlocks;
 use App\Support\RichText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
@@ -312,5 +317,179 @@ class BlogTest extends TestCase
             'slug' => 'blog',
             'status' => 'draft',
         ]);
+    }
+
+    public function test_search_matches_title_excerpt_and_author_and_is_not_indexed(): void
+    {
+        $author = User::factory()->create(['name' => 'Priya Nair']);
+
+        Article::factory()->published()->create([
+            'title' => 'Neural reconciliation guide',
+            'slug' => 'neural-reconciliation-guide',
+            'excerpt' => 'Bank feed notes.',
+            'author_name' => 'Ananya Rao',
+        ]);
+        Article::factory()->published()->create([
+            'title' => 'User byline post',
+            'slug' => 'user-byline-post',
+            'excerpt' => 'A different summary.',
+            'author_name' => null,
+            'author_id' => $author->id,
+        ]);
+        Article::factory()->published()->create([
+            'title' => 'Payroll calendar',
+            'slug' => 'payroll-calendar',
+            'excerpt' => 'Deadline checklist.',
+            'author_name' => 'Other Person',
+        ]);
+
+        $byTitle = $this->get('/blogs/?q=Neural');
+        $byTitle->assertOk();
+        $byTitle->assertSee('Neural reconciliation guide');
+        $byTitle->assertDontSee('Payroll calendar');
+        $byTitle->assertDontSee('User byline post');
+        $byTitle->assertSee('name="robots" content="noindex, follow', false);
+
+        $byAuthor = $this->get('/blogs/?q=Priya');
+        $byAuthor->assertOk();
+        $byAuthor->assertSee('User byline post');
+        $byAuthor->assertDontSee('Payroll calendar');
+
+        $this->get('/blogs/?q=')
+            ->assertOk()
+            ->assertSee('name="robots" content="index, follow', false);
+    }
+
+    public function test_featured_article_is_kept_out_of_the_grid_until_a_filter_is_applied(): void
+    {
+        Article::factory()->published()->create([
+            'title' => 'Oldest grid note',
+            'slug' => 'oldest-grid-note',
+            'published_at' => now()->subDays(8),
+        ]);
+
+        foreach (range(1, 6) as $index) {
+            Article::factory()->published()->create([
+                'title' => "Middle note {$index}",
+                'slug' => "middle-note-{$index}",
+                'published_at' => now()->subDays(7 - $index),
+            ]);
+        }
+
+        Article::factory()->published()->create([
+            'title' => 'Newest featured note',
+            'slug' => 'newest-featured-note',
+            'published_at' => now()->subHour(),
+        ]);
+
+        $page = $this->get('/blogs/');
+        $page->assertOk();
+        $page->assertSee('Newest featured note');
+        $page->assertSee('Middle note 1');
+        $page->assertDontSee('Oldest grid note');
+        $this->assertSame(1, substr_count($page->getContent(), '/blog/newest-featured-note/'));
+
+        $next = $this->get('/blogs/?page=2');
+        $next->assertOk();
+        $next->assertSee('Newest featured note');
+        $next->assertSee('Oldest grid note');
+        $this->assertSame(1, substr_count($next->getContent(), '/blog/newest-featured-note/'));
+    }
+
+    public function test_category_pills_count_published_posts(): void
+    {
+        $automation = Category::query()->create([
+            'name' => 'Automation',
+            'slug' => 'automation',
+        ]);
+        Category::query()->create([
+            'name' => 'Unused Category',
+            'slug' => 'unused-category',
+        ]);
+
+        $article = Article::factory()->published()->create([
+            'title' => 'Counted automation post',
+            'slug' => 'counted-automation-post',
+        ]);
+        $article->categories()->attach($automation);
+
+        $response = $this->get('/blogs/');
+
+        $response->assertOk();
+        $response->assertSee('All Posts');
+        $response->assertSee('Automation (1)');
+        $response->assertDontSee('Unused Category');
+    }
+
+    public function test_newsletter_subscribe_stores_an_email_and_refreshes_a_repeat(): void
+    {
+        config(['mail.admin_address' => 'admin@example.com']);
+        Mail::fake();
+
+        $created = $this->from('/blogs/')
+            ->post('/blogs/subscribe/', ['email' => 'Ada@Firm.com']);
+
+        $created->assertRedirect();
+        $this->assertStringEndsWith('/blogs/#blog-newsletter', (string) $created->headers->get('Location'));
+        $created->assertSessionHas('newsletter_status');
+
+        $this->assertDatabaseHas('subscribers', [
+            'email' => 'ada@firm.com',
+            'is_active' => true,
+        ]);
+
+        $subscriber = Subscriber::query()->where('email', 'ada@firm.com')->firstOrFail();
+        $this->assertStringContainsString('ada@firm.com', (new NewsletterSubscriptionNotification($subscriber))->render());
+        $this->assertStringContainsString('ada@firm.com', (new NewsletterWelcomeMail($subscriber))->render());
+
+        Mail::assertSent(NewsletterSubscriptionNotification::class, function (NewsletterSubscriptionNotification $mail): bool {
+            return $mail->hasTo('admin@example.com') && $mail->subscriber->email === 'ada@firm.com';
+        });
+        Mail::assertSent(NewsletterWelcomeMail::class, function (NewsletterWelcomeMail $mail): bool {
+            return $mail->hasTo('ada@firm.com');
+        });
+
+        $repeat = $this->from('/blogs/')
+            ->post('/blogs/subscribe/', ['email' => 'ada@firm.com']);
+
+        $repeat->assertRedirect();
+        $this->assertStringEndsWith('/blogs/#blog-newsletter', (string) $repeat->headers->get('Location'));
+        $repeat->assertSessionHas('newsletter_status');
+
+        $this->assertSame(1, Subscriber::query()->count());
+        Mail::assertSent(NewsletterSubscriptionNotification::class, 2);
+        Mail::assertSent(NewsletterWelcomeMail::class, 2);
+    }
+
+    public function test_newsletter_subscribe_rejects_an_invalid_email(): void
+    {
+        Mail::fake();
+
+        $invalid = $this->from('/blogs/')
+            ->post('/blogs/subscribe/', ['email' => 'not-an-email']);
+
+        $invalid->assertRedirect();
+        $this->assertStringEndsWith('/blogs/#blog-newsletter', (string) $invalid->headers->get('Location'));
+        $invalid->assertSessionHasErrors('email');
+
+        $this->assertSame(0, Subscriber::query()->count());
+        Mail::assertNothingSent();
+    }
+
+    public function test_newsletter_subscribers_appear_in_the_cms_list(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+        Subscriber::query()->create([
+            'email' => 'reader@firm.com',
+            'is_active' => true,
+            'subscribed_at' => now(),
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(ListSubscribers::class)
+            ->assertSuccessful()
+            ->assertSee('Newsletter')
+            ->assertSee('reader@firm.com')
+            ->assertSee('Active');
     }
 }

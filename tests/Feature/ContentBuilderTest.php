@@ -37,7 +37,8 @@ class ContentBuilderTest extends TestCase
         $response->assertSee('id="filing-details"', false);
         $response->assertSee('id="tax-season-2"', false);
         $response->assertSee('href="#tax-season"', false);
-        $response->assertSee('On this page', false);
+        $response->assertSee('Table of Contents', false);
+        $response->assertDontSee('On this page', false);
         $response->assertDontSee('alert(1)', false);
         $this->assertLessThan(strpos($html, 'Intro copy'), strpos($html, 'id="tax-season"'));
         $this->assertLessThan(strpos($html, 'id="filing-details"'), strpos($html, 'Intro copy'));

@@ -1,11 +1,12 @@
-@props(['blocks' => []])
+@props(['blocks' => [], 'showToc' => true])
 
 @php
     $document = \App\Support\Content\ContentDocument::from($blocks);
+    $renderToc = filter_var($showToc, FILTER_VALIDATE_BOOLEAN);
 @endphp
 
 <div class="blog-content space-y-8">
-    @if($document->hasTableOfContents())
+    @if($renderToc && $document->hasTableOfContents())
         <nav aria-label="Table of contents" class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <p class="text-sm font-semibold text-slate-900">On this page</p>
             <ol class="mt-3 space-y-2">
@@ -35,7 +36,7 @@
                 @break
 
             @case('paragraph')
-                <div class="prose prose-lg max-w-none prose-headings:text-brand-blue prose-a:text-brand-blue prose-a:font-semibold">
+                <div class="prose prose-lg max-w-none prose-headings:text-slate-900 prose-p:text-[#334155] prose-p:leading-8 prose-a:text-brand-blue prose-a:font-semibold">
                     {!! $block['html'] !!}
                 </div>
                 @break
@@ -68,10 +69,10 @@
                 @break
 
             @case('quote')
-                <blockquote class="border-l-4 border-brand-blue pl-5">
-                    <p class="text-xl font-medium text-slate-800">{{ $block['quote'] }}</p>
+                <blockquote class="my-7 rounded-r-2xl border-l-4 border-brand-green bg-[#f8fafc] py-4 pl-6 pr-4">
+                    <p class="text-lg font-semibold italic leading-relaxed text-brand-blue sm:text-xl">{{ $block['quote'] }}</p>
                     @if($block['author'] !== '' || $block['role'] !== '')
-                        <footer class="mt-3 text-sm text-slate-500">
+                        <footer class="mt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
                             {{ $block['author'] }}
                             @if($block['author'] !== '' && $block['role'] !== '')
                                 <span aria-hidden="true"> · </span>
@@ -184,13 +185,13 @@
                     @if($block['caption'] !== '')
                         <figcaption class="mb-2 text-sm font-medium text-slate-500">{{ $block['caption'] }}</figcaption>
                     @endif
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto overflow-hidden rounded-xl border border-slate-200">
                         <table class="w-full border-collapse text-left text-sm">
                             @if($block['headers'] !== [])
                                 <thead>
                                     <tr>
                                         @foreach($block['headers'] as $header)
-                                            <th class="border-b border-slate-200 px-3 py-2 font-semibold text-slate-900">{{ $header }}</th>
+                                            <th class="bg-[#eef0fa] px-4 py-3 font-semibold text-brand-blue">{{ $header }}</th>
                                         @endforeach
                                     </tr>
                                 </thead>
@@ -199,7 +200,7 @@
                                 @foreach($block['rows'] as $row)
                                     <tr>
                                         @foreach($row as $cell)
-                                            <td class="border-b border-slate-100 px-3 py-2 text-slate-700">{{ $cell }}</td>
+                                            <td class="border-t border-slate-200 px-4 py-3 text-slate-700">{{ $cell }}</td>
                                         @endforeach
                                     </tr>
                                 @endforeach

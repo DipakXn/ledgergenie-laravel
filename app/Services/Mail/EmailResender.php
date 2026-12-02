@@ -2,14 +2,18 @@
 
 namespace App\Services\Mail;
 
+use App\Enums\NotificationKey;
 use App\Mail\BookDemoRequestNotification;
 use App\Mail\ContactLeadNotification;
+use App\Mail\NewsletterSubscriptionNotification;
+use App\Mail\NewsletterWelcomeMail;
 use App\Mail\SignInRequestNotification;
 use App\Mail\TestSmtpMail;
 use App\Models\BookDemoRequest;
 use App\Models\ContactLead;
 use App\Models\EmailLog;
 use App\Models\SignInRequest;
+use App\Modules\Newsletter\Models\Subscriber;
 use Illuminate\Mail\Mailable;
 use RuntimeException;
 
@@ -64,6 +68,12 @@ class EmailResender
             return new BookDemoRequestNotification($record);
         }
 
+        if ($record instanceof Subscriber) {
+            return ($context['audience'] ?? null) === 'subscriber'
+                ? new NewsletterWelcomeMail($record)
+                : new NewsletterSubscriptionNotification($record);
+        }
+
         throw new RuntimeException('This email cannot be safely resent.');
     }
 
@@ -89,6 +99,14 @@ class EmailResender
 
         if ($mailable instanceof BookDemoRequestNotification) {
             return $this->recipients->admin(\App\Enums\NotificationKey::BookDemo);
+        }
+
+        if ($mailable instanceof NewsletterSubscriptionNotification) {
+            return $this->recipients->admin(NotificationKey::Newsletter);
+        }
+
+        if ($mailable instanceof NewsletterWelcomeMail) {
+            return $mailable->subscriber->email;
         }
 
         $recipient = $this->firstEmail($log->recipient);

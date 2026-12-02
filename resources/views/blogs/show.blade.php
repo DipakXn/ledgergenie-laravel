@@ -1,124 +1,249 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        $pageStyle = \App\Support\Content\ContentBlocks::pageStyle($article->additional_css);
+        $pageScript = \App\Support\Content\ContentBlocks::pageScript($article->additional_js);
+        $document = \App\Support\Content\ContentDocument::from($article->content);
+        $image = $article->getFeaturedImageUrl(\App\Modules\Blog\Models\Article::mediaConversionsEnabled() ? 'large' : '');
+        $category = $article->categories->first();
+    @endphp
+    @if($pageStyle !== '')
+        @push('head')
+            <style>{!! $pageStyle !!}</style>
+        @endpush
+    @endif
+    @if($pageScript !== '')
+        @push('scripts')
+            <script>{!! $pageScript !!}</script>
+        @endpush
+    @endif
+
     @if($isPreview)
-        <div class="bg-amber-50 border-b border-amber-200 text-amber-900">
+        <div class="border-b border-amber-200 bg-amber-50 pt-20 text-amber-900 lg:pt-24">
             <x-ui.container size="xl" class="py-3 text-sm font-medium">
                 Preview. This post is not on the public blog until it is published.
             </x-ui.container>
         </div>
     @endif
 
-    <section class="bg-hero-gradient text-white py-16 lg:py-20 relative overflow-hidden">
-        <div class="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none"></div>
+    <section @class([
+        'relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#070b24] via-[#0e1438] to-[#1b2259] pb-6 text-white lg:pb-8',
+        'pt-6' => $isPreview,
+        'pt-8 lg:pt-10' => ! $isPreview,
+    ])>
+        <div class="pointer-events-none absolute -top-28 right-0 h-[420px] w-[420px] rounded-full border border-white/10"></div>
+        <div class="pointer-events-none absolute right-16 top-12 h-4 w-4 rounded-full bg-brand-green/30"></div>
+
         <x-ui.container size="xl" class="relative z-10">
-            <div class="max-w-3xl">
-                <a href="{{ route('blogs.index') }}" class="inline-flex items-center text-sm font-semibold text-gray-300 hover:text-white transition-colors">
-                    Blog
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-slate-300 sm:text-sm">
+                    <a href="{{ route('home') }}" class="font-medium transition-colors hover:text-white">Home</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="{{ route('blogs.index') }}" class="font-medium transition-colors hover:text-white">Blog</a>
+                    @if($category)
+                        <span aria-hidden="true">/</span>
+                        <a href="{{ route('blogs.index', ['category' => $category->slug]) }}" class="font-semibold text-white">{{ $category->name }}</a>
+                    @endif
+                </nav>
+
+                <a href="{{ route('blogs.index') }}" class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-white/15">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                    <span>Back to All Posts</span>
                 </a>
+            </div>
 
-                @if($article->categories->isNotEmpty())
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        @foreach($article->categories as $category)
-                            <a href="{{ route('blogs.index', ['category' => $category->slug]) }}">
-                                <x-ui.badge color="green" size="sm">{{ $category->name }}</x-ui.badge>
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
+            <div class="max-w-4xl">
+                <div class="mb-4 flex flex-wrap items-center gap-3">
+                    @foreach($article->categories as $articleCategory)
+                        <a href="{{ route('blogs.index', ['category' => $articleCategory->slug]) }}" class="rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-slate-100">
+                            {{ $articleCategory->name }}
+                        </a>
+                    @endforeach
+                    @if($article->published_at)
+                        <time class="text-xs font-medium text-slate-300 sm:text-sm" datetime="{{ $article->published_at->toIso8601String() }}">{{ $article->published_at->format('F j, Y') }}</time>
+                        <span class="text-slate-500" aria-hidden="true">•</span>
+                    @endif
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 sm:text-sm">
+                        <span class="h-2 w-2 rounded-full bg-brand-green"></span>
+                        {{ $article->readingTimeShortLabel() }}
+                    </span>
+                </div>
 
-                <h1 class="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                <h1 class="text-3xl font-extrabold leading-[1.16] tracking-tight text-white sm:text-4xl lg:text-[42px]">
                     {{ $article->title }}
                 </h1>
-                <p class="mt-4 text-gray-300 text-sm sm:text-base font-medium">
-                    {{ $article->byline() }}
-                    @if($article->published_at)
-                        <span aria-hidden="true"> · </span>
-                        <time datetime="{{ $article->published_at->toIso8601String() }}">{{ $article->published_at->format('M j, Y') }}</time>
-                    @endif
-                    <span aria-hidden="true"> · </span>
-                    {{ $article->readingTimeLabel() }}
-                </p>
-            </div>
-        </x-ui.container>
-    </section>
 
-    <section class="py-16 lg:py-24 bg-white">
-        <x-ui.container size="xl">
-            <div class="max-w-3xl mx-auto">
-                @php
-                    $image = $article->getFeaturedImageUrl(\App\Modules\Blog\Models\Article::mediaConversionsEnabled() ? 'large' : '');
-                @endphp
-                @if($image)
-                    <img
-                        src="{{ $image }}"
-                        alt="{{ $article->title }}"
-                        class="mb-10 w-full rounded-2xl object-cover"
-                        width="1200"
-                        height="800"
-                        decoding="async"
-                    >
+                @if(filled($article->excerpt))
+                    <p class="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">{{ $article->excerpt }}</p>
                 @endif
 
-                @php
-                    $pageStyle = \App\Support\Content\ContentBlocks::pageStyle($article->additional_css);
-                    $pageScript = \App\Support\Content\ContentBlocks::pageScript($article->additional_js);
-                @endphp
-                @if($pageStyle !== '')
-                    @push('head')
-                        <style>{!! $pageStyle !!}</style>
-                    @endpush
-                @endif
-                @if($pageScript !== '')
-                    @push('scripts')
-                        <script>{!! $pageScript !!}</script>
-                    @endpush
-                @endif
-
-                @if(filled($article->content))
-                    <x-content.blocks :blocks="$article->content" />
-                @endif
-
-                @if($article->tags->isNotEmpty())
-                    <div class="mt-10 flex flex-wrap gap-2">
-                        @foreach($article->tags as $tag)
-                            <a href="{{ route('blogs.index', ['tag' => $tag->slug]) }}">
-                                <x-ui.badge color="gray" size="sm">{{ $tag->name }}</x-ui.badge>
-                            </a>
-                        @endforeach
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4">
+                    <div class="flex items-center gap-3.5">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-blue text-base font-bold text-white ring-4 ring-white/10">{{ $article->initials() }}</span>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="text-sm font-bold text-white sm:text-base">{{ $article->byline() }}</p>
+                                <span class="rounded-full bg-[#eaf7eb] px-2 py-0.5 text-[11px] font-semibold text-[#3d9441]">Verified Author</span>
+                            </div>
+                        </div>
                     </div>
-                @endif
 
-                <div class="mt-10 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-6">
-                    <span class="text-sm font-semibold text-gray-900">Share</span>
-                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ rawurlencode($shareUrl) }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-brand-blue hover:text-brand-green">LinkedIn</a>
-                    <a href="https://twitter.com/intent/tweet?url={{ rawurlencode($shareUrl) }}&text={{ rawurlencode($article->title) }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-brand-blue hover:text-brand-green">X</a>
-                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($shareUrl) }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-brand-blue hover:text-brand-green">Facebook</a>
+                    <div class="flex items-center gap-2" x-data="{ copied: false }">
+                        <span class="mr-1 text-xs font-medium text-slate-300">Share:</span>
+                        <button
+                            type="button"
+                            title="Copy link"
+                            class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white"
+                            @click="navigator.clipboard.writeText(@js($shareUrl)); copied = true; setTimeout(() => copied = false, 2000)"
+                            :aria-label="copied ? 'Link copied' : 'Copy link'"
+                        >
+                            <svg x-show="!copied" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                            <svg x-cloak x-show="copied" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        </button>
+                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ rawurlencode($shareUrl) }}" target="_blank" rel="noopener noreferrer" title="Share on LinkedIn" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-xs font-bold text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white">in</a>
+                        <a href="https://twitter.com/intent/tweet?url={{ rawurlencode($shareUrl) }}&text={{ rawurlencode($article->title) }}" target="_blank" rel="noopener noreferrer" title="Share on X" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-xs font-bold text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white">𝕏</a>
+                    </div>
                 </div>
             </div>
         </x-ui.container>
     </section>
 
-    @if($related->isNotEmpty())
-        <section class="pb-16 lg:pb-24 bg-white">
+    <div class="bg-[#f8fafc]">
+        @if($image)
+            <section class="pt-10">
+                <x-ui.container size="xl">
+                    <figure class="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-[#161b47] shadow-card-hover">
+                        <div class="relative aspect-video w-full overflow-hidden sm:aspect-[21/9]">
+                            <img src="{{ $image }}" alt="{{ $article->title }}" class="h-full w-full object-cover" width="1400" height="600" decoding="async">
+                            <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#0a0e29]/85 via-[#191f52]/25 to-transparent p-6 sm:p-10">
+                                <div class="flex flex-wrap items-center justify-between gap-4">
+                                    <div class="flex items-center gap-3">
+                                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-green text-white shadow-md">
+                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                                        </span>
+                                        <div>
+                                            <p class="text-sm font-bold text-white sm:text-base">{{ $article->title }}</p>
+                                            <p class="text-xs text-indigo-200">LedgerGenie Insights</p>
+                                        </div>
+                                    </div>
+                                    <span class="rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-semibold text-white">Featured Visual</span>
+                                </div>
+                            </div>
+                        </div>
+                    </figure>
+                </x-ui.container>
+            </section>
+        @endif
+
+        <section class="py-12">
             <x-ui.container size="xl">
-                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">Related posts</h2>
-                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    @foreach($related as $post)
-                        <x-ui.card class="flex h-full flex-col" padding="sm">
-                            <h3 class="text-lg font-bold text-gray-900">
-                                <a href="{{ route('blog.show', ['slug' => $post->slug]) }}" class="hover:text-brand-blue transition-colors">
-                                    {{ $post->title }}
-                                </a>
-                            </h3>
-                            @if(filled($post->excerpt))
-                                <p class="mt-2 text-sm text-muted leading-relaxed line-clamp-3">{{ $post->excerpt }}</p>
-                            @endif
-                            <p class="mt-auto pt-4 text-sm text-muted">{{ $post->byline() }}</p>
-                        </x-ui.card>
-                    @endforeach
+                <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+                    <aside class="order-2 space-y-6 lg:sticky lg:top-28 lg:order-1 lg:col-span-4">
+                        @if($document->hasTableOfContents())
+                            <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-card">
+                                <div class="mb-4 flex items-center gap-2.5">
+                                    <span class="h-2.5 w-2.5 rounded-full bg-brand-green"></span>
+                                    <h2 class="text-sm font-bold uppercase tracking-wider text-brand-blue">Table of Contents</h2>
+                                </div>
+                                <nav aria-label="Table of contents" class="space-y-1.5 text-sm">
+                                    @foreach($document->headings as $heading)
+                                        <a
+                                            href="#{{ $heading['id'] }}"
+                                            @class([
+                                                'block rounded-lg border-l-2 px-3 py-1.5 transition-all',
+                                                'pl-6' => $heading['level'] === 'h3',
+                                                'pl-8' => $heading['level'] === 'h4',
+                                                'border-brand-blue bg-[#eef0fa]/70 font-semibold text-brand-blue' => $loop->first,
+                                                'border-transparent text-slate-600 hover:bg-slate-50 hover:text-brand-blue' => ! $loop->first,
+                                            ])
+                                        >{{ $heading['text'] }}</a>
+                                    @endforeach
+                                </nav>
+                            </div>
+                        @endif
+
+                        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-blue to-[#1e1e5c] p-6 text-white shadow-card">
+                            <div class="pointer-events-none absolute -bottom-10 -right-10 h-36 w-36 rounded-full border border-white/15"></div>
+                            <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-brand-green text-white shadow-md">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                            </div>
+                            <h2 class="text-lg font-bold leading-snug">Automate Your Close with Ledger Genie</h2>
+                            <p class="mt-2 text-xs leading-relaxed text-indigo-100 sm:text-sm">
+                                Sync bank statements, receipts, and invoices directly to your GL with 99.4% AI categorization accuracy.
+                            </p>
+                            <ul class="mt-4 space-y-2 text-xs text-indigo-100">
+                                <li class="flex items-center gap-2">
+                                    <span class="flex h-4 w-4 items-center justify-center rounded-full bg-brand-green/25 font-bold text-brand-green">✓</span>
+                                    <span>2-way QuickBooks, Xero &amp; NetSuite sync</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="flex h-4 w-4 items-center justify-center rounded-full bg-brand-green/25 font-bold text-brand-green">✓</span>
+                                    <span>Full audit trail &amp; confidence scoring</span>
+                                </li>
+                            </ul>
+                            <button type="button" @click="$dispatch('open-free-trial-modal')" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark">
+                                <span>Start 14-Day Free Trial</span>
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                            </button>
+                        </div>
+                    </aside>
+
+                    <article class="order-1 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-card sm:p-10 lg:order-2 lg:col-span-8 lg:p-12">
+                        @if(filled($article->content))
+                            <x-content.blocks :blocks="$article->content" :show-toc="false" />
+                        @endif
+
+                        <div class="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-brand-green">See It On Your Own Ledger</span>
+                                <h2 class="mt-1 text-xl font-bold text-slate-900">Ready to eliminate manual bank reconciliation?</h2>
+                                <p class="mt-1 text-sm text-slate-600">Connect QuickBooks Online, Xero, or NetSuite in under 3 minutes.</p>
+                            </div>
+                            <div class="flex shrink-0 flex-wrap items-center gap-3">
+                                <button type="button" @click="$dispatch('open-book-demo-modal')" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-brand-blue transition-all hover:border-brand-blue">Book a Demo</button>
+                                <button type="button" @click="$dispatch('open-free-trial-modal')" class="rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark">Start Free Trial</button>
+                            </div>
+                        </div>
+
+                        @if($article->tags->isNotEmpty())
+                            <div class="mt-8 flex flex-wrap gap-2">
+                                @foreach($article->tags as $tag)
+                                    <a href="{{ route('blogs.index', ['tag' => $tag->slug]) }}" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#eef0fa] hover:text-brand-blue">{{ $tag->name }}</a>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="mt-10 flex items-center gap-5 border-t border-slate-200 pt-8">
+                            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-xl font-bold text-white ring-4 ring-[#eef0fa]">{{ $article->initials() }}</span>
+                            <p class="text-lg font-bold text-slate-900">{{ $article->byline() }}</p>
+                        </div>
+                    </article>
                 </div>
             </x-ui.container>
         </section>
-    @endif
+
+        @if($related->isNotEmpty())
+            <section class="border-t border-slate-200/80 bg-white py-14">
+                <x-ui.container size="xl">
+                    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-green">Continue Reading</span>
+                            <h2 class="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">Related Accounting Automation Insights</h2>
+                        </div>
+                        <a href="{{ route('blogs.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue transition-colors hover:text-brand-green">
+                            <span>View All Posts</span>
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-7 md:grid-cols-3">
+                        @foreach($related as $post)
+                            <x-blog.card :article="$post" />
+                        @endforeach
+                    </div>
+                </x-ui.container>
+            </section>
+        @endif
+    </div>
 @endsection

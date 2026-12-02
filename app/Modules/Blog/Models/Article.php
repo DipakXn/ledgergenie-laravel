@@ -149,6 +149,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
             'title',
             'slug',
             'excerpt',
+            'content',
             'author_id',
             'author_name',
             'status',
@@ -181,6 +182,18 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
         return $userName !== '' ? $userName : 'LedgerGenie';
     }
 
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/u', $this->byline(), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $letters = '';
+
+        foreach (array_slice($parts, 0, 2) as $part) {
+            $letters .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+
+        return $letters !== '' ? $letters : 'LG';
+    }
+
     public function readingTimeMinutes(): int
     {
         $words = str_word_count(ContentBlocks::plainText($this->content));
@@ -193,6 +206,13 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
         $minutes = $this->readingTimeMinutes();
 
         return $minutes === 1 ? '1 minute' : "{$minutes} minutes";
+    }
+
+    public function readingTimeShortLabel(): string
+    {
+        $minutes = $this->readingTimeMinutes();
+
+        return $minutes === 1 ? '1 min read' : "{$minutes} min read";
     }
 
     public function publicUrl(): string

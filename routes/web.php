@@ -38,6 +38,7 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/sign-in/', [SignInController::class, 'store'])->name('sign-in.store');
     Route::post('/book-demo/', [BookDemoController::class, 'store'])->name('book-demo.store');
     Route::post('/book-demo/calendly/', [BookDemoController::class, 'storeFromCalendly'])->name('book-demo.calendly');
+    Route::post('/blogs/subscribe/', [BlogController::class, 'subscribe'])->name('blogs.subscribe');
 });
 
 Route::get('/blogs/', [BlogController::class, 'index'])->name('blogs.index');
