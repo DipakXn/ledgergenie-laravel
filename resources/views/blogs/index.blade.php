@@ -126,32 +126,10 @@
                         $featuredCategory = $featured->categories->first();
                     @endphp
                     <a href="{{ route('blog.show', ['slug' => $featured->slug]) }}" class="group grid grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover lg:grid-cols-12">
-                        <div class="relative min-h-[260px] overflow-hidden bg-[#161b47] sm:min-h-[320px] lg:col-span-6">
+                        <div class="relative min-h-[260px] overflow-hidden bg-slate-100 sm:min-h-[320px] lg:col-span-6">
                             @if($featuredImage)
-                                <img src="{{ $featuredImage }}" alt="" class="h-full w-full object-cover opacity-35 transition-transform duration-500 group-hover:scale-105" width="960" height="580" decoding="async">
+                                <img src="{{ $featuredImage }}" alt="{{ $featured->title }}" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" width="960" height="580" decoding="async">
                             @endif
-                            <div class="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-brand-blue/90 via-[#191f52]/85 to-[#0d1233]/95 p-6 sm:p-8">
-                                <div class="flex items-center justify-between gap-3">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/15 px-3 py-1 text-xs font-semibold text-white">
-                                        <span class="h-2 w-2 rounded-full bg-brand-green"></span>
-                                        Latest Article
-                                    </span>
-                                    <span class="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-indigo-200">Latest update</span>
-                                </div>
-
-                                <div class="my-auto rounded-2xl border border-white/15 bg-white/10 p-5 text-white shadow-lg">
-                                    <div class="mb-3 flex items-center justify-between gap-3">
-                                        <span class="text-xs font-semibold text-indigo-200">{{ $featuredCategory->name ?? 'Latest Insights' }}</span>
-                                        <span class="rounded-full bg-brand-green/25 px-2 py-0.5 text-[11px] font-bold text-[#81e685]">New Article</span>
-                                    </div>
-                                    <p class="line-clamp-3 text-base font-bold leading-snug sm:text-lg" aria-hidden="true">{{ $featured->title }}</p>
-                                </div>
-
-                                <div class="flex items-center justify-between text-xs text-indigo-200">
-                                    <span>LedgerGenie Insights</span>
-                                    <span class="font-semibold text-white">Article Visual</span>
-                                </div>
-                            </div>
                         </div>
 
                         <div class="flex flex-col justify-center p-7 sm:p-10 lg:col-span-6">

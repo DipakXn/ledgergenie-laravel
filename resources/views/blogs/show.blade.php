@@ -89,7 +89,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2" x-data="{ copied: false }">
+                    <div class="flex flex-wrap items-center gap-2" x-data="{ copied: false }">
                         <span class="mr-1 text-xs font-medium text-slate-300">Share:</span>
                         <button
                             type="button"
@@ -103,6 +103,15 @@
                         </button>
                         <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ rawurlencode($shareUrl) }}" target="_blank" rel="noopener noreferrer" title="Share on LinkedIn" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-xs font-bold text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white">in</a>
                         <a href="https://twitter.com/intent/tweet?url={{ rawurlencode($shareUrl) }}&text={{ rawurlencode($article->title) }}" target="_blank" rel="noopener noreferrer" title="Share on X" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-xs font-bold text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white">𝕏</a>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($shareUrl) }}" target="_blank" rel="noopener noreferrer" title="Share on Facebook" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 8.5V6.8c0-.7.5-1 1.2-1H17V3h-2.2C12.2 3 11 4.5 11 6.6v1.9H9v2.7h2V21h3v-9.8h2.4l.4-2.7h-2.8z"/></svg>
+                        </a>
+                        <a href="https://www.reddit.com/submit?url={{ rawurlencode($shareUrl) }}&title={{ rawurlencode($article->title) }}" target="_blank" rel="noopener noreferrer" title="Share on Reddit" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 3.2a1.4 1.4 0 1 0 1.3 2.2l2.2.5a1.5 1.5 0 1 0 .2-1.1l-2.4-.5a1.4 1.4 0 0 0-1.3-1.1zM12 7.2c-3.6 0-6.6 1.3-7.3 3.1a2 2 0 1 0-1.3 3.6c.1 2.8 3.8 5.1 8.6 5.1s8.5-2.3 8.6-5.1a2 2 0 1 0-1.3-3.6c-.7-1.8-3.7-3.1-7.3-3.1zm-3.2 4.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zm6.6 0a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zm-5.8 3.4a.6.6 0 0 1 .8.2c.4.6 1.2.9 2.1.9s1.7-.3 2.1-.9a.6.6 0 0 1 1 .6c-.6.9-1.8 1.4-3.1 1.4s-2.5-.5-3.1-1.4a.6.6 0 0 1 .2-.8z"/></svg>
+                        </a>
+                        <a href="https://www.pinterest.com/pin/create/button/?url={{ rawurlencode($shareUrl) }}&description={{ rawurlencode($article->title) }}@if(filled($image))&media={{ rawurlencode(str_starts_with($image, 'http') ? $image : url($image)) }}@endif" target="_blank" rel="noopener noreferrer" title="Share on Pinterest" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12c0 4.1 2.5 7.6 6 9.1-.1-.8-.2-2 0-2.8.2-.8 1.4-5.8 1.4-5.8s-.3-.7-.3-1.7c0-1.6.9-2.8 2.1-2.8 1 0 1.5.7 1.5 1.6 0 1-.6 2.5-1 3.9-.3 1.1.6 2 1.7 2 2 0 3.4-2.6 3.4-5.7 0-2.3-1.6-4.1-4.5-4.1-3.3 0-5.3 2.4-5.3 5.1 0 .9.3 1.9.7 2.4a.3.3 0 0 1 .1.3l-.3 1.1c0 .2-.2.3-.4.2-1.4-.6-2-2.2-2-3.9 0-2.9 2.4-6.4 7.2-6.4 3.8 0 6.4 2.8 6.4 5.8 0 4-2.2 7-5.5 7-1.1 0-2.1-.6-2.5-1.3l-.7 2.6c-.2.9-.9 2-1.3 2.7A10 10 0 0 0 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -146,17 +155,47 @@
                                     <span class="h-2.5 w-2.5 rounded-full bg-brand-green"></span>
                                     <h2 class="text-sm font-bold uppercase tracking-wider text-brand-blue">Table of Contents</h2>
                                 </div>
-                                <nav aria-label="Table of contents" class="space-y-1.5 text-sm">
+                                <nav
+                                    aria-label="Table of contents"
+                                    class="space-y-1.5 text-sm"
+                                    x-data="{
+                                        ids: @js(array_column($document->headings, 'id')),
+                                        active: @js($document->headings[0]['id'] ?? ''),
+                                        init() {
+                                            const mark = () => {
+                                                const line = 140;
+                                                let current = this.ids[0] ?? '';
+                                                for (const id of this.ids) {
+                                                    const el = document.getElementById(id);
+                                                    if (el && el.getBoundingClientRect().top <= line) {
+                                                        current = id;
+                                                    }
+                                                }
+                                                const scrolledToEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+                                                if (scrolledToEnd && document.documentElement.scrollHeight > window.innerHeight + 200 && this.ids.length) {
+                                                    current = this.ids[this.ids.length - 1];
+                                                }
+                                                this.active = current;
+                                            };
+                                            mark();
+                                            window.addEventListener('scroll', mark, { passive: true });
+                                            window.addEventListener('hashchange', mark);
+                                        },
+                                    }"
+                                >
                                     @foreach($document->headings as $heading)
                                         <a
                                             href="#{{ $heading['id'] }}"
+                                            @click="active = @js($heading['id'])"
+                                            :aria-current="active === @js($heading['id']) ? 'location' : false"
                                             @class([
                                                 'block rounded-lg border-l-2 px-3 py-1.5 transition-all',
                                                 'pl-6' => $heading['level'] === 'h3',
                                                 'pl-8' => $heading['level'] === 'h4',
-                                                'border-brand-blue bg-[#eef0fa]/70 font-semibold text-brand-blue' => $loop->first,
-                                                'border-transparent text-slate-600 hover:bg-slate-50 hover:text-brand-blue' => ! $loop->first,
                                             ])
+                                            :class="active === @js($heading['id'])
+                                                ? 'border-brand-blue bg-[#eef0fa]/70 font-semibold text-brand-blue'
+                                                : 'border-transparent text-slate-600 hover:bg-slate-50 hover:text-brand-blue'"
                                         >{{ $heading['text'] }}</a>
                                     @endforeach
                                 </nav>
