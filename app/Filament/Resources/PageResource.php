@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\MediaLibraryPicker;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages\ListPages;
@@ -127,6 +128,7 @@ class PageResource extends Resource
                                         SpatieMediaLibraryFileUpload::make('featured_image')
                                             ->label('Featured Image')
                                             ->collection('featured_image')
+                                            ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
                                             ->image()
                                             ->responsiveImages()
                                             ->imageEditor()
@@ -205,6 +207,7 @@ class PageResource extends Resource
                                         SpatieMediaLibraryFileUpload::make('og_image')
                                             ->label('Open Graph (Social Share) Image Override')
                                             ->collection('og_image')
+                                            ->hintAction(MediaLibraryPicker::forCollection('og_image'))
                                             ->image()
                                             ->responsiveImages()
                                             ->imageEditor()

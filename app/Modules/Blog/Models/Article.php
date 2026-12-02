@@ -12,6 +12,7 @@ use App\Services\Seo\Contracts\SeoableInterface;
 use App\Services\Seo\Traits\HasSeo;
 use App\Support\BlogTemplates;
 use App\Support\Content\AsContentBlocks;
+use App\Modules\Media\Services\MediaCatalog;
 use App\Support\Content\ContentBlocks;
 use App\Traits\HasStandardMediaConversions;
 use Database\Factories\ArticleFactory;
@@ -95,7 +96,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
         });
 
         static::saved(function (Article $article): void {
-            if (! $article->wasChanged('content')) {
+            if (! $article->wasRecentlyCreated && ! $article->wasChanged('content')) {
                 return;
             }
 
@@ -104,6 +105,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
                 $article->content,
                 $article->id,
             );
+            app(MediaCatalog::class)->syncArticleContent($article);
         });
 
         static::deleted(function (Article $article): void {
@@ -112,6 +114,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
                 [],
                 $article->id,
             );
+            app(MediaCatalog::class)->forgetArticleContent($article);
         });
     }
 

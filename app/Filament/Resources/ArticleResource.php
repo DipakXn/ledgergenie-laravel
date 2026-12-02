@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Forms\ArticleContentBuilder;
+use App\Filament\Forms\MediaLibraryPicker;
 use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
@@ -116,6 +117,7 @@ class ArticleResource extends Resource
                                         SpatieMediaLibraryFileUpload::make('featured_image')
                                             ->label('Featured Image')
                                             ->collection('featured_image')
+                                            ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
                                             ->image()
                                             ->responsiveImages()
                                             ->imageEditor()
@@ -241,6 +243,7 @@ class ArticleResource extends Resource
                                         SpatieMediaLibraryFileUpload::make('og_image')
                                             ->label('Open Graph (Social Share) Image Override')
                                             ->collection('og_image')
+                                            ->hintAction(MediaLibraryPicker::forCollection('og_image'))
                                             ->image()
                                             ->responsiveImages()
                                             ->imageEditor()

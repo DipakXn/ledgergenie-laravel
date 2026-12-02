@@ -6,12 +6,15 @@ use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use App\Filament\Concerns\SelectsLibraryMedia;
+use App\Filament\Forms\MediaLibraryPicker;
 use App\Models\MaintenanceActionLog;
 use App\Models\WebsiteSetting;
 use App\Services\ApplicationCacheService;
 use App\Services\Maintenance\CompiledViewsService;
 use App\Services\Maintenance\MaintenanceAuditLogger;
 use App\Services\Maintenance\MaintenancePathGuard;
+use App\Modules\Media\Models\MediaAsset;
 use App\Services\MediaHelper;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
@@ -27,6 +30,7 @@ use Illuminate\Support\Facades\Storage;
 class ManageWebsiteSettings extends Page
 {
     use InteractsWithForms;
+    use SelectsLibraryMedia;
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
@@ -272,6 +276,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('logo')
                                             ->label('Website Logo (Spatie Media Library)')
+                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/logo')
@@ -293,6 +298,7 @@ class ManageWebsiteSettings extends Page
                                     ->schema([
                                         FileUpload::make('favicon')
                                             ->label('Favicon (.ico, .png, .svg)')
+                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/favicon')
@@ -302,6 +308,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('apple_touch_icon')
                                             ->label('Apple Touch Icon (180x180 PNG)')
+                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/apple_touch_icon')
@@ -465,6 +472,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('og_image')
                                             ->label('Default Open Graph Image (1200x630)')
+                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/og_image')
@@ -500,6 +508,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('twitter_image')
                                             ->label('Default Twitter Share Image')
+                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/twitter_image')
@@ -745,9 +754,15 @@ class ManageWebsiteSettings extends Page
             } elseif (is_string($input)) {
                 $existingPath = $record->getFirstMedia($key)?->getPathRelativeToRoot();
                 if ($input !== $existingPath && (Storage::disk($mediaDisk)->exists($input) || file_exists(Storage::disk($mediaDisk)->path($input)))) {
-                    $uniqueName = MediaHelper::getUniqueFileName($input, $key);
+                    $uniqueName = MediaHelper::getUniqueFileName(basename($input), $key);
                     $record->clearMediaCollection($key);
-                    $record->addMediaFromDisk($input, $mediaDisk)->usingFileName($uniqueName)->toMediaCollection($key);
+                    $adder = $record->addMediaFromDisk($input, $mediaDisk)->usingFileName($uniqueName);
+
+                    if (MediaAsset::query()->where('disk', $mediaDisk)->where('path', $input)->exists()) {
+                        $adder->preservingOriginal();
+                    }
+
+                    $adder->toMediaCollection($key);
                 }
             }
         }

@@ -13,6 +13,20 @@ final class ContentBlocks
 {
     public const DIRECTORY = 'content-blocks';
 
+    /**
+     * Relative paths the content builder may store. Public Blade still reads them through fileUrl().
+     *
+     * @var list<string>
+     */
+    public const REFERENCE_PREFIXES = [
+        'content-blocks/',
+        'media-library/',
+        'pages/',
+        'blogs/',
+        'logos/',
+        'seo/',
+    ];
+
     public const HTML_CODE = 'html_code';
 
     /**
@@ -169,7 +183,7 @@ final class ContentBlocks
         $disk = Storage::disk(self::diskName());
 
         foreach ($removed as $path) {
-            if (! self::isManagedPath($path)) {
+            if (! self::isManagedPath($path) || ! str_starts_with($path, self::DIRECTORY.'/')) {
                 continue;
             }
 
@@ -185,11 +199,53 @@ final class ContentBlocks
     {
         $path = ltrim(str_replace('\\', '/', $path), '/');
 
-        if (str_contains($path, '..') || str_contains($path, '//')) {
+        if ($path === '' || str_contains($path, '..') || str_contains($path, '//')) {
             return false;
         }
 
-        return preg_match('#^'.preg_quote(self::DIRECTORY, '#').'/[A-Za-z0-9][A-Za-z0-9._/-]*$#', $path) === 1;
+        if (preg_match('#^[A-Za-z0-9][A-Za-z0-9._/-]*$#', $path) !== 1) {
+            return false;
+        }
+
+        foreach (self::REFERENCE_PREFIXES as $prefix) {
+            if (str_starts_with($path, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Image paths stored in content blocks, with the field they came from.
+     *
+     * @return list<array{path: string, context: string}>
+     */
+    public static function referencedFiles(mixed $value): array
+    {
+        $references = [];
+
+        foreach (self::interpret($value) as $block) {
+            if ($block['type'] === 'image') {
+                $path = self::fileValue($block['data']['image'] ?? null);
+
+                if ($path !== null) {
+                    $references[] = ['path' => $path, 'context' => 'content.image'];
+                }
+            }
+
+            if ($block['type'] === 'gallery') {
+                foreach ($block['data']['images'] ?? [] as $image) {
+                    $path = self::fileValue(is_array($image) ? ($image['image'] ?? null) : null);
+
+                    if ($path !== null) {
+                        $references[] = ['path' => $path, 'context' => 'content.gallery'];
+                    }
+                }
+            }
+        }
+
+        return $references;
     }
 
     public static function fileUrl(?string $path): ?string

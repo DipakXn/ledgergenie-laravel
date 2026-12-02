@@ -9,6 +9,7 @@ use App\Models\SignInRequest;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
+use App\Modules\Media\Models\MediaAsset;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\MediaLibrary\Support\PathGenerator\PathGenerator;
 
@@ -129,6 +130,17 @@ class ModulePathGenerator implements PathGenerator
                 'featured_image' => "blogs/{$slug}",
                 default => "blogs/{$slug}",
             };
+        }
+
+        if (is_a($modelType, MediaAsset::class, true)) {
+            $asset = $media->model;
+            $slug = 'library';
+
+            if ($asset instanceof MediaAsset && $asset->folder) {
+                $slug = trim($asset->folder->slug, '/') ?: 'library';
+            }
+
+            return 'media-library/'.$slug;
         }
 
         // 8. Future Modules (Case Studies, White Papers, etc.)

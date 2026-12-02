@@ -2,6 +2,7 @@
 
 namespace App\Filament\Forms;
 
+use App\Filament\Forms\MediaLibraryPicker;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
 use App\Support\Content\ContentBlocks;
@@ -490,6 +491,7 @@ class ArticleContentBuilder
             ->directory(ContentBlocks::DIRECTORY)
             ->visibility('public')
             ->required()
+            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
             ->columnSpanFull();
     }
 

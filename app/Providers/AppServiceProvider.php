@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Modules\Media\Observers\SyncMediaAssetObserver;
 use App\Services\TrailingSlashUrlGenerator;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -38,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         date_default_timezone_set(config('app.timezone'));
+
+        Media::observe(SyncMediaAssetObserver::class);
 
         // Keep heavy JS chunks off the preload scanner. Alpine is the one exception:
         // the entry module imports it, so preloading it removes a network round trip.
