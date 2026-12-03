@@ -10,6 +10,7 @@ BACKUP_READY=0
 WE_HOLD_LOCK=0
 APP_DIR=""
 PUBLIC_DIR=""
+UPLOADS_DIR=""
 PHP_BIN=""
 COMPOSER_BIN=""
 BACKUP_DIR=""
@@ -147,8 +148,11 @@ if [[ -z "${APP_DIR:-}" || -z "${PUBLIC_DIR:-}" || -z "${PHP_BIN:-}" || -z "${CO
   exit 1
 fi
 
+UPLOADS_DIR="${UPLOADS_DIR:-${PUBLIC_DIR}/uploads}"
+
 log "App folder: $APP_DIR"
 log "Website folder: $PUBLIC_DIR"
+log "Uploads folder: $UPLOADS_DIR"
 
 case "$APP_DIR" in
   /home/ledgergenie/ledgergenie-staging|/home/ledgergenie/ledgergenie-production) ;;
@@ -165,6 +169,20 @@ case "$PUBLIC_DIR" in
     exit 1
     ;;
 esac
+
+case "$UPLOADS_DIR" in
+  /home/ledgergenie/public_html/uploads|/home/ledgergenie/public_html/stg/uploads) ;;
+  *)
+    log "UPLOADS_DIR is not an allowed folder: $UPLOADS_DIR"
+    log "Use ${PUBLIC_DIR}/uploads or set UPLOADS_DIR in deploy-config.sh."
+    exit 1
+    ;;
+esac
+
+if [[ "$UPLOADS_DIR" != "$PUBLIC_DIR/uploads" ]]; then
+  log "UPLOADS_DIR should normally be ${PUBLIC_DIR}/uploads"
+  log "If this is intentional, continue; otherwise fix deploy-config.sh."
+fi
 
 if [[ "$APP_DIR" == "$PUBLIC_DIR" || "$APP_DIR" == "$REPO_DIR" || "$PUBLIC_DIR" == "$REPO_DIR" ]]; then
   log "The app folder, website folder, and git folder must be three different folders."
@@ -320,6 +338,18 @@ for file in artisan composer.json composer.lock; do
 done
 
 log "Copying compiled website files. Uploads and Apache files are left alone."
+log "Live media is never copied from git public/uploads into $APP_DIR/public/uploads."
+mkdir -p "$UPLOADS_DIR"
+chmod 755 "$UPLOADS_DIR" 2>/dev/null || true
+
+legacy_uploads="${APP_DIR}/public/uploads"
+if [[ -d "$legacy_uploads" ]] && [[ -n "$(ls -A "$legacy_uploads" 2>/dev/null || true)" ]]; then
+  if [[ -z "$(ls -A "$UPLOADS_DIR" 2>/dev/null || true)" ]]; then
+    log "WARNING: Media files still exist in $legacy_uploads but $UPLOADS_DIR is empty."
+    log "Copy them into $UPLOADS_DIR once, then use MEDIA_ROOT there in .env (see deploy-config.sh.example)."
+  fi
+fi
+
 mkdir -p "$PUBLIC_DIR/build"
 "$RSYNC" -a --delete "$REPO_DIR/public/build/" "$PUBLIC_DIR/build/"
 
@@ -369,6 +399,22 @@ log "Refreshing Laravel caches. The database is not touched."
   "$PHP_BIN" artisan route:clear
   "$PHP_BIN" artisan filament:upgrade
 )
+
+media_root=""
+media_root="$(
+  cd "$APP_DIR" && "$PHP_BIN" -r "
+    require 'vendor/autoload.php';
+    \$app = require 'bootstrap/app.php';
+    \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    echo config('filesystems.disks.media.root');
+  " 2>/dev/null || true
+)"
+
+if [[ -n "$media_root" && "$media_root" != "$UPLOADS_DIR" ]]; then
+  log "WARNING: Laravel media disk root is: $media_root"
+  log "Expected website uploads folder: $UPLOADS_DIR"
+  log "Check APP_ENV and MEDIA_ROOT in $APP_DIR/.env, then run: php artisan config:cache"
+fi
 
 find "$APP_DIR/storage" "$APP_DIR/bootstrap/cache" -type d -exec chmod 775 {} \;
 find "$APP_DIR/storage" "$APP_DIR/bootstrap/cache" -type f -exec chmod 664 {} \;

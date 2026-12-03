@@ -22,7 +22,7 @@ Checked in the local project before writing this guide:
 | `public/bootstrap-path.php` | **Custom, and committed.** It picks the app folder from the website address: localhost, `stg.ledgergenie.ai`, or `ledgergenie.ai` / `www.ledgergenie.ai`. |
 | `public/htaccess-staging` | A second Apache file in the repo. The deploy script does not rename it and does not copy it over the live `.htaccess`. |
 | `public/build/` | **Committed (9 files, including `manifest.json`). Not ignored.** Keep it that way. The server will not run `npm`. You build on your computer and commit `public/build`. |
-| `public/uploads/` | **Committed, and also where the live site stores media.** The deploy script never copies or deletes this folder. |
+| `public/uploads/` | **Committed for local dev only.** On staging/production, live uploads live under the website folder (below), not under `ledgergenie-*/public/uploads`. The deploy script never copies git `public/uploads` into the app tree. |
 
 Server folders this guide uses:
 
@@ -30,6 +30,7 @@ Server folders this guide uses:
 | --- | --- | --- |
 | Laravel app (code, `.env`, `vendor`) | `/home/ledgergenie/ledgergenie-staging/` | `/home/ledgergenie/ledgergenie-production/` |
 | Website folder (what visitors hit) | `/home/ledgergenie/public_html/stg/` | `/home/ledgergenie/public_html/` |
+| **Live media uploads** (Spatie `media` disk, `MEDIA_ROOT`) | `/home/ledgergenie/public_html/stg/uploads/` | `/home/ledgergenie/public_html/uploads/` |
 | cPanel git checkout | `/home/ledgergenie/repos/laravel-staging/` | `/home/ledgergenie/repos/laravel-production/` |
 | Git branch | `staging` | `main` |
 | Server-only settings | `/home/ledgergenie/deploy-configs/staging/deploy-config.sh` | `/home/ledgergenie/deploy-configs/production/deploy-config.sh` |
@@ -115,9 +116,13 @@ deployment:
 
 **What it does:** This is the deploy. It copies code, refreshes PHP libraries, and refreshes caches. It never copies `.env`, `vendor`, uploads, logs, `index.php`, `.htaccess`, or `bootstrap-path.php`.
 
+It resolves `UPLOADS_DIR` from `deploy-config.sh` (default `${PUBLIC_DIR}/uploads`), creates that folder if needed, and after `config:cache` warns when Laravel’s `media` disk root does not match `UPLOADS_DIR`. Application code uses `App\Support\Media\MediaStoragePaths` so staging/production write under `public_html` even when `.env` still has `MEDIA_ROOT=public/uploads`.
+
 Before it changes anything, it checks that the app folder, the website folder, `.env`, and the three public files already exist. If something is missing, it stops and leaves the site as it is.
 
-**Full file:**
+The canonical script is **`deploy.sh` in the project root**. Commit and merge that file on both branches. The long bash block below is a **reference snapshot** and may lag behind the repo; if they differ, use **`deploy.sh` in git** (it includes `UPLOADS_DIR`, website `uploads/` setup, legacy `{APP_DIR}/public/uploads` warnings, and a post–`config:cache` media root check).
+
+**Reference snapshot (may be outdated — prefer repo `deploy.sh`):**
 
 ```bash
 #!/bin/bash
@@ -515,7 +520,7 @@ fi
 log "Code copy finished. Open the site and use the verification checklist."
 ```
 
-There is no line in this script that copies or deletes `.env`, `vendor` as a whole, `public/uploads`, `storage/logs`, `storage/app`, `index.php`, `.htaccess`, or `bootstrap-path.php`.
+There is no line in this script that copies or deletes `.env`, `vendor` as a whole, the website **`UPLOADS_DIR`**, git `public/uploads` into `{APP_DIR}/public/uploads`, `storage/logs`, `storage/app`, `index.php`, `.htaccess`, or `bootstrap-path.php`.
 
 The script does not run migrations. There is no `migrate:fresh`, `migrate:refresh`, `db:wipe`, or `db:seed`.
 
@@ -549,10 +554,14 @@ Do not upload this from Windows if you can avoid it. Create it with cPanel’s f
 # Staging values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-staging"
 #   PUBLIC_DIR="/home/ledgergenie/public_html/stg"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/stg/uploads"   # optional; default ${PUBLIC_DIR}/uploads
 #
 # Production values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-production"
 #   PUBLIC_DIR="/home/ledgergenie/public_html"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/uploads"
+#
+# Match .env on each server (see deploy-config.sh.example MEDIA_* comments).
 #
 # Find PHP and Composer in cPanel Terminal with:
 #   which php
@@ -569,6 +578,7 @@ Do not upload this from Windows if you can avoid it. Create it with cPanel’s f
 
 APP_DIR=""
 PUBLIC_DIR=""
+UPLOADS_DIR=""
 PHP_BIN=""
 COMPOSER_BIN=""
 ```
@@ -578,6 +588,7 @@ COMPOSER_BIN=""
 ```bash
 APP_DIR="/home/ledgergenie/ledgergenie-staging"
 PUBLIC_DIR="/home/ledgergenie/public_html/stg"
+UPLOADS_DIR="/home/ledgergenie/public_html/stg/uploads"
 PHP_BIN="/usr/local/bin/php"
 COMPOSER_BIN="/usr/local/bin/composer"
 ```
@@ -587,9 +598,12 @@ COMPOSER_BIN="/usr/local/bin/composer"
 ```bash
 APP_DIR="/home/ledgergenie/ledgergenie-production"
 PUBLIC_DIR="/home/ledgergenie/public_html"
+UPLOADS_DIR="/home/ledgergenie/public_html/uploads"
 PHP_BIN="/usr/local/bin/php"
 COMPOSER_BIN="/usr/local/bin/composer"
 ```
+
+In each app `.env`, align `APP_ENV`, `MEDIA_ROOT`, and `MEDIA_URL` with **PRODUCTION_DEPLOYMENT.md** (Media path configuration).
 
 If Terminal says `which composer` found nothing, install Composer once into the home folder. In cPanel Terminal, using the same PHP 8.2+ binary you put in `PHP_BIN`:
 
@@ -766,7 +780,7 @@ This route is not cached by the deploy script (`route:clear` runs on purpose), s
 - `public/index.php` — the front door that loads `bootstrap-path.php`
 - `public/bootstrap-path.php` — decides which app folder matches the domain
 - `vendor/` — not in git. Composer updates libraries inside the existing folder. The folder is not deleted and replaced.
-- `public/uploads/` — logos, page images, and other media. Git also contains some of these files; the script still does not copy that folder. A new image that exists only in git under `public/uploads` will not appear by itself. Upload it in the admin, or copy that one file with File Manager.
+- **Website uploads folder** (`UPLOADS_DIR`, usually `${PUBLIC_DIR}/uploads`) — logos, page images, and other media served at `MEDIA_URL` (typically `/uploads`). The script does not delete or rsync from git `public/uploads` into `APP_DIR/public/uploads`. Files that exist only in git under `public/uploads` do not appear on the live site until you upload them in admin or copy them into `UPLOADS_DIR` once.
 - `storage/logs/` — old error logs stay
 - `storage/app/` — private uploaded files stay
 
@@ -1105,7 +1119,7 @@ In File Manager, delete `/home/ledgergenie/deploy-logs/deploy.lock`, then deploy
 | `public/.htaccess` | `config/` |
 | `public/index.php` | `database/` migration files (the database itself is not changed) |
 | `public/bootstrap-path.php` | `resources/` |
-| `public/uploads/` | `bootstrap/` |
+| `${PUBLIC_DIR}/uploads` (live media; not in the Laravel app tree) | `bootstrap/` |
 | `storage/logs/` | `artisan` |
 | `storage/app/` | `composer.json` and `composer.lock` |
 | Server settings in `/home/ledgergenie/deploy-configs/` | `public/build/` |

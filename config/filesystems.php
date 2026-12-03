@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Media\MediaStoragePaths;
+
 return [
 
     /*
@@ -49,14 +51,8 @@ return [
 
         'media' => [
             'driver' => 'local',
-            'root' => (function () {
-                $root = env('MEDIA_ROOT', 'public/uploads');
-                if (\Illuminate\Support\Str::startsWith($root, ['/', '\\']) || preg_match('/^[a-zA-Z]:[\\\\\/]/', $root)) {
-                    return $root;
-                }
-                return base_path($root);
-            })(),
-            'url' => env('MEDIA_URL', '/uploads'),
+            'root' => MediaStoragePaths::root(),
+            'url' => MediaStoragePaths::url(),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

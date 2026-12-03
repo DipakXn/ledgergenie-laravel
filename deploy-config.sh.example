@@ -10,10 +10,22 @@
 # Staging values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-staging"
 #   PUBLIC_DIR="/home/ledgergenie/public_html/stg"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/stg/uploads"   # optional; defaults to ${PUBLIC_DIR}/uploads
 #
 # Production values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-production"
 #   PUBLIC_DIR="/home/ledgergenie/public_html"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/uploads"       # optional; defaults to ${PUBLIC_DIR}/uploads
+#
+# In each site's .env (not committed), set APP_ENV and media paths so Laravel writes to the same folders:
+#   Staging:    APP_ENV=staging
+#               MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
+#               MEDIA_URL=/uploads
+#   Production: APP_ENV=production
+#               MEDIA_ROOT=/home/ledgergenie/public_html/uploads
+#               MEDIA_URL=/uploads
+# Legacy MEDIA_ROOT=public/uploads in staging/production is remapped in config to these paths when APP_ENV matches.
+# The deploy script never copies git public/uploads into APP_DIR/public/uploads.
 #
 # Find PHP and Composer in cPanel Terminal with:
 #   which php
@@ -30,5 +42,6 @@
 
 APP_DIR=""
 PUBLIC_DIR=""
+UPLOADS_DIR=""
 PHP_BIN=""
 COMPOSER_BIN=""

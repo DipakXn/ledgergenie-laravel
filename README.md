@@ -92,7 +92,7 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 - **MySQL** — Primary relational database (MariaDB 10.6+ also supported)
 - **Laravel Queues** — Database-backed async jobs (email notifications)
 - **Laravel Cache** — Database-backed cache for settings and dashboard stats
-- **Dedicated media disk** — Spatie Media Library writes to `public/uploads` (configurable via `MEDIA_*` env vars)
+- **Dedicated media disk** — Spatie Media Library + admin Media Library write to the `media` disk (`MEDIA_ROOT` / `MEDIA_URL`). Local: `public/uploads`. Staging/production: `public_html/stg/uploads` and `public_html/uploads` via `App\Support\Media\MediaStoragePaths`.
 - **Google reCAPTCHA v2** — Bot protection on Contact, Enterprise sales, and the legacy Book Demo form (loaded only when a widget is near the viewport)
 - **LedgerGenie public API** — Plan lookup and signup/checkout for Sign In and Free Trial (`us.ledgergenie.ai`)
 - **Cloudflare-compatible** — Visitor geo via `CF-IPCountry` header when present
@@ -288,15 +288,20 @@ The checked-in `public/robots.txt` currently blocks major crawlers and points at
 
 ### Media Storage
 
-Uploads use a dedicated `media` filesystem disk (not the default `public` disk):
+Uploads use a dedicated `media` filesystem disk (not Laravel’s default `public` disk). Resolution is centralized in `App\Support\Media\MediaStoragePaths` (`config/filesystems.php`).
 
-| Env var | Default | Purpose |
+| Env var | Local default | Staging / production (when unset or legacy `public/uploads`) |
 |---|---|---|
-| `MEDIA_DISK` | `media` | Spatie Media Library disk name |
-| `MEDIA_ROOT` | `public/uploads` | Absolute or project-relative storage root |
-| `MEDIA_URL` | `/uploads` | Public URL prefix |
+| `MEDIA_DISK` | `media` | `media` |
+| `MEDIA_ROOT` | `public/uploads` → `{project}/public/uploads` | `staging` → `/home/ledgergenie/public_html/stg/uploads`; `production` → `/home/ledgergenie/public_html/uploads` |
+| `MEDIA_URL` | `/uploads` | `/uploads` (served from the website document root, not the Laravel app tree) |
 
-`ModulePathGenerator` organizes files by model/collection (e.g. `logos/website`, `pages/{slug}/seo`). Use `php artisan media:migrate-storage` (see `MigrateMediaStorage`) when moving legacy files onto this disk.
+| Path | Role |
+|---|---|
+| `ledgergenie-staging/` / `ledgergenie-production/` | Laravel code, `.env`, `vendor`, `storage/` |
+| `public_html/stg/` or `public_html/` | Visitor-facing `build/`, `index.php`, and **`uploads/`** (live media) |
+
+`ModulePathGenerator` organizes files (`logos/`, `pages/`, `blogs/`, `content-blocks/`, `media-library/`, etc.). Commands: `php artisan media:migrate-storage` (legacy `storage/app/public`), `php artisan media:index-library` (catalog). Deploy: see [doc/DEPLOYMENT-GitHub-GUIDE.md](doc/DEPLOYMENT-GitHub-GUIDE.md) (`UPLOADS_DIR`, `deploy.sh`).
 
 ---
 
@@ -461,9 +466,16 @@ These defaults work for Local, Staging, and Production. Laravel 12 migrations in
 ```env
 FILESYSTEM_DISK=local
 MEDIA_DISK=media
+# Local:
 MEDIA_ROOT=public/uploads
+# Staging (recommended explicit):
+# MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
+# Production (recommended explicit):
+# MEDIA_ROOT=/home/ledgergenie/public_html/uploads
 MEDIA_URL=/uploads
 ```
+
+On staging/production, set `APP_ENV` to `staging` or `production` so relative `MEDIA_ROOT=public/uploads` is remapped to the correct `public_html` folder. Match `UPLOADS_DIR` in server `deploy-config.sh` (see **DEPLOYMENT-GitHub-GUIDE.md**).
 
 For S3-backed media, configure `AWS_*` and point the media disk / `MEDIA_DISK` accordingly.
 
@@ -658,12 +670,13 @@ ledgergenie-laravel/
 ├── database/migrations/                # Users, cache, jobs, leads, pages, media, visits,
 │                                       # settings, SMTP, email logs, maintenance audit
 ├── doc/
-│   ├── PRODUCTION_DEPLOYMENT.md        # cPanel production & staging guide
+│   ├── DEPLOYMENT-GitHub-GUIDE.md      # cPanel git deploy (deploy.sh, UPLOADS_DIR)
+│   ├── PRODUCTION_DEPLOYMENT.md        # Server layout, .env, media paths, troubleshooting
 │   └── Laravel_Cron_Jobs.md            # Server commands, cron, queues
 ├── public/
-│   ├── bootstrap-path.php              # Local / staging / production base path
+│   ├── bootstrap-path.php              # Local / staging / production Laravel base path
 │   ├── fonts/inter/                    # Self-hosted Inter variable font
-│   ├── uploads/                        # Media disk root (gitignored contents)
+│   ├── uploads/                        # Local media disk root only; live staging/prod use public_html/*/uploads
 │   └── robots.txt                      # Optional override; see Sitemap & Robots
 ├── resources/views/
 │   ├── components/                     # layout, ui, home, pricing, why-us, contact
@@ -886,11 +899,21 @@ Polymorphic contracts in `app/Modules/Common/Contracts/` are intended for shared
 ## Deployment
 
 > [!IMPORTANT]
-> For full **cPanel** production and staging steps (folder layout, `.env`, database, permissions, cron, queues, troubleshooting, and checklists), see **[doc/PRODUCTION_DEPLOYMENT.md](doc/PRODUCTION_DEPLOYMENT.md)**. Server commands and cron examples are in **[doc/Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md)**.
+> **Git deploy:** **[doc/DEPLOYMENT-GitHub-GUIDE.md](doc/DEPLOYMENT-GitHub-GUIDE.md)** (`deploy.sh`, `deploy-config.sh`, `UPLOADS_DIR`, media path checks).  
+> **Server setup:** **[doc/PRODUCTION_DEPLOYMENT.md](doc/PRODUCTION_DEPLOYMENT.md)** (folder layout, `.env`, `MEDIA_ROOT`, permissions, cron, queues).  
+> **Cron / CLI:** **[doc/Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md)**.
 
 ### Multi-environment path bootstrap
 
-`public/bootstrap-path.php` resolves the Laravel base path from `HTTP_HOST` for local, `stg.ledgergenie.ai`, and `ledgergenie.ai` / `www.ledgergenie.ai`. Update that file if server absolute paths change.
+`public/bootstrap-path.php` (copied into each website folder on the server) resolves the Laravel **application** path from `HTTP_HOST`:
+
+| Host | App folder |
+|---|---|
+| Local | Project root |
+| `stg.ledgergenie.ai` | `/home/ledgergenie/ledgergenie-staging` |
+| `ledgergenie.ai` / `www.ledgergenie.ai` | `/home/ledgergenie/ledgergenie-production` |
+
+**Media** paths are separate: `MediaStoragePaths` maps uploads to `public_html/stg/uploads` or `public_html/uploads`, not `ledgergenie-*/public/uploads`.
 
 ### Quick production commands
 
@@ -906,7 +929,7 @@ php artisan storage:link
 php artisan queue:work database --sleep=3 --tries=3
 ```
 
-Set `APP_ENV=production` and `APP_DEBUG=false` in `.env`.
+Set `APP_ENV=production`, `APP_DEBUG=false`, and production `MEDIA_ROOT=/home/ledgergenie/public_html/uploads` in `.env` (see **Media & Filesystem** above). `storage:link` is for Laravel’s `public` disk, not Spatie’s `media` disk.
 
 ### Queue worker (Supervisor example)
 

@@ -11,7 +11,7 @@ All future modules will be organized under the `App\Modules` namespace. This kee
 - `app/Modules/CaseStudies/`: Case study items, client success listings.
 - `app/Modules/KnowledgeBase/`: Help documents, FAQ categories, search logic.
 - `app/Modules/Newsletter/`: Subscriber listings, mailing integrations.
-- `app/Modules/Media/`: Advanced asset uploads, media libraries.
+- `app/Modules/Media/`: Admin Media Library (`media_assets` catalog), uploads on the `media` disk (`MediaStoragePaths`: local `public/uploads`; staging/production under `public_html/*/uploads`).
 - `app/Modules/Common/`: Modular contracts, traits, base entities.
 
 ---
