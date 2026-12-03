@@ -416,6 +416,24 @@ if [[ -n "$media_root" && "$media_root" != "$UPLOADS_DIR" ]]; then
   log "Check APP_ENV and MEDIA_ROOT in $APP_DIR/.env, then run: php artisan config:cache"
 fi
 
+laravel_vite_manifest=""
+laravel_vite_manifest="$(
+  cd "$APP_DIR" && "$PHP_BIN" -r "
+    require 'vendor/autoload.php';
+    \$app = require 'bootstrap/app.php';
+    \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    echo public_path('build/manifest.json');
+  " 2>/dev/null || true
+)"
+
+if [[ -f "$PUBLIC_DIR/build/manifest.json" ]]; then
+  if [[ -z "$laravel_vite_manifest" || ! -f "$laravel_vite_manifest" ]]; then
+    log "WARNING: Vite manifest is on disk at $PUBLIC_DIR/build/manifest.json"
+    log "but Laravel public_path() does not resolve to it (${laravel_vite_manifest:-unknown})."
+    log "Set PUBLIC_PATH=$PUBLIC_DIR in $APP_DIR/.env, then run: php artisan config:cache"
+  fi
+fi
+
 find "$APP_DIR/storage" "$APP_DIR/bootstrap/cache" -type d -exec chmod 775 {} \;
 find "$APP_DIR/storage" "$APP_DIR/bootstrap/cache" -type f -exec chmod 664 {} \;
 

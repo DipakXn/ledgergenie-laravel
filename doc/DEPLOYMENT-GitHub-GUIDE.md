@@ -31,6 +31,7 @@ Server folders this guide uses:
 | Laravel app (code, `.env`, `vendor`) | `/home/ledgergenie/ledgergenie-staging/` | `/home/ledgergenie/ledgergenie-production/` |
 | Website folder (what visitors hit) | `/home/ledgergenie/public_html/stg/` | `/home/ledgergenie/public_html/` |
 | **Live media uploads** (Spatie `media` disk, `MEDIA_ROOT`) | `/home/ledgergenie/public_html/stg/uploads/` | `/home/ledgergenie/public_html/uploads/` |
+| **`PUBLIC_PATH`** in app `.env` (must match website folder) | `/home/ledgergenie/public_html/stg` | `/home/ledgergenie/public_html` |
 | cPanel git checkout | `/home/ledgergenie/repos/laravel-staging/` | `/home/ledgergenie/repos/laravel-production/` |
 | Git branch | `staging` | `main` |
 | Server-only settings | `/home/ledgergenie/deploy-configs/staging/deploy-config.sh` | `/home/ledgergenie/deploy-configs/production/deploy-config.sh` |
@@ -116,7 +117,7 @@ deployment:
 
 **What it does:** This is the deploy. It copies code, refreshes PHP libraries, and refreshes caches. It never copies `.env`, `vendor`, uploads, logs, `index.php`, `.htaccess`, or `bootstrap-path.php`.
 
-It resolves `UPLOADS_DIR` from `deploy-config.sh` (default `${PUBLIC_DIR}/uploads`), creates that folder if needed, and after `config:cache` warns when Laravel’s `media` disk root does not match `UPLOADS_DIR`. Application code uses `App\Support\Media\MediaStoragePaths` so staging/production write under `public_html` even when `.env` still has `MEDIA_ROOT=public/uploads`.
+It resolves `UPLOADS_DIR` from `deploy-config.sh` (default `${PUBLIC_DIR}/uploads`), creates that folder if needed, and after `config:cache` warns when Laravel’s `media` disk root does not match `UPLOADS_DIR` or when `public_html/.../build/manifest.json` exists but `PUBLIC_PATH` is not set (Vite still looks under `ledgergenie-*/public/`). Application code uses `App\Support\Media\MediaStoragePaths` so staging/production write under `public_html` even when `.env` still has `MEDIA_ROOT=public/uploads`. `AppServiceProvider` applies `PUBLIC_PATH` from `.env` so `public_path()` matches the website folder.
 
 Before it changes anything, it checks that the app folder, the website folder, `.env`, and the three public files already exist. If something is missing, it stops and leaves the site as it is.
 
@@ -561,7 +562,7 @@ Do not upload this from Windows if you can avoid it. Create it with cPanel’s f
 #   PUBLIC_DIR="/home/ledgergenie/public_html"
 #   UPLOADS_DIR="/home/ledgergenie/public_html/uploads"
 #
-# Match .env on each server (see deploy-config.sh.example MEDIA_* comments).
+# Match .env on each server: PUBLIC_PATH (same as PUBLIC_DIR), MEDIA_*, APP_ENV (see deploy-config.sh.example).
 #
 # Find PHP and Composer in cPanel Terminal with:
 #   which php
@@ -603,7 +604,7 @@ PHP_BIN="/usr/local/bin/php"
 COMPOSER_BIN="/usr/local/bin/composer"
 ```
 
-In each app `.env`, align `APP_ENV`, `MEDIA_ROOT`, and `MEDIA_URL` with **PRODUCTION_DEPLOYMENT.md** (Media path configuration).
+In each app `.env`, align `PUBLIC_PATH` (same as `PUBLIC_DIR` above), `APP_ENV`, `MEDIA_ROOT`, and `MEDIA_URL` with **PRODUCTION_DEPLOYMENT.md** (Media path configuration).
 
 If Terminal says `which composer` found nothing, install Composer once into the home folder. In cPanel Terminal, using the same PHP 8.2+ binary you put in `PHP_BIN`:
 
@@ -938,7 +939,7 @@ Do this once in cPanel File Manager and Git Version Control. Do Staging all the 
    - `/home/ledgergenie/public_html/stg/`
    - `/home/ledgergenie/public_html/`
 2. Confirm each **website** folder already has its own `index.php`, `bootstrap-path.php`, and `.htaccess`. If Staging’s `.htaccess` is missing, copy it once from `public/htaccess-staging` in the project and save it as `/home/ledgergenie/public_html/stg/.htaccess`. Do not copy the production `.htaccess` over staging, or the staging file over production.
-3. Confirm each **app** folder already has its own `.env`. Staging `.env` must point at the staging database and `APP_URL=https://stg.ledgergenie.ai`. Production `.env` must point at the production database and `APP_URL=https://ledgergenie.ai`. Do not reuse one `.env` for both.
+3. Confirm each **app** folder already has its own `.env`. Staging `.env` must point at the staging database and `APP_URL=https://stg.ledgergenie.ai`, and include `PUBLIC_PATH=/home/ledgergenie/public_html/stg`. Production `.env` must point at the production database and `APP_URL=https://ledgergenie.ai`, and include `PUBLIC_PATH=/home/ledgergenie/public_html`. Do not reuse one `.env` for both.
 4. In each app folder, confirm these folders exist (create any that are missing):
    - `storage/app/public`
    - `storage/framework/cache/data`
@@ -1035,6 +1036,19 @@ Do this after every Staging deploy and every Production deploy.
 - If you ran migrations, the log or Terminal output lists only the new migrations you expected.
 
 While the deploy is running, a visitor may see a short maintenance page. That should clear as soon as the log says the deploy finished. If the maintenance page stays, use the rollback section’s “turn the site on” command.
+
+### CSS broken after deploy / Vite manifest not found
+
+**Symptoms:** Homepage or admin loads without styles; log may show `Vite manifest not found`; manually copying `build/` into `ledgergenie-*/public` fixes it temporarily.
+
+**Fix:**
+
+1. Confirm `public_html/stg/build/manifest.json` (staging) or `public_html/build/manifest.json` (production) exists after deploy.
+2. Set `PUBLIC_PATH` in that site’s app `.env` to the **same** path as `PUBLIC_DIR` in `deploy-config.sh`.
+3. Run `php artisan config:cache` in the app folder (or deploy again).
+4. `php artisan tinker --execute="echo public_path('build/manifest.json');"` — output must be under `public_html`, not `ledgergenie-*/public`.
+
+See **PRODUCTION_DEPLOYMENT.md** → Issue 1 for the full write-up.
 
 ---
 

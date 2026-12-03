@@ -224,6 +224,7 @@ MEDIA_URL=/uploads
 #### 2. Staging
 ```env
 APP_ENV=staging
+PUBLIC_PATH=/home/ledgergenie/public_html/stg
 MEDIA_DISK=media
 MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
 MEDIA_URL=/uploads
@@ -232,10 +233,13 @@ MEDIA_URL=/uploads
 #### 3. Production
 ```env
 APP_ENV=production
+PUBLIC_PATH=/home/ledgergenie/public_html
 MEDIA_DISK=media
 MEDIA_ROOT=/home/ledgergenie/public_html/uploads
 MEDIA_URL=/uploads
 ```
+
+`PUBLIC_PATH` must match the Apache document root (same as `PUBLIC_DIR` in server `deploy-config.sh`). Git deploy copies compiled assets to `PUBLIC_PATH/build/`; without `PUBLIC_PATH`, Laravel still looks for `build/manifest.json` under `ledgergenie-*/public/` and front-end CSS can break after deploy.
 
 **Deploy alignment:** In each server's `deploy-config.sh`, `UPLOADS_DIR` should match the same folder (default `${PUBLIC_DIR}/uploads`). After deploy, `deploy.sh` logs a warning if Laravel's cached `media` disk root differs from `UPLOADS_DIR`.
 
@@ -657,14 +661,19 @@ Complete this verification protocol immediately following every production relea
 
 ## 9. Troubleshooting & Common Deployment Issues
 
-### Issue 1: `Vite manifest not found at: .../public/build/manifest.json`
+### Issue 1: CSS broken after deploy / `Vite manifest not found at: .../public/build/manifest.json`
 
-**Root Cause**: Frontend assets were not built prior to upload, or `public/build/` directory was omitted during transfer.
+**Root Cause**: Either (a) `public/build/` was not committed or not copied to the website folder, or (b) on the split cPanel layout, deploy put `build/` under `public_html` but Laravel’s default `public_path()` still points at `ledgergenie-*/public/`, so `@vite()` cannot read `build/manifest.json`. Copying build into `ledgergenie-*/public` only masks (b); the durable fix is **`PUBLIC_PATH`**.
 
 **Solution**:
-1. Run `npm run build` on your local machine.
-2. Upload the generated `public/build/` directory directly into `public_html/build/`.
-3. Verify file path `public_html/build/manifest.json` exists.
+1. On your computer: `npm run build`, commit `public/build/`, push, deploy.
+2. Confirm on disk: `public_html/stg/build/manifest.json` (staging) or `public_html/build/manifest.json` (production).
+3. In the app `.env`, set **`PUBLIC_PATH`** to that same website folder (must equal `PUBLIC_DIR` in `deploy-config.sh`):
+   - Staging: `PUBLIC_PATH=/home/ledgergenie/public_html/stg`
+   - Production: `PUBLIC_PATH=/home/ledgergenie/public_html`
+4. From the app folder: `php artisan config:cache`
+5. Verify: `php artisan tinker --execute="echo public_path('build/manifest.json');"` — path must be under `public_html`, not `ledgergenie-*/public`.
+6. Check the deploy log for a **Vite manifest / PUBLIC_PATH** warning if step 3 was missed.
 
 ---
 

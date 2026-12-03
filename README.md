@@ -306,6 +306,8 @@ Uploads use a dedicated `media` filesystem disk (not Laravel’s default `public
 | `ledgergenie-staging/` / `ledgergenie-production/` | Laravel code, `.env`, `vendor`, `storage/` |
 | `public_html/stg/` or `public_html/` | Visitor-facing `build/`, `index.php`, and **`uploads/`** (live media) |
 
+On staging/production, set **`PUBLIC_PATH`** in `.env` to the same absolute path as the website folder (`PUBLIC_DIR` in `deploy-config.sh`) so `public_path()`, Vite, Filament, and sitemap use that docroot—not `{app}/public`. Uploads stay on **`MEDIA_ROOT`** / `UPLOADS_DIR` under `public_html/*/uploads`.
+
 `ModulePathGenerator` organizes files (`logos/`, `pages/`, `blogs/`, `content-blocks/`, `media-library/`, etc.). Commands: `php artisan media:migrate-storage` (legacy `storage/app/public`), `php artisan media:index-library` (catalog). Deploy: see [doc/DEPLOYMENT-GitHub-GUIDE.md](doc/DEPLOYMENT-GitHub-GUIDE.md) (`UPLOADS_DIR`, `deploy.sh`).
 
 ---
