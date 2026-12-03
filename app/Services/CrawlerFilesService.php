@@ -33,6 +33,18 @@ class CrawlerFilesService
     }
 
     /**
+     * Resolve llms.txt content. Custom overrides dynamic.
+     */
+    public function llms(): string
+    {
+        if ($custom = $this->customContent('llms_txt', 'llms.txt')) {
+            return $custom;
+        }
+
+        return $this->generateLlms();
+    }
+
+    /**
      * Return custom content from admin settings or a static public file.
      */
     protected function customContent(string $settingKey, string $publicFilename): ?string
@@ -61,46 +73,148 @@ class CrawlerFilesService
      */
     protected function generateSitemap(): string
     {
-        $staticUrls = [
+        $urls = array_map(
+            fn (array $entry) => [
+                'loc' => $entry['loc'],
+                'lastmod' => $entry['lastmod'],
+                'changefreq' => $entry['changefreq'],
+                'priority' => $entry['priority'],
+            ],
+            $this->publicUrlEntries()
+        );
+
+        return view('sitemap', compact('urls'))->render();
+    }
+
+    /**
+     * Build dynamic llms.txt markdown for LLM agents.
+     */
+    protected function generateLlms(): string
+    {
+        $siteName = (string) (setting('site_name') ?: config('app.name', 'LedgerGenie'));
+        $summary = trim((string) setting('seo_default_description', ''));
+        $baseUrl = rtrim(url('/'), '/').'/';
+        $contactEmail = trim((string) setting('contact_email', ''));
+        $contactUrl = url('/contact-us/');
+
+        $primaryPages = [];
+        $publishedPages = [];
+        $blogPosts = [];
+        $blogIndexUrl = null;
+
+        foreach ($this->publicUrlEntries() as $entry) {
+            $link = [
+                'title' => $entry['title'],
+                'loc' => $entry['loc'],
+                'description' => $entry['description'],
+            ];
+
+            if (($entry['slug'] ?? null) === 'blogs') {
+                $blogIndexUrl = $entry['loc'];
+
+                continue;
+            }
+
+            match ($entry['group']) {
+                'primary' => $primaryPages[] = $link,
+                'page' => $publishedPages[] = $link,
+                'article' => $blogPosts[] = $link,
+                default => null,
+            };
+        }
+
+        return view('llms', [
+            'siteName' => $siteName,
+            'summary' => $summary,
+            'baseUrl' => $baseUrl,
+            'contactEmail' => $contactEmail,
+            'contactUrl' => $contactUrl,
+            'primaryPages' => $primaryPages,
+            'publishedPages' => $publishedPages,
+            'blogPosts' => $blogPosts,
+            'blogIndexUrl' => $blogIndexUrl,
+            'sitemapUrl' => url('/sitemap.xml'),
+            'robotsUrl' => url('/robots.txt'),
+        ])->render();
+    }
+
+    /**
+     * Collect indexable public URLs for sitemap and llms.txt generation.
+     *
+     * @return list<array{group: string, title: string, loc: string, description: string, lastmod: string, changefreq: string, priority: string, slug?: string}>
+     */
+    protected function publicUrlEntries(): array
+    {
+        $now = now()->toAtomString();
+
+        $static = [
             [
+                'group' => 'primary',
+                'title' => 'Home',
+                'slug' => 'home',
                 'loc' => url('/'),
-                'lastmod' => now()->toAtomString(),
+                'description' => 'Marketing home page',
+                'lastmod' => $now,
                 'changefreq' => 'daily',
                 'priority' => '1.0',
             ],
             [
+                'group' => 'primary',
+                'title' => 'Pricing',
+                'slug' => 'pricing',
                 'loc' => url('/pricing/'),
-                'lastmod' => now()->toAtomString(),
+                'description' => 'Plans and pricing',
+                'lastmod' => $now,
                 'changefreq' => 'weekly',
                 'priority' => '0.9',
             ],
             [
+                'group' => 'primary',
+                'title' => 'Why Us',
+                'slug' => 'why-us',
                 'loc' => url('/why-us/'),
-                'lastmod' => now()->toAtomString(),
+                'description' => 'Product differentiators',
+                'lastmod' => $now,
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
             ],
             [
+                'group' => 'primary',
+                'title' => 'Contact Us',
+                'slug' => 'contact-us',
                 'loc' => url('/contact-us/'),
-                'lastmod' => now()->toAtomString(),
+                'description' => 'Contact and demo requests',
+                'lastmod' => $now,
                 'changefreq' => 'monthly',
                 'priority' => '0.8',
             ],
             [
+                'group' => 'primary',
+                'title' => 'Privacy Policy',
+                'slug' => 'privacy-policy',
                 'loc' => url('/privacy-policy/'),
-                'lastmod' => now()->toAtomString(),
+                'description' => 'Privacy policy',
+                'lastmod' => $now,
                 'changefreq' => 'monthly',
                 'priority' => '0.5',
             ],
             [
+                'group' => 'primary',
+                'title' => 'Terms and Conditions',
+                'slug' => 'terms-and-conditions',
                 'loc' => url('/terms-and-conditions/'),
-                'lastmod' => now()->toAtomString(),
+                'description' => 'Terms of use',
+                'lastmod' => $now,
                 'changefreq' => 'monthly',
                 'priority' => '0.5',
             ],
             [
+                'group' => 'primary',
+                'title' => 'Blog',
+                'slug' => 'blogs',
                 'loc' => url('/blogs/'),
-                'lastmod' => now()->toAtomString(),
+                'description' => 'Articles and updates',
+                'lastmod' => $now,
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
             ],
@@ -114,7 +228,10 @@ class CrawlerFilesService
             ->reject(fn (Page $page) => $this->isNoIndex($page->robots_meta))
             ->map(function (Page $page) {
                 return [
+                    'group' => 'page',
+                    'title' => $page->title,
                     'loc' => url('/'.ltrim($page->slug, '/').'/'),
+                    'description' => 'Published CMS page',
                     'lastmod' => ($page->updated_at ?? $page->published_at ?? now())->toAtomString(),
                     'changefreq' => 'weekly',
                     'priority' => '0.7',
@@ -124,11 +241,14 @@ class CrawlerFilesService
             ->all();
 
         $articles = Article::published()
-            ->get(['id', 'slug', 'status', 'published_at', 'updated_at', 'robots_meta'])
+            ->get(['id', 'title', 'slug', 'status', 'published_at', 'updated_at', 'robots_meta'])
             ->reject(fn (Article $article) => $this->isNoIndex($article->robots_meta))
             ->map(function (Article $article) {
                 return [
+                    'group' => 'article',
+                    'title' => $article->title,
                     'loc' => route('blog.show', ['slug' => $article->slug]),
+                    'description' => 'Blog article',
                     'lastmod' => ($article->updated_at ?? $article->published_at ?? now())->toAtomString(),
                     'changefreq' => 'weekly',
                     'priority' => '0.6',
@@ -137,9 +257,7 @@ class CrawlerFilesService
             ->values()
             ->all();
 
-        $urls = array_merge($staticUrls, $dynamicPages, $articles);
-
-        return view('sitemap', compact('urls'))->render();
+        return array_merge($static, $dynamicPages, $articles);
     }
 
     /**

@@ -39,6 +39,7 @@ class EnsureTrailingSlash
                 'livewire*',
                 'sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
                 'up'
             ) ||
@@ -51,6 +52,7 @@ class EnsureTrailingSlash
                 '*livewire*',
                 'sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
                 'up',
             ], $cleanPath) ||
@@ -60,6 +62,7 @@ class EnsureTrailingSlash
                 'livewire*',
                 'sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
                 'up',
             ], $relative)

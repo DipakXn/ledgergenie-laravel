@@ -634,7 +634,7 @@ Complete this verification protocol immediately following every production relea
 - [ ] **Static Pages Load**: Verify Home (`/`), Pricing (`/pricing/`), Why Us (`/why-us/`), Contact Us (`/contact-us/`), Privacy (`/privacy-policy/`), and Terms (`/terms-and-conditions/`).
 - [ ] **Custom 404 Page**: Access a non-existent URL (e.g. `/invalid-page/`) and confirm branded 404 template renders.
 - [ ] **Compiled Assets**: Confirm CSS styling, Alpine.js interactions, and `intl-tel-input` country flag dropdowns function cleanly without console errors.
-- [ ] **Dynamic Sitemap & Robots**: Visit `https://ledgergenie.ai/sitemap.xml` and `https://ledgergenie.ai/robots.txt`. On production, robots should allow `/` unless Website Settings or `public/robots.txt` overrides generation. A non-empty `public/robots.txt` wins over the generator.
+- [ ] **Dynamic Sitemap, Robots & LLMs**: Visit `https://ledgergenie.ai/sitemap.xml`, `https://ledgergenie.ai/robots.txt`, and `https://ledgergenie.ai/llms.txt`. On production, robots should allow `/` unless Website Settings or `public/robots.txt` overrides generation. A non-empty `public/robots.txt` wins over the generator. `llms.txt` should return Markdown (`text/markdown`) with site summary and page links unless **Website Settings → Robots & Indexing** custom `llms_txt` or `public/llms.txt` overrides it.
 
 ### Admin Panel & CMS Checklist
 

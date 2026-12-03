@@ -267,12 +267,12 @@ Responsive HTML email templates live under `resources/views/emails/` with a shar
 - Trailing-slash enforcement via `EnsureTrailingSlash` for consistent canonical URLs
 - Database-backed sessions (`SESSION_DRIVER=database`; encryption optional via `SESSION_ENCRYPT`)
 
-### Sitemap & Robots
+### Sitemap, Robots & LLMs
 
-`/sitemap.xml` and `/robots.txt` are Laravel routes (`SitemapController`, `RobotsController`), not static files served first. `CrawlerFilesService` resolves content in this order:
+`/sitemap.xml`, `/robots.txt`, and `/llms.txt` are Laravel routes (`SitemapController`, `RobotsController`, `LlmsController`), not static files served first. `CrawlerFilesService` resolves content in this order:
 
-1. Custom text saved in **Website Settings → Robots & Indexing** (`sitemap_xml` / `robots_txt`)
-2. A non-empty file at `public/sitemap.xml` or `public/robots.txt`
+1. Custom text saved in **Website Settings → Robots & Indexing** (`sitemap_xml` / `robots_txt` / `llms_txt`)
+2. A non-empty file at `public/sitemap.xml`, `public/robots.txt`, or `public/llms.txt`
 3. Generated content
 
 Generated sitemap entries are the core marketing URLs plus published CMS pages that are not `noindex` and are not one of the core template slugs.
@@ -283,6 +283,8 @@ Generated `robots.txt`:
 - Production with disallow-all unset or `false`: allow `/`, disallow `/lg-admin/`, `/livewire/`, and `/sign-in/plans/`
 
 The checked-in `public/robots.txt` currently blocks major crawlers and points at the production sitemap. Because a non-empty public file overrides generation, clear that file (or replace it) and leave the Website Settings fields empty when you want the dynamic robots file. Set `robots_default_index=noindex` on staging.
+
+Generated `llms.txt` is Markdown (llms.txt v2.1-style): site name, default meta description, `Base URL`, primary and CMS page links (same indexability rules as the sitemap), blog posts, and links to the sitemap and robots files. It is served even on staging when robots blocks crawlers.
 
 `TrailingSlashUrlGenerator` keeps sitemap, canonical, and redirects consistent.
 
@@ -677,7 +679,8 @@ ledgergenie-laravel/
 │   ├── bootstrap-path.php              # Local / staging / production Laravel base path
 │   ├── fonts/inter/                    # Self-hosted Inter variable font
 │   ├── uploads/                        # Local media disk root only; live staging/prod use public_html/*/uploads
-│   └── robots.txt                      # Optional override; see Sitemap & Robots
+│   ├── robots.txt                      # Optional override; see Sitemap, Robots & LLMs
+│   └── llms.txt                        # Optional override; see Sitemap, Robots & LLMs
 ├── resources/views/
 │   ├── components/                     # layout, ui, home, pricing, why-us, contact
 │   ├── emails/

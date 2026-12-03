@@ -46,6 +46,7 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
                 'up',
                 'sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
             ], $cleanPath) ||
             Str::is([
@@ -55,6 +56,7 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
                 'up',
                 'sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
             ], $relative)
         ) {
