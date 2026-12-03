@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasAutoSlug;
 use App\Modules\Common\Contracts\PublishableInterface;
+use App\Support\Slug\SlugGenerator;
 use App\Services\Seo\Contracts\SeoableInterface;
 use App\Services\Seo\Traits\HasSeo;
 use App\Traits\HasStandardMediaConversions;
@@ -17,7 +19,9 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Page extends Model implements HasMedia, PublishableInterface, SeoableInterface
 {
-    use HasFactory, HasSeo;
+    use HasAutoSlug, HasFactory, HasSeo {
+        HasAutoSlug::generateUnlockedSlug as traitGenerateUnlockedSlug;
+    }
     use HasStandardMediaConversions, InteractsWithMedia {
         HasStandardMediaConversions::registerMediaConversions insteadof InteractsWithMedia;
     }
@@ -25,6 +29,7 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
     protected $fillable = [
         'title',
         'slug',
+        'slug_is_locked',
         'template',
         'content',
         'status',
@@ -39,6 +44,7 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
 
     protected $casts = [
         'published_at' => 'datetime',
+        'slug_is_locked' => 'boolean',
     ];
 
     /**
@@ -99,54 +105,66 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
         static::deleted(fn () => app(\App\Services\Sitemap\SitemapService::class)->flushCache());
 
         static::saving(function (Page $page) {
-            // Clean slug input
-            $slugInput = trim($page->slug ?? '');
-
-            if (empty($slugInput)) {
-                if (Str::slug($page->title ?? '') === 'home' || empty($page->title)) {
-                    $page->slug = '/';
-                } else {
-                    $page->slug = static::generateUniqueSlug($page->title);
-                }
-            } elseif ($slugInput === '/' || $slugInput === 'home') {
-                $page->slug = '/';
-            } else {
-                $page->slug = Str::slug($slugInput);
-            }
-
-            if (in_array($page->slug, ['blog', 'blogs'], true)) {
-                throw ValidationException::withMessages([
-                    'slug' => 'The slug is reserved for the blog.',
-                    'data.slug' => 'The slug is reserved for the blog.',
-                ]);
-            }
-
-            // Set published_at if status changes to published and it is not already set
             if ($page->status === 'published' && empty($page->published_at)) {
                 $page->published_at = now();
             }
         });
     }
 
-    /**
-     * Generate a unique slug for a page.
-     */
-    protected static function generateUniqueSlug(string $title): string
+    protected function slugEmptyFallback(): string
     {
-        $slug = Str::slug($title);
-        if (empty($slug)) {
-            $slug = 'page';
+        return 'page';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function slugImmutableStatuses(): array
+    {
+        return ['published', 'scheduled'];
+    }
+
+    /**
+     * @param  array<string, scalar|null>  $scope
+     */
+    protected function generateUnlockedSlug(SlugGenerator $generator, string $source, ?int $ignoreId, array $scope): string
+    {
+        if (trim($source) === '' || Str::slug($source) === 'home') {
+            return '/';
         }
 
-        $originalSlug = $slug;
-        $counter = 1;
+        return $this->traitGenerateUnlockedSlug($generator, $source, $ignoreId, $scope);
+    }
 
-        while (static::where('slug', $slug)->exists()) {
-            $slug = "{$originalSlug}-{$counter}";
-            $counter++;
+    /**
+     * @param  array<string, scalar|null>  $scope
+     */
+    protected function resolveLockedSlug(SlugGenerator $generator, string $source, ?int $ignoreId, array $scope): string
+    {
+        $slugInput = trim((string) ($this->slug ?? ''));
+
+        if ($slugInput === '/' || $slugInput === 'home') {
+            return '/';
         }
+
+        if ($slugInput === '') {
+            return $this->generateUnlockedSlug($generator, $source, $ignoreId, $scope);
+        }
+
+        $slug = $generator->normalizeManual($slugInput);
+        $generator->assertAvailable($this, $slug, $ignoreId, $scope);
 
         return $slug;
+    }
+
+    protected function assertPageSlugNotReserved(string $slug): void
+    {
+        if (in_array($slug, config('slugs.reserved', []), true)) {
+            throw ValidationException::withMessages([
+                'slug' => 'The slug is reserved for the blog.',
+                'data.slug' => 'The slug is reserved for the blog.',
+            ]);
+        }
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Blog\Models;
 
+use App\Models\Concerns\HasAutoSlug;
 use App\Models\User;
 use App\Modules\Common\Contracts\CategorizableInterface;
 use App\Modules\Common\Contracts\PublishableInterface;
@@ -27,14 +28,13 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Article extends Model implements CategorizableInterface, HasMedia, PublishableInterface, SeoableInterface, TaggableInterface
 {
     /** @use HasFactory<ArticleFactory> */
-    use HasFactory, HasSeo;
+    use HasAutoSlug, HasFactory, HasSeo;
 
     use HasStandardMediaConversions, InteractsWithMedia {
         HasStandardMediaConversions::registerMediaConversions insteadof InteractsWithMedia;
@@ -43,6 +43,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
     protected $fillable = [
         'title',
         'slug',
+        'slug_is_locked',
         'template',
         'excerpt',
         'content',
@@ -62,6 +63,7 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
     protected $casts = [
         'published_at' => 'datetime',
         'content' => AsContentBlocks::class,
+        'slug_is_locked' => 'boolean',
     ];
 
     protected static function newFactory(): ArticleFactory
@@ -94,7 +96,6 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
             $article->additional_js = $js === '' ? null : $js;
 
             $article->template = BlogTemplates::postKey($article->template);
-            $article->slug = static::normalizeSlug($article->slug, $article->title, $article->id);
 
             if ($article->status === 'published' && empty($article->published_at)) {
                 $article->published_at = now();
@@ -365,50 +366,16 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
         return url($url);
     }
 
-    protected static function normalizeSlug(mixed $slug, mixed $title, mixed $ignoreId): string
+    protected function slugEmptyFallback(): string
     {
-        $ignore = is_numeric($ignoreId) ? (int) $ignoreId : null;
-        $provided = Str::slug(trim((string) $slug));
-
-        if ($provided !== '') {
-            static::assertSlugAvailable($provided, $ignore);
-
-            return $provided;
-        }
-
-        $generated = Str::slug(trim((string) $title));
-
-        return static::withNumericSuffix($generated !== '' ? $generated : 'post', $ignore);
+        return 'post';
     }
 
-    protected static function assertSlugAvailable(string $slug, ?int $ignoreId): void
+    /**
+     * @return list<string>
+     */
+    public function slugImmutableStatuses(): array
     {
-        $taken = static::query()
-            ->where('slug', $slug)
-            ->when($ignoreId, fn (Builder $query) => $query->where('id', '!=', $ignoreId))
-            ->exists();
-
-        if ($taken) {
-            throw ValidationException::withMessages([
-                'slug' => 'The slug has already been taken.',
-                'data.slug' => 'The slug has already been taken.',
-            ]);
-        }
-    }
-
-    protected static function withNumericSuffix(string $slug, ?int $ignoreId): string
-    {
-        $original = $slug;
-        $counter = 1;
-
-        while (static::query()
-            ->where('slug', $slug)
-            ->when($ignoreId, fn (Builder $query) => $query->where('id', '!=', $ignoreId))
-            ->exists()) {
-            $slug = "{$original}-{$counter}";
-            $counter++;
-        }
-
-        return $slug;
+        return ['published', 'scheduled'];
     }
 }

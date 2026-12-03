@@ -163,6 +163,7 @@ class BlogTest extends TestCase
         Article::factory()->create([
             'title' => 'First post',
             'slug' => 'same-slug',
+            'slug_is_locked' => true,
         ]);
 
         $this->expectException(ValidationException::class);
@@ -170,6 +171,7 @@ class BlogTest extends TestCase
         Article::factory()->create([
             'title' => 'Second post',
             'slug' => 'same-slug',
+            'slug_is_locked' => true,
         ]);
     }
 

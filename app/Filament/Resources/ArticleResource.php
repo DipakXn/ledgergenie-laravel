@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Forms\ArticleContentBuilder;
+use App\Filament\Forms\SlugFields;
 use App\Filament\Forms\MediaLibraryPicker;
 use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
@@ -76,23 +77,15 @@ class ArticleResource extends Resource
                             ->schema([
                                 Grid::make(2)
                                     ->schema([
-                                        TextInput::make('title')
-                                            ->required()
-                                            ->maxLength(255)
-                                            ->live(onBlur: true)
-                                            ->afterStateUpdated(function (string $operation, ?string $state, Set $set): void {
-                                                if ($operation !== 'create') {
-                                                    return;
-                                                }
+                                        SlugFields::configureSourceField(
+                                            TextInput::make('title')
+                                                ->required()
+                                                ->maxLength(255),
+                                        ),
 
-                                                $set('slug', Str::slug((string) $state));
-                                            }),
-
-                                        TextInput::make('slug')
-                                            ->required()
-                                            ->maxLength(255)
-                                            ->unique(ignoreRecord: true)
-                                            ->helperText('Public URL is /blog/{slug}/. The slug is the one saved on this post.'),
+                                        ...SlugFields::schema(
+                                            publicUrlLabel: fn (Get $get): string => SlugFields::articlePublicUrlLabel($get),
+                                        ),
 
                                         Select::make('template')
                                             ->label('Template')
@@ -152,20 +145,7 @@ class ArticleResource extends Resource
                                             ->multiple()
                                             ->preload()
                                             ->searchable()
-                                            ->createOptionForm([
-                                                TextInput::make('name')
-                                                    ->required()
-                                                    ->maxLength(255)
-                                                    ->live(onBlur: true)
-                                                    ->afterStateUpdated(fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state))),
-                                                TextInput::make('slug')
-                                                    ->maxLength(255)
-                                                    ->unique(
-                                                        table: 'categories',
-                                                        column: 'slug',
-                                                        modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', TaxonomyType::BLOG),
-                                                    ),
-                                            ])
+                                            ->createOptionForm(SlugFields::taxonomyCreateOptionSchema())
                                             ->columnSpanFull(),
 
                                         Select::make('tags')
@@ -173,20 +153,7 @@ class ArticleResource extends Resource
                                             ->multiple()
                                             ->preload()
                                             ->searchable()
-                                            ->createOptionForm([
-                                                TextInput::make('name')
-                                                    ->required()
-                                                    ->maxLength(255)
-                                                    ->live(onBlur: true)
-                                                    ->afterStateUpdated(fn (?string $state, Set $set): mixed => $set('slug', Str::slug((string) $state))),
-                                                TextInput::make('slug')
-                                                    ->maxLength(255)
-                                                    ->unique(
-                                                        table: 'tags',
-                                                        column: 'slug',
-                                                        modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', TaxonomyType::BLOG),
-                                                    ),
-                                            ])
+                                            ->createOptionForm(SlugFields::taxonomyCreateOptionSchema())
                                             ->columnSpanFull(),
                                     ]),
                             ]),

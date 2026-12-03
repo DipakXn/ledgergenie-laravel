@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\TagResource\Pages\CreateTag;
 use App\Filament\Resources\TagResource\Pages\EditTag;
 use App\Filament\Resources\TagResource\Pages\ListTags;
@@ -13,6 +14,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -54,22 +56,21 @@ class TagResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('name')
-                    ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (string $operation, ?string $state, Set $set): void {
-                        if ($operation !== 'create') {
-                            return;
-                        }
+                SlugFields::configureSourceField(
+                    TextInput::make('name')
+                        ->required()
+                        ->maxLength(255),
+                    trackPublishState: false,
+                ),
 
-                        $set('slug', Str::slug((string) $state));
-                    }),
-
-                TextInput::make('slug')
-                    ->required()
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', TaxonomyType::BLOG)),
+                ...SlugFields::schema(
+                    sourceField: 'name',
+                    trackPublishState: false,
+                    slugInputExtra: fn (TextInput $field): mixed => $field->unique(
+                        ignoreRecord: true,
+                        modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', TaxonomyType::BLOG),
+                    ),
+                ),
             ]);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Forms\MediaLibraryPicker;
+use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages\ListPages;
@@ -63,54 +64,52 @@ class PageResource extends Resource
                             ->schema([
                                 Grid::make(2)
                                     ->schema([
-                                        TextInput::make('title')
-                                            ->required()
-                                            ->maxLength(255)
-                                            ->live(onBlur: true)
-                                            ->afterStateUpdated(function (string $operation, $state, Set $set, Get $get): void {
-                                                if ($operation !== 'create') {
+                                        SlugFields::configureSourceField(
+                                            TextInput::make('title')
+                                                ->required()
+                                                ->maxLength(255),
+                                            allowHomeSlug: true,
+                                            afterAutoSlug: function (?string $source, Set $set, Get $get): void {
+                                                if (filled($get('template'))) {
                                                     return;
                                                 }
 
-                                                $set('slug', Str::slug($state));
-
-                                                if (blank($get('template'))) {
-                                                    $key = PageTemplates::keyForSlug(Str::slug($state));
-                                                    if ($key) {
-                                                        $set('template', $key);
-                                                    }
-                                                }
-                                            }),
-
-                                        TextInput::make('slug')
-                                            ->required()
-                                            ->maxLength(255)
-                                            ->unique(ignoreRecord: true)
-                                            ->rule(function (): \Closure {
-                                                return function (string $attribute, mixed $value, \Closure $fail): void {
-                                                    $slug = trim((string) $value);
-
-                                                    if ($slug === '/' || $slug === 'home') {
-                                                        return;
-                                                    }
-
-                                                    if (in_array(Str::slug($slug), ['blog', 'blogs'], true)) {
-                                                        $fail('The slug is reserved for the blog.');
-                                                    }
-                                                };
-                                            })
-                                            ->live(onBlur: true)
-                                            ->afterStateUpdated(function (string $operation, $state, Set $set, Get $get): void {
-                                                if ($operation !== 'create' || filled($get('template'))) {
-                                                    return;
-                                                }
-
-                                                $key = PageTemplates::keyForSlug($state);
+                                                $key = PageTemplates::keyForSlug(Str::slug((string) $source));
                                                 if ($key) {
                                                     $set('template', $key);
                                                 }
-                                            })
-                                            ->helperText('The URL slug (e.g. "pricing" or "why-us"). Use "/" for the homepage.'),
+                                            },
+                                        ),
+
+                                        ...SlugFields::schema(
+                                            allowHomeSlug: true,
+                                            publicUrlLabel: fn (Get $get): string => SlugFields::pagePublicUrlLabel($get),
+                                            slugInputExtra: function (TextInput $field): void {
+                                                $field->rule(function (): \Closure {
+                                                    return function (string $attribute, mixed $value, \Closure $fail): void {
+                                                        $slug = trim((string) $value);
+
+                                                        if ($slug === '/' || $slug === 'home') {
+                                                            return;
+                                                        }
+
+                                                        if (in_array(Str::slug($slug), config('slugs.reserved', []), true)) {
+                                                            $fail('The slug is reserved for the blog.');
+                                                        }
+                                                    };
+                                                });
+                                            },
+                                            onSlugBlur: function (mixed $state, Set $set, Get $get): void {
+                                                if (filled($get('template'))) {
+                                                    return;
+                                                }
+
+                                                $key = PageTemplates::keyForSlug((string) $state);
+                                                if ($key) {
+                                                    $set('template', $key);
+                                                }
+                                            },
+                                        ),
 
                                         Select::make('template')
                                             ->label('Template')
