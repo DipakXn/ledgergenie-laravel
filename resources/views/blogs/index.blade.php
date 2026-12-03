@@ -122,7 +122,7 @@
             <section class="pt-10 pb-4">
                 <x-ui.container size="xl">
                     @php
-                        $featuredImage = $featured->getFeaturedImageUrl(\App\Modules\Blog\Models\Article::mediaConversionsEnabled() ? 'large' : '');
+                        $featuredImage = $featured->getFeaturedImageUrl();
                         $featuredCategory = $featured->categories->first();
                     @endphp
                     <a href="{{ route('blog.show', ['slug' => $featured->slug]) }}" class="group grid grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover lg:grid-cols-12">

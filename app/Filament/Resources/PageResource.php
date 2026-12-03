@@ -6,6 +6,7 @@ use App\Filament\Forms\MediaLibraryPicker;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages\ListPages;
+use App\Filament\Support\SeoSpatieMediaUpload;
 use App\Models\Page;
 use App\Support\PageTemplates;
 use Filament\Actions\BulkActionGroup;
@@ -125,17 +126,19 @@ class PageResource extends Resource
                                                 return 'Frontend content lives in this Blade template, not in the database.'.$suffix.' Add new templates in config/page-templates.php and resources/views/pages/.';
                                             }),
 
-                                        SpatieMediaLibraryFileUpload::make('featured_image')
-                                            ->label('Featured Image')
-                                            ->collection('featured_image')
-                                            ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
-                                            ->image()
-                                            ->responsiveImages()
-                                            ->imageEditor()
-                                            ->downloadable()
-                                            ->openable()
-                                            ->columnSpanFull()
-                                            ->helperText('Upload a high-quality featured image for this page.'),
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('featured_image')
+                                                ->label('Featured Image')
+                                                ->collection('featured_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Upload a high-quality featured image for this page.'),
+                                        ),
                                     ]),
                             ]),
 
@@ -204,17 +207,19 @@ class PageResource extends Resource
                                             ->columnSpanFull()
                                             ->helperText('Also used for og:description and twitter:description. Leave empty to inherit the global default.'),
 
-                                        SpatieMediaLibraryFileUpload::make('og_image')
-                                            ->label('Open Graph (Social Share) Image Override')
-                                            ->collection('og_image')
-                                            ->hintAction(MediaLibraryPicker::forCollection('og_image'))
-                                            ->image()
-                                            ->responsiveImages()
-                                            ->imageEditor()
-                                            ->downloadable()
-                                            ->openable()
-                                            ->columnSpanFull()
-                                            ->helperText('Custom social share image for og:image and twitter:image. Width/height are detected from the file. Inherits the global OG image if empty.'),
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('og_image')
+                                                ->label('Open Graph (Social Share) Image Override')
+                                                ->collection('og_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('og_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Custom social share image for og:image and twitter:image. Width/height are detected from the file. Inherits the global OG image if empty.'),
+                                        ),
 
                                         Textarea::make('schema_markup')
                                             ->label('Custom JSON-LD Schema / Script Markup')

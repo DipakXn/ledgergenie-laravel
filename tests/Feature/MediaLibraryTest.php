@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\ManageWebsiteSettings;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Livewire\MediaLibraryBrowser;
 use App\Models\Page;
@@ -45,9 +46,23 @@ class MediaLibraryTest extends TestCase
         $this->assertNotNull($asset->width);
         $this->assertNotNull($asset->height);
         $this->assertNotNull($asset->previewUrl());
-        $this->assertStringContainsString('media-library/library/', $asset->path);
+        $this->assertSame('hero.png', $asset->file_name);
+        $this->assertStringEndsWith('media-library/library/hero.png', str_replace('\\', '/', $asset->path));
+        $this->assertDoesNotMatchRegularExpression('#media-library/library/\d+/#', str_replace('\\', '/', $asset->path));
         Storage::disk($asset->disk)->assertExists($asset->path);
-        $this->assertStringContainsString($asset->file_name, $asset->publicUrl());
+        $this->assertStringContainsString('hero.png', $asset->publicUrl());
+    }
+
+    public function test_duplicate_filenames_in_the_same_folder_get_a_numeric_suffix(): void
+    {
+        $catalog = app(MediaCatalog::class);
+
+        $first = $catalog->store($this->image('hero.png'), null, $this->admin->id);
+        $second = $catalog->store($this->image('hero.png'), null, $this->admin->id);
+
+        $this->assertSame('hero.png', $first->file_name);
+        $this->assertSame('hero-2.png', $second->file_name);
+        $this->assertStringEndsWith('hero-2.png', str_replace('\\', '/', $second->path));
     }
 
     public function test_upload_accepts_pdf_and_rejects_invalid_files(): void
@@ -244,20 +259,38 @@ class MediaLibraryTest extends TestCase
         $this->assertSame($url, $article->fresh()->getFeaturedImageUrl());
     }
 
-    public function test_new_uploads_can_be_organized_in_a_folder_without_moving_existing_files(): void
+    public function test_new_uploads_can_be_organized_in_a_folder(): void
     {
         $catalog = app(MediaCatalog::class);
         $folder = $catalog->createFolder('Campaigns');
         $asset = $catalog->store($this->image('banner.png'), $folder->id, $this->admin->id);
 
         $this->assertStringContainsString('media-library/campaigns/', $asset->path);
+        $this->assertStringContainsString('banner.png', $asset->path);
+        $this->assertSame($folder->id, $asset->folder_id);
+        $this->assertSame('banner.png', $asset->file_name);
+    }
 
-        $other = $catalog->createFolder('Archive');
+    public function test_browser_replace_updates_the_selected_file(): void
+    {
+        $catalog = app(MediaCatalog::class);
+        $asset = $catalog->store($this->image('hero.png'), null, $this->admin->id);
         $path = $asset->path;
-        $catalog->moveToFolder($asset, $other->id);
+        $url = $asset->publicUrl();
+        $originalSize = $asset->size;
 
-        $this->assertSame($path, $asset->fresh()->path);
-        $this->assertSame($other->id, $asset->fresh()->folder_id);
+        Livewire::actingAs($this->admin)
+            ->test(MediaLibraryBrowser::class)
+            ->call('select', $asset->id)
+            ->set('replacement', $this->image('hero.png')->size(200))
+            ->call('replaceSelected')
+            ->assertHasNoErrors();
+
+        $asset->refresh();
+        $this->assertSame($path, $asset->path);
+        $this->assertSame($url, $asset->publicUrl());
+        $this->assertNotSame($originalSize, $asset->size);
+        Storage::disk($asset->disk)->assertExists($path);
     }
 
     public function test_library_page_lists_files_and_edit_screen_can_reuse_one(): void
@@ -296,7 +329,7 @@ class MediaLibraryTest extends TestCase
         $asset = app(MediaCatalog::class)->store($this->image('logo.png'), null, $this->admin->id);
 
         Livewire::actingAs($this->admin)
-            ->test(\App\Filament\Pages\ManageWebsiteSettings::class)
+            ->test(ManageWebsiteSettings::class)
             ->set('data.contact_phone', '+12025550123')
             ->set('data.logo', [$asset->path])
             ->call('save')

@@ -78,6 +78,9 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
     /**
      * Get Featured Image URL with conversion support.
      */
+    /**
+     * Canonical public URL for the featured image (original file, not a conversion).
+     */
     public function getFeaturedImageUrl(string $conversion = ''): ?string
     {
         if ($this->hasMedia('featured_image')) {

@@ -2,6 +2,9 @@
 
 namespace App\Modules\Media\Services;
 
+use App\Filament\Pages\ManageWebsiteSettings;
+use App\Filament\Resources\ArticleResource;
+use App\Filament\Resources\PageResource;
 use App\Models\Page;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
@@ -10,6 +13,7 @@ use App\Modules\Media\Models\MediaFolder;
 use App\Modules\Media\Models\MediaUsage;
 use App\Modules\Media\Support\MediaUploadValidator;
 use App\Support\Content\ContentBlocks;
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
@@ -19,6 +23,7 @@ use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\Conversions\FileManipulator;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Spatie\MediaLibrary\Support\PathGenerator\PathGenerator;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class MediaCatalog
@@ -56,7 +61,7 @@ class MediaCatalog
         }
 
         $diskName = (string) config('media-library.disk_name', 'media');
-        $storedName = $this->storedName($file->getClientOriginalName());
+        $storedName = $this->storedName($file->getClientOriginalName(), $folderId);
 
         $asset = MediaAsset::query()->create([
             'disk' => $diskName,
@@ -104,26 +109,29 @@ class MediaCatalog
             ]);
         }
 
+        $media = $asset->spatieMedia;
+
+        $path = ltrim(str_replace('\\', '/', $media?->getPathRelativeToRoot() ?: $asset->path), '/');
+
         $disk = Storage::disk($asset->disk);
 
-        if (! $disk->exists($asset->path)) {
+        if ($path === '' || ! $disk->exists($path)) {
             throw ValidationException::withMessages([
                 'file' => 'The original file is missing from storage.',
             ]);
         }
 
-        $disk->put($asset->path, (string) file_get_contents($file->getRealPath()));
+        $disk->put($path, (string) file_get_contents($file->getRealPath()));
 
-        [$width, $height] = $this->dimensions($asset->disk, $asset->path);
+        [$width, $height] = $this->dimensions($asset->disk, $path);
         $asset->fill([
-            'mime_type' => $file->getMimeType() ?: $asset->mime_type,
-            'size' => (int) $disk->size($asset->path),
+            'mime_type' => MediaUploadValidator::mime($file),
+            'size' => (int) $disk->size($path),
             'width' => $width,
             'height' => $height,
             'original_name' => $file->getClientOriginalName(),
+            'path' => $path,
         ])->save();
-
-        $media = $asset->spatieMedia;
 
         if ($media) {
             $media->mime_type = $asset->mime_type;
@@ -131,6 +139,7 @@ class MediaCatalog
             $media->save();
 
             if ($asset->isImage()) {
+                $this->clearDerivedFiles($media);
                 app(FileManipulator::class)->createDerivedFiles($media);
             }
         }
@@ -494,8 +503,8 @@ class MediaCatalog
     {
         $asset->loadMissing('usages.usable');
 
-        if (\Filament\Facades\Filament::getCurrentPanel() === null) {
-            \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+        if (Filament::getCurrentPanel() === null) {
+            Filament::setCurrentPanel(Filament::getPanel('admin'));
         }
 
         $links = [];
@@ -506,21 +515,21 @@ class MediaCatalog
             if ($model instanceof Article) {
                 $links[] = [
                     'label' => 'Blog: '.$model->title,
-                    'url' => \App\Filament\Resources\ArticleResource::getUrl('edit', ['record' => $model]),
+                    'url' => ArticleResource::getUrl('edit', ['record' => $model]),
                     'context' => $usage->context,
                     'published' => $model->isPublished(),
                 ];
             } elseif ($model instanceof Page) {
                 $links[] = [
                     'label' => 'Page: '.$model->title,
-                    'url' => \App\Filament\Resources\PageResource::getUrl('edit', ['record' => $model]),
+                    'url' => PageResource::getUrl('edit', ['record' => $model]),
                     'context' => $usage->context,
                     'published' => $model->isPublished(),
                 ];
             } elseif ($model instanceof WebsiteSetting) {
                 $links[] = [
                     'label' => 'Website settings: '.str_replace('_', ' ', (string) $model->key),
-                    'url' => \App\Filament\Pages\ManageWebsiteSettings::getUrl(),
+                    'url' => ManageWebsiteSettings::getUrl(),
                     'context' => $usage->context,
                     'published' => true,
                 ];
@@ -642,7 +651,7 @@ class MediaCatalog
         ];
     }
 
-    private function storedName(string $original): string
+    private function storedName(string $original, ?int $folderId): string
     {
         $extension = strtolower(pathinfo($original, PATHINFO_EXTENSION));
         $base = Str::slug(pathinfo($original, PATHINFO_FILENAME));
@@ -651,6 +660,45 @@ class MediaCatalog
             $base = 'file';
         }
 
-        return $base.'-'.Str::lower(Str::random(6)).($extension !== '' ? '.'.$extension : '');
+        $candidate = $extension !== '' ? "{$base}.{$extension}" : $base;
+        $suffix = 2;
+
+        while ($this->storedNameExists($candidate, $folderId)) {
+            $candidate = $extension !== '' ? "{$base}-{$suffix}.{$extension}" : "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $candidate;
+    }
+
+    private function storedNameExists(string $fileName, ?int $folderId): bool
+    {
+        $query = MediaAsset::query()
+            ->where('file_name', $fileName)
+            ->where('path', 'like', 'media-library/%');
+
+        if ($folderId !== null) {
+            $query->where('folder_id', $folderId);
+        } else {
+            $query->whereNull('folder_id');
+        }
+
+        return $query->exists();
+    }
+
+    private function clearDerivedFiles(Media $media): void
+    {
+        /** @var PathGenerator $pathGenerator */
+        $pathGenerator = app(config('media-library.path_generator'));
+        $disk = Storage::disk($media->disk);
+
+        foreach ([
+            rtrim($pathGenerator->getPathForConversions($media), '/'),
+            rtrim($pathGenerator->getPathForResponsiveImages($media), '/'),
+        ] as $directory) {
+            if ($directory !== '' && $disk->exists($directory)) {
+                $disk->deleteDirectory($directory);
+            }
+        }
     }
 }

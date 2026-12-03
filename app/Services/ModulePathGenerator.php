@@ -47,7 +47,12 @@ class ModulePathGenerator implements PathGenerator
         $prefix = config('media-library.prefix', '');
         $folder = $this->determineFolder($media);
 
-        $path = $folder.'/'.$media->getKey();
+        $path = match (true) {
+            is_a($media->model_type, MediaAsset::class, true),
+            is_a($media->model_type, Article::class, true),
+            is_a($media->model_type, Page::class, true) => $folder,
+            default => $folder.'/'.$media->getKey(),
+        };
 
         if (! empty($prefix)) {
             $path = rtrim($prefix, '/').'/'.$path;

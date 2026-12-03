@@ -239,6 +239,10 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
         );
     }
 
+    /**
+     * Canonical public URL for the featured image (original file, not a conversion).
+     * Pass a conversion name only for admin thumbnails or listing performance.
+     */
     public function getFeaturedImageUrl(string $conversion = ''): ?string
     {
         if ($this->hasMedia('featured_image')) {

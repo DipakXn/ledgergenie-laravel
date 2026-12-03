@@ -7,6 +7,7 @@ use App\Modules\Media\Services\MediaCatalog;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Enums\Width;
@@ -50,6 +51,11 @@ class MediaLibrary extends Page
                         ->label('Folder')
                         ->placeholder('Library')
                         ->options(fn () => MediaFolder::query()->orderBy('name')->pluck('name', 'id')),
+                    TextInput::make('new_folder_name')
+                        ->label('Create folder')
+                        ->placeholder('Optional new folder name')
+                        ->maxLength(80)
+                        ->helperText('Leave blank to use the folder above. Enter a name to create a folder for this upload.'),
                     FileUpload::make('file')
                         ->label('File')
                         ->required()
@@ -66,14 +72,24 @@ class MediaLibrary extends Page
                 ])
                 ->action(function (array $data, MediaCatalog $catalog): void {
                     try {
+                        $folderId = filled($data['folder_id'] ?? null) ? (int) $data['folder_id'] : null;
+                        $newFolderName = trim((string) ($data['new_folder_name'] ?? ''));
+
+                        if ($newFolderName !== '') {
+                            $folderId = $catalog->createFolder($newFolderName)->id;
+                        }
+
                         $catalog->store(
                             $this->uploadedFile($data['file'] ?? null),
-                            filled($data['folder_id'] ?? null) ? (int) $data['folder_id'] : null,
+                            $folderId,
                             auth()->id(),
                         );
                     } catch (ValidationException $exception) {
+                        $firstError = $exception->validator->errors()->first('file')
+                            ?: $exception->validator->errors()->first('folder')
+                            ?: 'The file could not be uploaded.';
                         Notification::make()
-                            ->title($exception->validator->errors()->first('file') ?: 'The file could not be uploaded.')
+                            ->title($firstError)
                             ->danger()
                             ->send();
 

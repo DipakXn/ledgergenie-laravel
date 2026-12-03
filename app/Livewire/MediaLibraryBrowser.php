@@ -10,11 +10,11 @@ use App\Modules\Media\Models\MediaFolder;
 use App\Modules\Media\Services\MediaCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
 class MediaLibraryBrowser extends Component
@@ -44,10 +44,6 @@ class MediaLibraryBrowser extends Component
     public int $page = 1;
 
     public ?int $selectedId = null;
-
-    public ?int $assignFolderId = null;
-
-    public string $newFolderName = '';
 
     public mixed $replacement = null;
 
@@ -98,7 +94,6 @@ class MediaLibraryBrowser extends Component
     {
         $asset = MediaAsset::query()->find($id);
         $this->selectedId = $asset?->id;
-        $this->assignFolderId = $asset?->folder_id;
         $this->replacement = null;
     }
 
@@ -117,51 +112,19 @@ class MediaLibraryBrowser extends Component
         $this->page = max(1, $page);
     }
 
-    public function createFolder(MediaCatalog $catalog): void
-    {
-        try {
-            $catalog->createFolder($this->newFolderName);
-        } catch (ValidationException $exception) {
-            $this->addError('newFolderName', $exception->validator->errors()->first('folder') ?: 'Enter a folder name.');
-
-            return;
-        }
-
-        $this->newFolderName = '';
-        $this->resetErrorBag('newFolderName');
-    }
-
-    public function assignFolder(MediaCatalog $catalog): void
-    {
-        $asset = $this->selectedAsset();
-
-        if (! $asset) {
-            return;
-        }
-
-        try {
-            $catalog->moveToFolder($asset, $this->assignFolderId ?: null);
-        } catch (ValidationException $exception) {
-            $this->addError('assignFolderId', $exception->validator->errors()->first('folder') ?: 'That folder does not exist.');
-
-            return;
-        }
-
-        $this->select($asset->id);
-    }
-
     public function replaceSelected(MediaCatalog $catalog): void
     {
         $asset = $this->selectedAsset();
+        $file = $this->replacementUpload();
 
-        if (! $asset || ! $this->replacement instanceof TemporaryUploadedFile) {
+        if (! $asset || $file === null) {
             $this->addError('replacement', 'Choose a replacement file.');
 
             return;
         }
 
         try {
-            $catalog->replace($asset, $this->replacement);
+            $catalog->replace($asset, $file);
         } catch (ValidationException $exception) {
             $this->addError('replacement', $exception->validator->errors()->first('file') ?: 'The file could not be replaced.');
 
@@ -306,5 +269,14 @@ class MediaLibraryBrowser extends Component
         return MediaAsset::query()
             ->with(['folder', 'uploader', 'spatieMedia', 'usages.usable'])
             ->find($this->selectedId);
+    }
+
+    private function replacementUpload(): ?UploadedFile
+    {
+        if ($this->replacement instanceof UploadedFile) {
+            return $this->replacement;
+        }
+
+        return null;
     }
 }

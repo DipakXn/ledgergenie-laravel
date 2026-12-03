@@ -7,6 +7,7 @@ use App\Filament\Forms\MediaLibraryPicker;
 use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
+use App\Filament\Support\SeoSpatieMediaUpload;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\TaxonomyType;
 use App\Support\BlogTemplates;
@@ -116,17 +117,19 @@ class ArticleResource extends Resource
 
                                         ArticleContentBuilder::section(),
 
-                                        SpatieMediaLibraryFileUpload::make('featured_image')
-                                            ->label('Featured Image')
-                                            ->collection('featured_image')
-                                            ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
-                                            ->image()
-                                            ->responsiveImages()
-                                            ->imageEditor()
-                                            ->downloadable()
-                                            ->openable()
-                                            ->columnSpanFull()
-                                            ->helperText('Shown on the listing card and at the top of the post.'),
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('featured_image')
+                                                ->label('Featured Image')
+                                                ->collection('featured_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Shown on the listing card and at the top of the post.'),
+                                        ),
 
                                         Select::make('author_id')
                                             ->label('Author')
@@ -250,17 +253,19 @@ class ArticleResource extends Resource
                                             ->columnSpanFull()
                                             ->helperText('Also used for og:description and twitter:description. Leave empty to use the excerpt.'),
 
-                                        SpatieMediaLibraryFileUpload::make('og_image')
-                                            ->label('Open Graph (Social Share) Image Override')
-                                            ->collection('og_image')
-                                            ->hintAction(MediaLibraryPicker::forCollection('og_image'))
-                                            ->image()
-                                            ->responsiveImages()
-                                            ->imageEditor()
-                                            ->downloadable()
-                                            ->openable()
-                                            ->columnSpanFull()
-                                            ->helperText('Custom social share image. Falls back to the featured image, then the global OG image.'),
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('og_image')
+                                                ->label('Open Graph (Social Share) Image Override')
+                                                ->collection('og_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('og_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Custom social share image. Falls back to the featured image, then the global OG image.'),
+                                        ),
 
                                         Textarea::make('schema_markup')
                                             ->label('Custom JSON-LD Schema / Script Markup')

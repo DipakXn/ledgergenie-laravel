@@ -5,7 +5,7 @@
         $pageStyle = \App\Support\Content\ContentBlocks::pageStyle($article->additional_css);
         $pageScript = \App\Support\Content\ContentBlocks::pageScript($article->additional_js);
         $document = \App\Support\Content\ContentDocument::from($article->content);
-        $image = $article->getFeaturedImageUrl(\App\Modules\Blog\Models\Article::mediaConversionsEnabled() ? 'large' : '');
+        $image = $article->getFeaturedImageUrl();
         $category = $article->categories->first();
     @endphp
     @if($pageStyle !== '')
