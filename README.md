@@ -69,7 +69,7 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 | [Filament](https://filamentphp.com) | `5.0` | Admin panel & resource management |
 | [filament/spatie-laravel-media-library-plugin](https://filamentphp.com/plugins/filament-spatie-media-library) | `^5.0` | Media uploads in Filament forms |
 | [spatie/laravel-medialibrary](https://spatie.be/docs/laravel-medialibrary) | `^11.23` | Media management with conversions |
-| [spatie/laravel-sitemap](https://github.com/spatie/laravel-sitemap) | `^8.0` | Dynamic XML sitemap generation |
+| [spatie/laravel-sitemap](https://github.com/spatie/laravel-sitemap) | `^8.0` | Installed; sitemap output uses custom `SitemapService` (Blade XML) |
 | [leandrocfe/filament-apex-charts](https://github.com/leandrocfe/filament-apex-charts) | `^5.1` | ApexCharts widgets on the dashboard |
 | [giggsey/libphonenumber-for-php](https://github.com/giggsey/libphonenumber-for-php) | `^9.0` | E.164 phone validation |
 | [laravel/tinker](https://github.com/laravel/tinker) | `^2.10.1` | REPL for development |
@@ -114,7 +114,10 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 | Dynamic CMS pages | `/{slug}/` | Catch-all for published Filament CMS pages |
 | Custom 404 | auto | Branded 404 matching the site design |
 | Health check | `/up` | Laravel application health endpoint |
-| Sitemap | `/sitemap.xml` | Dynamic XML sitemap |
+| Sitemap index | `/sitemap.xml` | Dynamic sitemap index |
+| Page sitemap | `/page-sitemap.xml` | Core pages + CMS pages |
+| Post sitemap | `/post-sitemap.xml` | Published blog posts |
+| Custom sitemap | `/custom-sitemap.xml` | Admin-defined URLs |
 
 All marketing pages share `layouts/app.blade.php` with global Header, Mobile Menu, Sign In Modal, Free Trial Modal, Enterprise Sales Modal, Book Demo Modal, Footer, and public-only analytics scripts.
 
@@ -269,18 +272,18 @@ Responsive HTML email templates live under `resources/views/emails/` with a shar
 
 ### Sitemap, Robots & LLMs
 
-`/sitemap.xml`, `/robots.txt`, and `/llms.txt` are Laravel routes (`SitemapController`, `RobotsController`, `LlmsController`), not static files served first. `CrawlerFilesService` resolves content in this order:
+`/sitemap.xml`, `/page-sitemap.xml`, `/post-sitemap.xml`, `/custom-sitemap.xml`, `/robots.txt`, and `/llms.txt` are Laravel routes (`SitemapController`, `RobotsController`, `LlmsController`), not static files served first. `CrawlerFilesService` and `SitemapService` resolve content in this order:
 
-1. Custom text saved in **Website Settings → Robots & Indexing** (`sitemap_xml` / `robots_txt` / `llms_txt`)
+1. Custom text saved in **Website Settings → Sitemap** (advanced `sitemap_xml` override) or **Robots & Indexing** (`robots_txt` / `llms_txt`)
 2. A non-empty file at `public/sitemap.xml`, `public/robots.txt`, or `public/llms.txt`
 3. Generated content
 
-Generated sitemap entries are the core marketing URLs plus published CMS pages that are not `noindex` and are not one of the core template slugs.
+The default dynamic sitemap is a **sitemap index** at `/sitemap.xml` that references per-type urlsets. Configure generation in **Website Settings → Sitemap** (enable/disable, cache TTL, optional `lastmod` / `changefreq` / `priority`, content-type defaults, and custom URLs). Publishing or updating pages and posts invalidates sitemap cache entries.
 
 Generated `robots.txt`:
 
-- Non-production, or `ROBOTS_DISALLOW_ALL=true`: `Disallow: /` for all user agents, plus the sitemap URL
-- Production with disallow-all unset or `false`: allow `/`, disallow `/lg-admin/`, `/livewire/`, and `/sign-in/plans/`
+- Non-production, or `ROBOTS_DISALLOW_ALL=true`: `Disallow: /` for all user agents; optional `Sitemap:` line when enabled in Website Settings
+- Production with disallow-all unset or `false`: allow `/`, disallow `/lg-admin/`, `/livewire/`, and `/sign-in/plans/`; optional `Sitemap:` line when **Add Sitemap directive to robots.txt** is on
 
 The checked-in `public/robots.txt` currently blocks major crawlers and points at the production sitemap. Because a non-empty public file overrides generation, clear that file (or replace it) and leave the Website Settings fields empty when you want the dynamic robots file. Set `robots_default_index=noindex` on staging.
 

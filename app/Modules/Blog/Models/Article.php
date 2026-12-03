@@ -84,6 +84,9 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
 
     protected static function booted(): void
     {
+        static::saved(fn () => app(\App\Services\Sitemap\SitemapService::class)->flushCache());
+        static::deleted(fn () => app(\App\Services\Sitemap\SitemapService::class)->flushCache());
+
         static::saving(function (Article $article): void {
             $css = ContentBlocks::pageStyle($article->additional_css);
             $js = ContentBlocks::pageScript($article->additional_js);

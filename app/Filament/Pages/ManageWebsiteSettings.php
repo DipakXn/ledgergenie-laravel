@@ -6,6 +6,8 @@ use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\HtmlString;
 use App\Filament\Concerns\SelectsLibraryMedia;
 use App\Filament\Forms\MediaLibraryPicker;
 use App\Models\MaintenanceActionLog;
@@ -17,11 +19,17 @@ use App\Services\Maintenance\MaintenancePathGuard;
 use App\Modules\Media\Models\MediaAsset;
 use App\Services\MediaHelper;
 use Filament\Actions\Action;
+use App\Services\Sitemap\SitemapService;
+use App\Services\Sitemap\SitemapSettings;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -242,6 +250,9 @@ class ManageWebsiteSettings extends Page
             'robots_txt'                => $settings['robots_txt']                ?? '',
             'sitemap_xml'               => $settings['sitemap_xml']               ?? '',
             'llms_txt'                  => $settings['llms_txt']                  ?? '',
+
+            // Sitemap
+            ...app(SitemapSettings::class)->toFormDefaults(),
 
             // Analytics & Scripts
             'google_analytics_id'       => $settings['google_analytics_id']       ?? '',
@@ -596,7 +607,7 @@ class ManageWebsiteSettings extends Page
                                     ]),
 
                                 Section::make('Custom Crawler Files')
-                                    ->description('Paste custom robots.txt, sitemap.xml, or llms.txt to override automatic generation. Leave empty to use the dynamic version.')
+                                    ->description('Paste custom robots.txt or llms.txt to override automatic generation. Leave empty to use the dynamic version.')
                                     ->schema([
                                         Textarea::make('robots_txt')
                                             ->label('Custom robots.txt')
@@ -608,17 +619,6 @@ class ManageWebsiteSettings extends Page
                                                 'spellcheck' => 'false',
                                             ])
                                             ->helperText('When set, this replaces the auto-generated robots.txt. You can also place a static file at public/robots.txt.'),
-
-                                        Textarea::make('sitemap_xml')
-                                            ->label('Custom sitemap.xml')
-                                            ->rows(10)
-                                            ->maxLength(65535)
-                                            ->columnSpanFull()
-                                            ->extraInputAttributes([
-                                                'class' => 'font-mono text-sm',
-                                                'spellcheck' => 'false',
-                                            ])
-                                            ->helperText('When set, this replaces the auto-generated sitemap. You can also place a static file at public/sitemap.xml.'),
 
                                         Textarea::make('llms_txt')
                                             ->label('Custom llms.txt')
@@ -633,7 +633,225 @@ class ManageWebsiteSettings extends Page
                                     ]),
                             ]),
 
-                        // TAB 5: ANALYTICS & SCRIPTS
+                        // TAB 5: SITEMAP
+                        Tab::make('Sitemap')
+                            ->icon('heroicon-o-map')
+                            ->schema([
+                                Section::make('XML Sitemap')
+                                    ->description('Configure dynamic sitemap generation, caching, and which XML fields are included.')
+                                    ->columns(2)
+                                    ->schema([
+                                        Toggle::make('sitemap_enabled')
+                                            ->label('Enable sitemap')
+                                            ->default(true)
+                                            ->inline(false)
+                                            ->live(),
+
+                                        Toggle::make('sitemap_robots_directive')
+                                            ->label('Add Sitemap directive to robots.txt')
+                                            ->default(true)
+                                            ->inline(false),
+
+                                        Toggle::make('sitemap_include_lastmod')
+                                            ->label('Include lastmod')
+                                            ->default(true)
+                                            ->inline(false),
+
+                                        Toggle::make('sitemap_include_changefreq')
+                                            ->label('Include changefreq')
+                                            ->default(true)
+                                            ->inline(false),
+
+                                        Toggle::make('sitemap_include_priority')
+                                            ->label('Include priority')
+                                            ->default(true)
+                                            ->inline(false),
+
+                                        TextInput::make('sitemap_cache_ttl')
+                                            ->label('Cache TTL (seconds)')
+                                            ->numeric()
+                                            ->default(3600)
+                                            ->minValue(0)
+                                            ->helperText('Set to 0 to disable sitemap caching. Content changes still invalidate cached sitemaps.'),
+
+                                        Placeholder::make('sitemap_public_urls')
+                                            ->label('Sitemap URLs')
+                                            ->columnSpanFull()
+                                            ->content(function (Get $get): HtmlString {
+                                                $masterEnabled = SitemapSettings::resolveToggleValue($get('sitemap_enabled'), true);
+                                                $registry = config('sitemap.content_types', []);
+                                                $rows = $get('sitemap_content_types') ?? [];
+
+                                                $renderItem = static function (string $url, bool $active): string {
+                                                    $bulletClass = $active
+                                                        ? 'text-primary-600 dark:text-primary-400'
+                                                        : 'text-gray-400 dark:text-gray-500';
+                                                    $textClass = $active
+                                                        ? 'text-gray-950 dark:text-white'
+                                                        : 'text-gray-400 dark:text-gray-500';
+                                                    $suffix = $active
+                                                        ? ''
+                                                        : ' <span class="italic">(disabled)</span>';
+
+                                                    return '<li class="flex items-start gap-2">'
+                                                        .'<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full '.$bulletClass.' bg-current" aria-hidden="true"></span>'
+                                                        .'<span class="break-all '.$textClass.' text-sm">'.e($url).$suffix.'</span>'
+                                                        .'</li>';
+                                                };
+
+                                                $items = [
+                                                    $renderItem(url('/sitemap.xml'), $masterEnabled),
+                                                ];
+
+                                                foreach ($rows as $index => $row) {
+                                                    if (! is_array($row)) {
+                                                        continue;
+                                                    }
+
+                                                    $typeKey = (string) ($row['key'] ?? array_keys($registry)[$index] ?? '');
+                                                    $filename = $registry[$typeKey]['filename'] ?? ($typeKey !== '' ? "{$typeKey}-sitemap.xml" : null);
+
+                                                    if ($filename === null) {
+                                                        continue;
+                                                    }
+
+                                                    $typeEnabled = SitemapSettings::resolveToggleValue($row['enabled'] ?? true, true);
+                                                    $active = $masterEnabled && $typeEnabled;
+
+                                                    $items[] = $renderItem(url('/'.$filename), $active);
+                                                }
+
+                                                return new HtmlString(
+                                                    '<ul class="m-0 list-none space-y-2 p-0">'.implode('', $items).'</ul>'
+                                                );
+                                            }),
+                                    ]),
+
+                                Section::make('Content types')
+                                    ->description('Choose which content collections appear in the sitemap and set default metadata per type.')
+                                    ->schema([
+                                        Repeater::make('sitemap_content_types')
+                                            ->label('')
+                                            ->addable(false)
+                                            ->deletable(false)
+                                            ->reorderable(false)
+                                            ->schema([
+                                                TextInput::make('label')
+                                                    ->label('Sitemap name')
+                                                    ->disabled()
+                                                    ->dehydrated(false),
+
+                                                TextInput::make('key')
+                                                    ->label('Type key')
+                                                    ->disabled()
+                                                    ->dehydrated()
+                                                    ->extraAttributes(['class' => 'hidden']),
+
+                                                Toggle::make('enabled')
+                                                    ->label('Enabled')
+                                                    ->default(true)
+                                                    ->inline(false)
+                                                    ->live()
+                                                    ->dehydrated(),
+
+                                                Select::make('changefreq')
+                                                    ->label('Default changefreq')
+                                                    ->options(array_combine(
+                                                        SitemapSettings::changefreqOptions(),
+                                                        array_map('ucfirst', SitemapSettings::changefreqOptions())
+                                                    ))
+                                                    ->required(),
+
+                                                TextInput::make('priority')
+                                                    ->label('Default priority')
+                                                    ->numeric()
+                                                    ->minValue(0)
+                                                    ->maxValue(1)
+                                                    ->step(0.1)
+                                                    ->required(),
+                                            ])
+                                            ->columns(4)
+                                            ->columnSpanFull(),
+                                    ]),
+
+                                Section::make('Custom URLs')
+                                    ->description('Optional extra URLs for custom-sitemap.xml. Do not add existing CMS pages here. Set change frequency and priority on the page instead. Query strings are preserved as entered.')
+                                    ->schema([
+                                        Repeater::make('sitemap_custom_urls')
+                                            ->label('')
+                                            ->defaultItems(0)
+                                            ->reorderable()
+                                            ->collapsible()
+                                            ->schema([
+                                                Toggle::make('enabled')
+                                                    ->label('Enabled')
+                                                    ->default(true)
+                                                    ->inline(false),
+
+                                                TextInput::make('url')
+                                                    ->label('URL')
+                                                    ->required()
+                                                    ->maxLength(2048)
+                                                    ->columnSpanFull()
+                                                    ->helperText('Absolute http(s) URL or a path starting with /.')
+                                                    ->rule(function () {
+                                                        return function (string $attribute, mixed $value, \Closure $fail): void {
+                                                            if (! is_string($value) || trim($value) === '') {
+                                                                return;
+                                                            }
+
+                                                            $value = trim($value);
+                                                            if (
+                                                                ! str_starts_with($value, '/')
+                                                                && ! preg_match('#\Ahttps?://#i', $value)
+                                                            ) {
+                                                                $fail('Enter an absolute http(s) URL or a path starting with /.');
+                                                            }
+                                                        };
+                                                    }),
+
+                                                DateTimePicker::make('lastmod')
+                                                    ->label('Last modified')
+                                                    ->seconds(false),
+
+                                                Select::make('changefreq')
+                                                    ->label('Change frequency')
+                                                    ->options(array_combine(
+                                                        SitemapSettings::changefreqOptions(),
+                                                        array_map('ucfirst', SitemapSettings::changefreqOptions())
+                                                    ))
+                                                    ->placeholder('Use type default'),
+
+                                                TextInput::make('priority')
+                                                    ->label('Priority')
+                                                    ->numeric()
+                                                    ->minValue(0)
+                                                    ->maxValue(1)
+                                                    ->step(0.1)
+                                                    ->placeholder('Use type default'),
+                                            ])
+                                            ->columns(3)
+                                            ->columnSpanFull(),
+                                    ]),
+
+                                Section::make('Advanced override')
+                                    ->description('Paste a complete sitemap.xml to replace automatic generation.')
+                                    ->collapsed()
+                                    ->schema([
+                                        Textarea::make('sitemap_xml')
+                                            ->label('Custom sitemap.xml')
+                                            ->rows(10)
+                                            ->maxLength(65535)
+                                            ->columnSpanFull()
+                                            ->extraInputAttributes([
+                                                'class' => 'font-mono text-sm',
+                                                'spellcheck' => 'false',
+                                            ])
+                                            ->helperText('When set, this replaces the auto-generated sitemap index and sub-sitemaps. You can also place a static file at public/sitemap.xml.'),
+                                    ]),
+                            ]),
+
+                        // TAB 6: ANALYTICS & SCRIPTS
                         Tab::make('Analytics & Scripts')
                             ->icon('heroicon-o-chart-bar')
                             ->schema([
@@ -831,6 +1049,14 @@ class ManageWebsiteSettings extends Page
             'robots_txt'                => 'seo',
             'sitemap_xml'               => 'seo',
             'llms_txt'                  => 'seo',
+            'sitemap_enabled'           => 'seo',
+            'sitemap_robots_directive'  => 'seo',
+            'sitemap_include_lastmod'   => 'seo',
+            'sitemap_include_changefreq'=> 'seo',
+            'sitemap_include_priority'  => 'seo',
+            'sitemap_cache_ttl'         => 'seo',
+            'sitemap_content_types'     => 'seo',
+            'sitemap_custom_urls'       => 'seo',
 
             'google_analytics_id'       => 'analytics',
             'google_tag_manager_id'     => 'analytics',
@@ -840,13 +1066,73 @@ class ManageWebsiteSettings extends Page
             'custom_body_end_code'      => 'analytics',
         ];
 
+        $sitemapBoolKeys = [
+            'sitemap_enabled',
+            'sitemap_robots_directive',
+            'sitemap_include_lastmod',
+            'sitemap_include_changefreq',
+            'sitemap_include_priority',
+        ];
+
+        foreach ($sitemapBoolKeys as $boolKey) {
+            $data[$boolKey] = SitemapSettings::resolveToggleValue($data[$boolKey] ?? false, false) ? '1' : '0';
+        }
+
+        $registryKeys = array_keys(config('sitemap.content_types', []));
+        $contentTypeRows = $data['sitemap_content_types'] ?? [];
+        $contentTypesForStore = [];
+        if (is_array($contentTypeRows)) {
+            foreach ($contentTypeRows as $index => $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+
+                $typeKey = (string) ($row['key'] ?? $registryKeys[$index] ?? '');
+                if ($typeKey === '') {
+                    continue;
+                }
+
+                $contentTypesForStore[$typeKey] = [
+                    'enabled' => SitemapSettings::resolveToggleValue($row['enabled'] ?? false, false),
+                    'changefreq' => (string) ($row['changefreq'] ?? 'weekly'),
+                    'priority' => (string) ($row['priority'] ?? '0.5'),
+                ];
+            }
+        }
+        $data['sitemap_content_types'] = json_encode($contentTypesForStore);
+
+        $customUrlRows = $data['sitemap_custom_urls'] ?? [];
+        $customUrlsForStore = [];
+        if (is_array($customUrlRows)) {
+            foreach ($customUrlRows as $row) {
+                if (! is_array($row) || trim((string) ($row['url'] ?? '')) === '') {
+                    continue;
+                }
+
+                $customUrlsForStore[] = [
+                    'url' => trim((string) $row['url']),
+                    'enabled' => SitemapSettings::resolveToggleValue($row['enabled'] ?? false, false),
+                    'lastmod' => $row['lastmod'] ?? null,
+                    'changefreq' => $row['changefreq'] ?? null,
+                    'priority' => $row['priority'] ?? null,
+                ];
+            }
+        }
+        $data['sitemap_custom_urls'] = json_encode($customUrlsForStore);
+
         foreach ($settingsMap as $key => $group) {
-            WebsiteSetting::set($key, $data[$key] ?? null, $group);
+            if (array_key_exists($key, $data)) {
+                WebsiteSetting::set($key, $data[$key] ?? null, $group);
+            }
         }
 
         foreach ($mediaKeys as $key) {
             WebsiteSetting::flushSettingsCache($key);
         }
+
+        app(SitemapService::class)->flushCache();
+
+        $this->form->fill(array_merge($data, app(SitemapSettings::class)->toFormDefaults()));
 
         Notification::make()
             ->title('Website & SEO settings saved successfully')

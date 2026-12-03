@@ -31,8 +31,12 @@ class EnsureTrailingSlash
         // Strip any leading 'public/' or '/public/' prefixes introduced by cPanel / web server rewrites
         $relative = preg_replace('#^public/#i', '', $cleanPath);
 
+        $isSitemapFile = (bool) preg_match('/^(?:page|post|custom)-sitemap\.xml$/i', $cleanPath)
+            || (bool) preg_match('/^(?:page|post|custom)-sitemap\.xml$/i', $relative);
+
         // System & Admin routes must be completely untouched by trailing slash middleware
         if (
+            $isSitemapFile ||
             $request->is(
                 'admin*',
                 'lg-admin*',
@@ -51,6 +55,7 @@ class EnsureTrailingSlash
                 '*lg-admin*',
                 '*livewire*',
                 'sitemap.xml',
+                '*-sitemap.xml',
                 'robots.txt',
                 'llms.txt',
                 'favicon.ico',
@@ -61,6 +66,7 @@ class EnsureTrailingSlash
                 'lg-admin*',
                 'livewire*',
                 'sitemap.xml',
+                '*-sitemap.xml',
                 'robots.txt',
                 'llms.txt',
                 'favicon.ico',

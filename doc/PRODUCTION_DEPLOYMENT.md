@@ -634,7 +634,7 @@ Complete this verification protocol immediately following every production relea
 - [ ] **Static Pages Load**: Verify Home (`/`), Pricing (`/pricing/`), Why Us (`/why-us/`), Contact Us (`/contact-us/`), Privacy (`/privacy-policy/`), and Terms (`/terms-and-conditions/`).
 - [ ] **Custom 404 Page**: Access a non-existent URL (e.g. `/invalid-page/`) and confirm branded 404 template renders.
 - [ ] **Compiled Assets**: Confirm CSS styling, Alpine.js interactions, and `intl-tel-input` country flag dropdowns function cleanly without console errors.
-- [ ] **Dynamic Sitemap, Robots & LLMs**: Visit `https://ledgergenie.ai/sitemap.xml`, `https://ledgergenie.ai/robots.txt`, and `https://ledgergenie.ai/llms.txt`. On production, robots should allow `/` unless Website Settings or `public/robots.txt` overrides generation. A non-empty `public/robots.txt` wins over the generator. `llms.txt` should return Markdown (`text/markdown`) with site summary and page links unless **Website Settings → Robots & Indexing** custom `llms_txt` or `public/llms.txt` overrides it.
+- [ ] **Dynamic Sitemap, Robots & LLMs**: Visit `https://ledgergenie.ai/sitemap.xml` (index), `https://ledgergenie.ai/page-sitemap.xml`, `https://ledgergenie.ai/post-sitemap.xml`, `https://ledgergenie.ai/custom-sitemap.xml`, `https://ledgergenie.ai/robots.txt`, and `https://ledgergenie.ai/llms.txt`. Confirm **Website Settings → Sitemap** options (enable, sub-sitemaps, cache TTL) unless **Sitemap → Advanced override** or `public/sitemap.xml` replaces generation. On production, robots should allow `/` unless Website Settings or `public/robots.txt` overrides generation. A non-empty `public/robots.txt` wins over the generator. `llms.txt` should return Markdown (`text/markdown`) with site summary and page links unless **Website Settings → Robots & Indexing** custom `llms_txt` or `public/llms.txt` overrides it.
 
 ### Admin Panel & CMS Checklist
 
@@ -775,6 +775,9 @@ RewriteCond %{REQUEST_URI} !(.*)admin
 RewriteCond %{REQUEST_URI} !(.*)lg-admin
 RewriteCond %{REQUEST_URI} !(.*)livewire
 RewriteCond %{REQUEST_URI} !^/sitemap\.xml$
+RewriteCond %{REQUEST_URI} !^/page-sitemap\.xml$
+RewriteCond %{REQUEST_URI} !^/post-sitemap\.xml$
+RewriteCond %{REQUEST_URI} !^/custom-sitemap\.xml$
 RewriteCond %{REQUEST_URI} !^/robots\.txt$
 RewriteCond %{REQUEST_URI} !^/favicon\.ico$
 RewriteCond %{REQUEST_URI} !^/up$

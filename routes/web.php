@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\Route;
 
 // Crawler files — custom admin/public content overrides dynamic generation
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/{type}-sitemap.xml', [SitemapController::class, 'segment'])
+    ->where('type', 'page|post|custom')
+    ->name('sitemap.segment');
 Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
 Route::get('/llms.txt', [LlmsController::class, 'index'])->name('llms');
 

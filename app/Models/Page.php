@@ -95,6 +95,9 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
      */
     protected static function booted(): void
     {
+        static::saved(fn () => app(\App\Services\Sitemap\SitemapService::class)->flushCache());
+        static::deleted(fn () => app(\App\Services\Sitemap\SitemapService::class)->flushCache());
+
         static::saving(function (Page $page) {
             // Clean slug input
             $slugInput = trim($page->slug ?? '');
