@@ -23,13 +23,13 @@ class AdminDashboardUiTest extends TestCase
 
         $this->actingAs($user)
             ->get('/lg-admin')
-            ->assertOk()
-            ->assertSee('Welcome back, Ledger Admin', false);
+            ->assertOk();
 
         Livewire::actingAs($user)
             ->test(Dashboard::class)
             ->assertSuccessful()
-            ->assertSee('Welcome back, Ledger Admin')
+            ->assertSee('Ledger!')
+            ->assertSee('Publishing performance')
             ->assertSee('Contact Leads')
             ->assertSee('Recent Sign In Requests');
     }
