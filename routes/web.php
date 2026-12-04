@@ -3,9 +3,11 @@
 use App\Http\Controllers\BookDemoController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\LlmsController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\SitemapController;
+use App\Modules\Blog\Http\Controllers\BlogController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,7 +18,11 @@ use Illuminate\Support\Facades\Route;
 
 // Crawler files — custom admin/public content overrides dynamic generation
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/{type}-sitemap.xml', [SitemapController::class, 'segment'])
+    ->where('type', 'page|post|custom')
+    ->name('sitemap.segment');
 Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
+Route::get('/llms.txt', [LlmsController::class, 'index'])->name('llms');
 
 // Core public pages routed dynamically but maintaining backwards-compatible route names
 Route::get('/', [PageController::class, 'show'])->name('home');
@@ -37,10 +43,19 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/sign-in/', [SignInController::class, 'store'])->name('sign-in.store');
     Route::post('/book-demo/', [BookDemoController::class, 'store'])->name('book-demo.store');
     Route::post('/book-demo/calendly/', [BookDemoController::class, 'storeFromCalendly'])->name('book-demo.calendly');
+    Route::post('/blogs/subscribe/', [BlogController::class, 'subscribe'])->name('blogs.subscribe');
 });
+
+Route::get('/blogs/', [BlogController::class, 'index'])->name('blogs.index');
+Route::get('/blog/{slug}/preview/', [BlogController::class, 'preview'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->middleware('signed')
+    ->name('blog.preview');
+Route::get('/blog/{slug}/', [BlogController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('blog.show');
 
 // Fallback catch-all route for any new CMS pages created via Filament
 Route::get('/{slug}/', [PageController::class, 'show'])
     ->where('slug', '.*')
     ->name('page.show');
-

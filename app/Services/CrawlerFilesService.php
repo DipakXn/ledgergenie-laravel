@@ -2,21 +2,31 @@
 
 namespace App\Services;
 
-use App\Models\Page;
+use App\Services\Sitemap\PublicUrlCollector;
+use App\Services\Sitemap\SitemapService;
 use Illuminate\Support\Facades\File;
 
 class CrawlerFilesService
 {
+    public function __construct(
+        protected SitemapService $sitemapService,
+        protected PublicUrlCollector $publicUrls,
+    ) {}
+
     /**
      * Resolve sitemap.xml content. Custom overrides dynamic.
      */
-    public function sitemap(): string
+    public function sitemap(): ?string
     {
-        if ($custom = $this->customContent('sitemap_xml', 'sitemap.xml')) {
-            return $custom;
-        }
+        return $this->sitemapService->indexXml();
+    }
 
-        return $this->generateSitemap();
+    /**
+     * Resolve segment sitemap XML.
+     */
+    public function sitemapSegment(string $type): ?string
+    {
+        return $this->sitemapService->segmentXml($type);
     }
 
     /**
@@ -29,6 +39,18 @@ class CrawlerFilesService
         }
 
         return $this->generateRobots();
+    }
+
+    /**
+     * Resolve llms.txt content. Custom overrides dynamic.
+     */
+    public function llms(): string
+    {
+        if ($custom = $this->customContent('llms_txt', 'llms.txt')) {
+            return $custom;
+        }
+
+        return $this->generateLlms();
     }
 
     /**
@@ -56,69 +78,55 @@ class CrawlerFilesService
     }
 
     /**
-     * Build dynamic sitemap XML from core routes and published CMS pages.
+     * Build dynamic llms.txt markdown for LLM agents.
      */
-    protected function generateSitemap(): string
+    protected function generateLlms(): string
     {
-        $staticUrls = [
-            [
-                'loc'        => url('/'),
-                'lastmod'    => now()->toAtomString(),
-                'changefreq' => 'daily',
-                'priority'   => '1.0',
-            ],
-            [
-                'loc'        => url('/pricing/'),
-                'lastmod'    => now()->toAtomString(),
-                'changefreq' => 'weekly',
-                'priority'   => '0.9',
-            ],
-            [
-                'loc'        => url('/why-us/'),
-                'lastmod'    => now()->toAtomString(),
-                'changefreq' => 'weekly',
-                'priority'   => '0.8',
-            ],
-            [
-                'loc'        => url('/contact-us/'),
-                'lastmod'    => now()->toAtomString(),
-                'changefreq' => 'monthly',
-                'priority'   => '0.8',
-            ],
-            [
-                'loc'        => url('/privacy-policy/'),
-                'lastmod'    => now()->toAtomString(),
-                'changefreq' => 'monthly',
-                'priority'   => '0.5',
-            ],
-            [
-                'loc'        => url('/terms-and-conditions/'),
-                'lastmod'    => now()->toAtomString(),
-                'changefreq' => 'monthly',
-                'priority'   => '0.5',
-            ],
-        ];
+        $siteName = (string) (setting('site_name') ?: config('app.name', 'LedgerGenie'));
+        $summary = trim((string) setting('seo_default_description', ''));
+        $baseUrl = rtrim(url('/'), '/').'/';
+        $contactEmail = trim((string) setting('contact_email', ''));
+        $contactUrl = url('/contact-us/');
 
-        $coreSlugs = $this->coreSlugs();
+        $primaryPages = [];
+        $publishedPages = [];
+        $blogPosts = [];
+        $blogIndexUrl = null;
 
-        $dynamicPages = Page::published()
-            ->whereNotIn('slug', $coreSlugs)
-            ->get()
-            ->reject(fn (Page $page) => $this->isNoIndex($page->robots_meta))
-            ->map(function (Page $page) {
-                return [
-                    'loc'        => url('/' . ltrim($page->slug, '/') . '/'),
-                    'lastmod'    => ($page->updated_at ?? $page->published_at ?? now())->toAtomString(),
-                    'changefreq' => 'weekly',
-                    'priority'   => '0.7',
-                ];
-            })
-            ->values()
-            ->all();
+        foreach ($this->publicUrls->allPublicUrlEntries() as $entry) {
+            $link = [
+                'title' => $entry['title'],
+                'loc' => $entry['loc'],
+                'description' => $entry['description'],
+            ];
 
-        $urls = array_merge($staticUrls, $dynamicPages);
+            if (($entry['slug'] ?? null) === 'blogs') {
+                $blogIndexUrl = $entry['loc'];
 
-        return view('sitemap', compact('urls'))->render();
+                continue;
+            }
+
+            match ($entry['group']) {
+                'primary' => $primaryPages[] = $link,
+                'page' => $publishedPages[] = $link,
+                'article' => $blogPosts[] = $link,
+                default => null,
+            };
+        }
+
+        return view('llms', [
+            'siteName' => $siteName,
+            'summary' => $summary,
+            'baseUrl' => $baseUrl,
+            'contactEmail' => $contactEmail,
+            'contactUrl' => $contactUrl,
+            'primaryPages' => $primaryPages,
+            'publishedPages' => $publishedPages,
+            'blogPosts' => $blogPosts,
+            'blogIndexUrl' => $blogIndexUrl,
+            'sitemapUrl' => url('/sitemap.xml'),
+            'robotsUrl' => url('/robots.txt'),
+        ])->render();
     }
 
     /**
@@ -126,26 +134,29 @@ class CrawlerFilesService
      */
     protected function generateRobots(): string
     {
-        $sitemapUrl = url('/sitemap.xml');
+        $lines = [];
 
         if ($this->shouldDisallowAll()) {
-            return implode("\n", [
+            $lines = [
                 'User-agent: *',
                 'Disallow: /',
-                '',
-                "Sitemap: {$sitemapUrl}",
-            ]);
+            ];
+        } else {
+            $lines = [
+                'User-agent: *',
+                'Allow: /',
+                'Disallow: /lg-admin/',
+                'Disallow: /livewire/',
+                'Disallow: /sign-in/plans/',
+            ];
         }
 
-        return implode("\n", [
-            'User-agent: *',
-            'Allow: /',
-            'Disallow: /lg-admin/',
-            'Disallow: /livewire/',
-            'Disallow: /sign-in/plans/',
-            '',
-            "Sitemap: {$sitemapUrl}",
-        ]);
+        if ($this->sitemapService->shouldIncludeRobotsSitemapDirective()) {
+            $lines[] = '';
+            $lines[] = 'Sitemap: '.url('/sitemap.xml');
+        }
+
+        return implode("\n", $lines);
     }
 
     /**
@@ -160,32 +171,5 @@ class CrawlerFilesService
         }
 
         return ! app()->environment('production');
-    }
-
-    /**
-     * Slugs reserved for core templates (not duplicated in dynamic sitemap entries).
-     *
-     * @return list<string>
-     */
-    protected function coreSlugs(): array
-    {
-        $slugs = ['/', 'home'];
-
-        foreach (config('page-templates', []) as $template) {
-            foreach ($template['slugs'] ?? [] as $slug) {
-                $slugs[] = ltrim($slug, '/');
-            }
-        }
-
-        return array_values(array_unique($slugs));
-    }
-
-    protected function isNoIndex(?string $robotsMeta): bool
-    {
-        if ($robotsMeta === null || trim($robotsMeta) === '') {
-            return false;
-        }
-
-        return str_contains(strtolower($robotsMeta), 'noindex');
     }
 }

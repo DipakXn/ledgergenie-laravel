@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Enums\EmailLogStatus;
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Clusters\SmtpSettings\SmtpSettingsCluster;
 use App\Filament\Resources\EmailLogResource\Pages\ListEmailLogs;
 use App\Filament\Resources\EmailLogResource\Pages\ViewEmailLog;
@@ -29,6 +30,10 @@ use Throwable;
 
 class EmailLogResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'admin.smtp';
+
     protected static ?string $model = EmailLog::class;
 
     protected static ?string $cluster = SmtpSettingsCluster::class;
@@ -42,18 +47,6 @@ class EmailLogResource extends Resource
     protected static ?string $slug = 'email-logs';
 
     protected static ?int $navigationSort = 3;
-
-    public static function canViewAny(): bool
-    {
-        $user = auth()->user();
-
-        return $user !== null && in_array($user->role ?? null, ['super_admin', 'admin'], true);
-    }
-
-    public static function canView(Model $record): bool
-    {
-        return static::canViewAny();
-    }
 
     public static function canCreate(): bool
     {

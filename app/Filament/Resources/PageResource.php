@@ -2,45 +2,50 @@
 
 namespace App\Filament\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Grid;
-use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Utilities\Set;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\DateTimePicker;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Actions\EditAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Resources\PageResource\Pages\ListPages;
+use App\Filament\Concerns\AuthorizesAdminModule;
+use App\Filament\Forms\MediaLibraryPicker;
+use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
-use App\Filament\Resources\PageResource\Pages;
+use App\Filament\Resources\PageResource\Pages\ListPages;
+use App\Filament\Support\SeoSpatieMediaUpload;
 use App\Models\Page;
 use App\Support\PageTemplates;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 
 class PageResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'cms.pages';
+
     protected static ?string $model = Page::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?string $navigationLabel = 'Pages';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'CMS';
+    protected static string|\UnitEnum|null $navigationGroup = 'CMS';
 
     protected static ?int $navigationSort = 1;
 
@@ -64,41 +69,52 @@ class PageResource extends Resource
                             ->schema([
                                 Grid::make(2)
                                     ->schema([
-                                        TextInput::make('title')
-                                            ->required()
-                                            ->maxLength(255)
-                                            ->live(onBlur: true)
-                                            ->afterStateUpdated(function (string $operation, $state, Set $set, Get $get): void {
-                                                if ($operation !== 'create') {
+                                        SlugFields::configureSourceField(
+                                            TextInput::make('title')
+                                                ->required()
+                                                ->maxLength(255),
+                                            allowHomeSlug: true,
+                                            afterAutoSlug: function (?string $source, Set $set, Get $get): void {
+                                                if (filled($get('template'))) {
                                                     return;
                                                 }
 
-                                                $set('slug', Str::slug($state));
-
-                                                if (blank($get('template'))) {
-                                                    $key = PageTemplates::keyForSlug(Str::slug($state));
-                                                    if ($key) {
-                                                        $set('template', $key);
-                                                    }
-                                                }
-                                            }),
-
-                                        TextInput::make('slug')
-                                            ->required()
-                                            ->maxLength(255)
-                                            ->unique(ignoreRecord: true)
-                                            ->live(onBlur: true)
-                                            ->afterStateUpdated(function (string $operation, $state, Set $set, Get $get): void {
-                                                if ($operation !== 'create' || filled($get('template'))) {
-                                                    return;
-                                                }
-
-                                                $key = PageTemplates::keyForSlug($state);
+                                                $key = PageTemplates::keyForSlug(Str::slug((string) $source));
                                                 if ($key) {
                                                     $set('template', $key);
                                                 }
-                                            })
-                                            ->helperText('The URL slug (e.g. "pricing" or "why-us"). Use "/" for the homepage.'),
+                                            },
+                                        ),
+
+                                        ...SlugFields::schema(
+                                            allowHomeSlug: true,
+                                            publicUrlLabel: fn (Get $get): string => SlugFields::pagePublicUrlLabel($get),
+                                            slugInputExtra: function (TextInput $field): void {
+                                                $field->rule(function (): \Closure {
+                                                    return function (string $attribute, mixed $value, \Closure $fail): void {
+                                                        $slug = trim((string) $value);
+
+                                                        if ($slug === '/' || $slug === 'home') {
+                                                            return;
+                                                        }
+
+                                                        if (in_array(Str::slug($slug), config('slugs.reserved', []), true)) {
+                                                            $fail('The slug is reserved for the blog.');
+                                                        }
+                                                    };
+                                                });
+                                            },
+                                            onSlugBlur: function (mixed $state, Set $set, Get $get): void {
+                                                if (filled($get('template'))) {
+                                                    return;
+                                                }
+
+                                                $key = PageTemplates::keyForSlug((string) $state);
+                                                if ($key) {
+                                                    $set('template', $key);
+                                                }
+                                            },
+                                        ),
 
                                         Select::make('template')
                                             ->label('Template')
@@ -114,16 +130,19 @@ class PageResource extends Resource
                                                 return 'Frontend content lives in this Blade template, not in the database.'.$suffix.' Add new templates in config/page-templates.php and resources/views/pages/.';
                                             }),
 
-                                        SpatieMediaLibraryFileUpload::make('featured_image')
-                                            ->label('Featured Image')
-                                            ->collection('featured_image')
-                                            ->image()
-                                            ->responsiveImages()
-                                            ->imageEditor()
-                                            ->downloadable()
-                                            ->openable()
-                                            ->columnSpanFull()
-                                            ->helperText('Upload a high-quality featured image for this page.'),
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('featured_image')
+                                                ->label('Featured Image')
+                                                ->collection('featured_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Upload a high-quality featured image for this page.'),
+                                        ),
                                     ]),
                             ]),
 
@@ -192,16 +211,19 @@ class PageResource extends Resource
                                             ->columnSpanFull()
                                             ->helperText('Also used for og:description and twitter:description. Leave empty to inherit the global default.'),
 
-                                        SpatieMediaLibraryFileUpload::make('og_image')
-                                            ->label('Open Graph (Social Share) Image Override')
-                                            ->collection('og_image')
-                                            ->image()
-                                            ->responsiveImages()
-                                            ->imageEditor()
-                                            ->downloadable()
-                                            ->openable()
-                                            ->columnSpanFull()
-                                            ->helperText('Custom social share image for og:image and twitter:image. Width/height are detected from the file. Inherits the global OG image if empty.'),
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('og_image')
+                                                ->label('Open Graph (Social Share) Image Override')
+                                                ->collection('og_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('og_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Custom social share image for og:image and twitter:image. Width/height are detected from the file. Inherits the global OG image if empty.'),
+                                        ),
 
                                         Textarea::make('schema_markup')
                                             ->label('Custom JSON-LD Schema / Script Markup')

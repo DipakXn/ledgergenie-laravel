@@ -2,11 +2,12 @@
 
 This document contains important Laravel commands for the LedgerGenie project, including server maintenance, cache management, queues, scheduling, and deployment.
 
-> **Project paths**
+> **Project paths (Laravel app, not `public_html`)**
 >
 > Staging: `/home/ledgergenie/ledgergenie-staging`  
-> Production: `/home/ledgergenie/ledgergenie`  
-> Replace the staging path below when you run the same command on production.
+> Production: `/home/ledgergenie/ledgergenie-production`  
+>
+> **Live media (`MEDIA_ROOT`):** `/home/ledgergenie/public_html/stg/uploads` (staging) or `/home/ledgergenie/public_html/uploads` (production). See [PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md) and [DEPLOYMENT-GitHub-GUIDE.md](DEPLOYMENT-GitHub-GUIDE.md).
 
 The only application schedule is `queue:monitor` (see `routes/console.php`). Sitemap, robots, and scheduled page visibility are resolved on each request. Calendly imports happen during `POST /book-demo/calendly/` and do not need their own cron.
 

@@ -10,10 +10,25 @@
 # Staging values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-staging"
 #   PUBLIC_DIR="/home/ledgergenie/public_html/stg"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/stg/uploads"   # optional; defaults to ${PUBLIC_DIR}/uploads
 #
 # Production values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-production"
 #   PUBLIC_DIR="/home/ledgergenie/public_html"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/uploads"       # optional; defaults to ${PUBLIC_DIR}/uploads
+#
+# In each site's .env (not committed), set APP_ENV, PUBLIC_PATH, and media paths:
+#   PUBLIC_PATH must equal PUBLIC_DIR above so @vite() reads build/manifest.json from the website folder.
+#   Staging:    APP_ENV=staging
+#               PUBLIC_PATH=/home/ledgergenie/public_html/stg
+#               MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
+#               MEDIA_URL=/uploads
+#   Production: APP_ENV=production
+#               PUBLIC_PATH=/home/ledgergenie/public_html
+#               MEDIA_ROOT=/home/ledgergenie/public_html/uploads
+#               MEDIA_URL=/uploads
+# Legacy MEDIA_ROOT=public/uploads in staging/production is remapped in config to these paths when APP_ENV matches.
+# The deploy script never copies git public/uploads into APP_DIR/public/uploads.
 #
 # Find PHP and Composer in cPanel Terminal with:
 #   which php
@@ -30,5 +45,6 @@
 
 APP_DIR=""
 PUBLIC_DIR=""
+UPLOADS_DIR=""
 PHP_BIN=""
 COMPOSER_BIN=""

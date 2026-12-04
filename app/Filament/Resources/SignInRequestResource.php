@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Resources\SignInRequestResource\Pages\ListSignInRequests;
 use App\Filament\Resources\SignInRequestResource\Pages\ViewSignInRequest;
 use App\Filament\Support\AdminUi;
@@ -24,6 +25,10 @@ use Throwable;
 
 class SignInRequestResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'crm.sign_in_requests';
+
     protected static ?string $model = SignInRequest::class;
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-user-plus';

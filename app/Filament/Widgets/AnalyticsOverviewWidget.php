@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\Admin\AdminCapabilities;
 use App\Filament\Resources\BookDemoRequestResource;
 use App\Filament\Resources\ContactLeadResource;
 use App\Filament\Resources\PageResource;
@@ -18,6 +19,11 @@ use Illuminate\Support\Facades\Cache;
 
 class AnalyticsOverviewWidget extends BaseWidget
 {
+    public static function canView(): bool
+    {
+        return AdminCapabilities::allows(auth()->user(), 'dashboard.crm_widgets');
+    }
+
     protected static ?int $sort = 1;
 
     protected static bool $isLazy = false;

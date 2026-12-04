@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\Admin\AdminCapabilities;
 use App\Filament\Support\ChartTheme;
 use App\Models\Page;
 use App\Models\PageVisit;
@@ -13,6 +14,11 @@ use Leandrocfe\FilamentApexCharts\Widgets\ApexChartWidget;
 
 class DailyVisitorsChart extends ApexChartWidget
 {
+    public static function canView(): bool
+    {
+        return AdminCapabilities::allows(auth()->user(), 'dashboard.crm_widgets');
+    }
+
     /**
      * Chart ID
      */

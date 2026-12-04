@@ -2,6 +2,7 @@
 
 namespace App\Filament\Clusters\SmtpSettings;
 
+use App\Support\Admin\AdminCapabilities;
 use Filament\Clusters\Cluster;
 use Filament\Pages\Enums\SubNavigationPosition;
 
@@ -9,9 +10,7 @@ class SmtpSettingsCluster extends Cluster
 {
     public static function canAccess(): bool
     {
-        $user = auth()->user();
-
-        return $user !== null && in_array($user->role ?? null, ['super_admin', 'admin'], true);
+        return AdminCapabilities::allows(auth()->user(), 'admin.smtp');
     }
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-envelope';

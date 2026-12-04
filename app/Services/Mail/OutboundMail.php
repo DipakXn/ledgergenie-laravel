@@ -4,6 +4,8 @@ namespace App\Services\Mail;
 
 use App\Mail\BookDemoRequestNotification;
 use App\Mail\ContactLeadNotification;
+use App\Mail\NewsletterSubscriptionNotification;
+use App\Mail\NewsletterWelcomeMail;
 use App\Mail\SignInRequestNotification;
 use App\Mail\TestSmtpMail;
 use Illuminate\Contracts\Mail\Mailable as MailableContract;
@@ -67,6 +69,24 @@ class OutboundMail
                 'type' => 'mailable',
                 'model' => $mailable->bookDemoRequest::class,
                 'id' => $mailable->bookDemoRequest->id,
+            ];
+        }
+
+        if ($mailable instanceof NewsletterSubscriptionNotification && $mailable->subscriber->id) {
+            return [
+                'type' => 'mailable',
+                'model' => $mailable->subscriber::class,
+                'id' => $mailable->subscriber->id,
+                'audience' => 'admin',
+            ];
+        }
+
+        if ($mailable instanceof NewsletterWelcomeMail && $mailable->subscriber->id) {
+            return [
+                'type' => 'mailable',
+                'model' => $mailable->subscriber::class,
+                'id' => $mailable->subscriber->id,
+                'audience' => 'subscriber',
             ];
         }
 

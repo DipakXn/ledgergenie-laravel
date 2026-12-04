@@ -2,9 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Modules\Media\Observers\SyncMediaAssetObserver;
+use App\Policies\UserPolicy;
 use App\Services\TrailingSlashUrlGenerator;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,6 +19,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $publicPath = config('app.public_path');
+
+        if (is_string($publicPath) && $publicPath !== '') {
+            $resolved = realpath($publicPath) ?: $publicPath;
+            $this->app->usePublicPath($resolved);
+        }
+
         $this->app->singleton('url', function ($app) {
             $routes = $app['router']->getRoutes();
 
@@ -37,7 +50,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(User::class, UserPolicy::class);
+
         date_default_timezone_set(config('app.timezone'));
+
+        $publicPath = config('app.public_path');
+
+        if (is_string($publicPath) && $publicPath !== '' && ! is_dir($publicPath)) {
+            Log::warning("PUBLIC_PATH is set but is not a directory: {$publicPath}");
+        }
+
+        Media::observe(SyncMediaAssetObserver::class);
 
         // Keep heavy JS chunks off the preload scanner. Alpine is the one exception:
         // the entry module imports it, so preloading it removes a network round trip.

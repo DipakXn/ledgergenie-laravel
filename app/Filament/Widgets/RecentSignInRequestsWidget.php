@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\Admin\AdminCapabilities;
 use App\Filament\Resources\SignInRequestResource;
 use App\Filament\Support\AdminUi;
 use App\Models\SignInRequest;
@@ -12,6 +13,11 @@ use Filament\Widgets\TableWidget;
 
 class RecentSignInRequestsWidget extends TableWidget
 {
+    public static function canView(): bool
+    {
+        return AdminCapabilities::allows(auth()->user(), 'dashboard.crm_widgets');
+    }
+
     protected static ?int $sort = 4;
 
     protected static bool $isLazy = false;

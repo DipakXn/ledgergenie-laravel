@@ -22,7 +22,7 @@ Checked in the local project before writing this guide:
 | `public/bootstrap-path.php` | **Custom, and committed.** It picks the app folder from the website address: localhost, `stg.ledgergenie.ai`, or `ledgergenie.ai` / `www.ledgergenie.ai`. |
 | `public/htaccess-staging` | A second Apache file in the repo. The deploy script does not rename it and does not copy it over the live `.htaccess`. |
 | `public/build/` | **Committed (9 files, including `manifest.json`). Not ignored.** Keep it that way. The server will not run `npm`. You build on your computer and commit `public/build`. |
-| `public/uploads/` | **Committed, and also where the live site stores media.** The deploy script never copies or deletes this folder. |
+| `public/uploads/` | **Committed for local dev only.** On staging/production, live uploads live under the website folder (below), not under `ledgergenie-*/public/uploads`. The deploy script never copies git `public/uploads` into the app tree. |
 
 Server folders this guide uses:
 
@@ -30,6 +30,8 @@ Server folders this guide uses:
 | --- | --- | --- |
 | Laravel app (code, `.env`, `vendor`) | `/home/ledgergenie/ledgergenie-staging/` | `/home/ledgergenie/ledgergenie-production/` |
 | Website folder (what visitors hit) | `/home/ledgergenie/public_html/stg/` | `/home/ledgergenie/public_html/` |
+| **Live media uploads** (Spatie `media` disk, `MEDIA_ROOT`) | `/home/ledgergenie/public_html/stg/uploads/` | `/home/ledgergenie/public_html/uploads/` |
+| **`PUBLIC_PATH`** in app `.env` (must match website folder) | `/home/ledgergenie/public_html/stg` | `/home/ledgergenie/public_html` |
 | cPanel git checkout | `/home/ledgergenie/repos/laravel-staging/` | `/home/ledgergenie/repos/laravel-production/` |
 | Git branch | `staging` | `main` |
 | Server-only settings | `/home/ledgergenie/deploy-configs/staging/deploy-config.sh` | `/home/ledgergenie/deploy-configs/production/deploy-config.sh` |
@@ -52,15 +54,15 @@ What happens when you click **Deploy HEAD Commit** in cPanel:
 1. cPanel downloads the latest commit into that environment’s repo folder (`/home/ledgergenie/repos/...`).
 2. cPanel reads `.cpanel.yml` from that commit and runs `deploy.sh`.
 3. `deploy.sh` looks at which repo folder it is sitting in, then reads the matching `deploy-config.sh` from `/home/ledgergenie/deploy-configs/`. That settings file is not in git.
-4. The script turns the site off for a minute (visitors see a short maintenance page).
+4. The script activates Laravel maintenance mode with `php artisan down --retry=15`. Visitors receive a 503 "Service Unavailable" page during the deploy, preventing them from seeing errors while files are being replaced.
 5. It saves a backup of the current code.
 6. It copies application code into the app folder, and compiled CSS/JS into the website folder.
 7. It runs Composer so PHP libraries in `vendor` stay in step with `composer.lock`. It does not delete `vendor` first.
 8. It clears Laravel’s cache and rebuilds it.
-9. It turns the site back on.
+9. It runs `php artisan up` from an EXIT trap to bring the site back online after success or a normal deploy failure. A hard kill or a failure of `artisan up` itself can still require manual recovery.
 10. It does **not** change the database. You run migrations yourself, only when a release needs them. See [section 4](#4-database-migrations).
 
-If the script fails halfway, it puts the previous code back and turns the site on again.
+If the script fails halfway and its EXIT trap runs, it puts the previous code back and runs `artisan up`. See [section 3.5](#35-maintenance-mode-during-deploy) for cases that need manual recovery.
 
 You build CSS and JavaScript on your computer (`npm run build`) and commit the `public/build` folder. The shared server does not need Node.js.
 
@@ -115,9 +117,13 @@ deployment:
 
 **What it does:** This is the deploy. It copies code, refreshes PHP libraries, and refreshes caches. It never copies `.env`, `vendor`, uploads, logs, `index.php`, `.htaccess`, or `bootstrap-path.php`.
 
+It resolves `UPLOADS_DIR` from `deploy-config.sh` (default `${PUBLIC_DIR}/uploads`), creates that folder if needed, and after `config:cache` warns when Laravel’s `media` disk root does not match `UPLOADS_DIR` or when `public_html/.../build/manifest.json` exists but `PUBLIC_PATH` is not set (Vite still looks under `ledgergenie-*/public/`). Application code uses `App\Support\Media\MediaStoragePaths` so staging/production write under `public_html` even when `.env` still has `MEDIA_ROOT=public/uploads`. `AppServiceProvider` applies `PUBLIC_PATH` from `.env` so `public_path()` matches the website folder.
+
 Before it changes anything, it checks that the app folder, the website folder, `.env`, and the three public files already exist. If something is missing, it stops and leaves the site as it is.
 
-**Full file:**
+The canonical script is **`deploy.sh` in the project root**. Commit and merge that file on both branches. The long bash block below is a **reference snapshot** and may lag behind the repo; if they differ, use **`deploy.sh` in git** (it includes `UPLOADS_DIR`, website `uploads/` setup, legacy `{APP_DIR}/public/uploads` warnings, and a post–`config:cache` media root check).
+
+**Reference snapshot (may be outdated — prefer repo `deploy.sh`):**
 
 ```bash
 #!/bin/bash
@@ -515,7 +521,7 @@ fi
 log "Code copy finished. Open the site and use the verification checklist."
 ```
 
-There is no line in this script that copies or deletes `.env`, `vendor` as a whole, `public/uploads`, `storage/logs`, `storage/app`, `index.php`, `.htaccess`, or `bootstrap-path.php`.
+There is no line in this script that copies or deletes `.env`, `vendor` as a whole, the website **`UPLOADS_DIR`**, git `public/uploads` into `{APP_DIR}/public/uploads`, `storage/logs`, `storage/app`, `index.php`, `.htaccess`, or `bootstrap-path.php`.
 
 The script does not run migrations. There is no `migrate:fresh`, `migrate:refresh`, `db:wipe`, or `db:seed`.
 
@@ -549,10 +555,14 @@ Do not upload this from Windows if you can avoid it. Create it with cPanel’s f
 # Staging values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-staging"
 #   PUBLIC_DIR="/home/ledgergenie/public_html/stg"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/stg/uploads"   # optional; default ${PUBLIC_DIR}/uploads
 #
 # Production values:
 #   APP_DIR="/home/ledgergenie/ledgergenie-production"
 #   PUBLIC_DIR="/home/ledgergenie/public_html"
+#   UPLOADS_DIR="/home/ledgergenie/public_html/uploads"
+#
+# Match .env on each server: PUBLIC_PATH (same as PUBLIC_DIR), MEDIA_*, APP_ENV (see deploy-config.sh.example).
 #
 # Find PHP and Composer in cPanel Terminal with:
 #   which php
@@ -569,6 +579,7 @@ Do not upload this from Windows if you can avoid it. Create it with cPanel’s f
 
 APP_DIR=""
 PUBLIC_DIR=""
+UPLOADS_DIR=""
 PHP_BIN=""
 COMPOSER_BIN=""
 ```
@@ -578,6 +589,7 @@ COMPOSER_BIN=""
 ```bash
 APP_DIR="/home/ledgergenie/ledgergenie-staging"
 PUBLIC_DIR="/home/ledgergenie/public_html/stg"
+UPLOADS_DIR="/home/ledgergenie/public_html/stg/uploads"
 PHP_BIN="/usr/local/bin/php"
 COMPOSER_BIN="/usr/local/bin/composer"
 ```
@@ -587,9 +599,12 @@ COMPOSER_BIN="/usr/local/bin/composer"
 ```bash
 APP_DIR="/home/ledgergenie/ledgergenie-production"
 PUBLIC_DIR="/home/ledgergenie/public_html"
+UPLOADS_DIR="/home/ledgergenie/public_html/uploads"
 PHP_BIN="/usr/local/bin/php"
 COMPOSER_BIN="/usr/local/bin/composer"
 ```
+
+In each app `.env`, align `PUBLIC_PATH` (same as `PUBLIC_DIR` above), `APP_ENV`, `MEDIA_ROOT`, and `MEDIA_URL` with **PRODUCTION_DEPLOYMENT.md** (Media path configuration).
 
 If Terminal says `which composer` found nothing, install Composer once into the home folder. In cPanel Terminal, using the same PHP 8.2+ binary you put in `PHP_BIN`:
 
@@ -766,7 +781,7 @@ This route is not cached by the deploy script (`route:clear` runs on purpose), s
 - `public/index.php` — the front door that loads `bootstrap-path.php`
 - `public/bootstrap-path.php` — decides which app folder matches the domain
 - `vendor/` — not in git. Composer updates libraries inside the existing folder. The folder is not deleted and replaced.
-- `public/uploads/` — logos, page images, and other media. Git also contains some of these files; the script still does not copy that folder. A new image that exists only in git under `public/uploads` will not appear by itself. Upload it in the admin, or copy that one file with File Manager.
+- **Website uploads folder** (`UPLOADS_DIR`, usually `${PUBLIC_DIR}/uploads`) — logos, page images, and other media served at `MEDIA_URL` (typically `/uploads`). The script does not delete or rsync from git `public/uploads` into `APP_DIR/public/uploads`. Files that exist only in git under `public/uploads` do not appear on the live site until you upload them in admin or copy them into `UPLOADS_DIR` once.
 - `storage/logs/` — old error logs stay
 - `storage/app/` — private uploaded files stay
 
@@ -787,6 +802,53 @@ This route is not cached by the deploy script (`route:clear` runs on purpose), s
 You will merge `staging` into `main` often. If those two files differed, every merge would fight over paths. They do not contain paths. Each server repo folder has a fixed name (`laravel-staging` or `laravel-production`). The script sees that name and loads the matching file under `/home/ledgergenie/deploy-configs/`. Those settings files are not in the merge at all.
 
 Change deploy behaviour in one place (`deploy.sh`), commit it to `staging`, test it, then merge to `main`. Do not keep a “production version” of the script.
+
+---
+
+## 3.5 Maintenance mode during deploy
+
+Before copying files, the script runs this command from the app folder:
+
+```bash
+( cd "$APP_DIR" && "$PHP_BIN" artisan down --retry=15 ) || log "Could not show the maintenance page. Continuing."
+```
+
+Laravel returns **503 Service Unavailable** responses while the site is in maintenance mode, with a `Retry-After: 15` header. If `resources/views/errors/503.blade.php` exists, Laravel uses it for the maintenance page; otherwise, visitors see Laravel's standard page. If the `artisan down` command fails, the script logs that message and continues the deploy.
+
+When the deploy script exits, its EXIT trap runs this command:
+
+```bash
+( cd "$APP_DIR" && "$PHP_BIN" artisan up ) || true
+```
+
+The trap makes a normal deploy exit resilient:
+
+- **Success:** the EXIT trap runs `artisan up` after the deploy finishes.
+- **Failure:** the EXIT trap attempts to restore the previous code, then runs `artisan up`.
+- **Mid-way termination:** if the shell exits in a way that lets its EXIT trap run, the trap attempts recovery and runs `artisan up`. A hard kill such as `SIGKILL` or a server shutdown can bypass the trap.
+- **`artisan up` fails:** the trap still runs, but the command failure is ignored (`|| true`), so it cannot guarantee maintenance mode was cleared. Use the manual recovery command below.
+
+If the site remains in maintenance mode, run the following in cPanel Terminal. Use the matching app folder:
+
+Staging:
+
+```bash
+cd /home/ledgergenie/ledgergenie-staging
+/usr/local/bin/ea-php84 artisan up
+```
+
+Production:
+
+```bash
+cd /home/ledgergenie/ledgergenie-production
+/usr/local/bin/ea-php84 artisan up
+```
+
+Maintenance usually lasts **30–60 seconds**. The time depends mostly on how quickly files copy, Composer installs dependencies, and Laravel refreshes its caches; server load also affects it.
+
+To test it manually, keep the site open in a browser tab, trigger a deploy, and refresh the page while files are being copied. You should see the 503 maintenance page, then be able to reload successfully after the deploy finishes.
+
+To customize that page, add `resources/views/errors/503.blade.php` and commit it like any other view.
 
 ---
 
@@ -877,7 +939,7 @@ Do this once in cPanel File Manager and Git Version Control. Do Staging all the 
    - `/home/ledgergenie/public_html/stg/`
    - `/home/ledgergenie/public_html/`
 2. Confirm each **website** folder already has its own `index.php`, `bootstrap-path.php`, and `.htaccess`. If Staging’s `.htaccess` is missing, copy it once from `public/htaccess-staging` in the project and save it as `/home/ledgergenie/public_html/stg/.htaccess`. Do not copy the production `.htaccess` over staging, or the staging file over production.
-3. Confirm each **app** folder already has its own `.env`. Staging `.env` must point at the staging database and `APP_URL=https://stg.ledgergenie.ai`. Production `.env` must point at the production database and `APP_URL=https://ledgergenie.ai`. Do not reuse one `.env` for both.
+3. Confirm each **app** folder already has its own `.env`. Staging `.env` must point at the staging database and `APP_URL=https://stg.ledgergenie.ai`, and include `PUBLIC_PATH=/home/ledgergenie/public_html/stg`. Production `.env` must point at the production database and `APP_URL=https://ledgergenie.ai`, and include `PUBLIC_PATH=/home/ledgergenie/public_html`. Do not reuse one `.env` for both.
 4. In each app folder, confirm these folders exist (create any that are missing):
    - `storage/app/public`
    - `storage/framework/cache/data`
@@ -966,6 +1028,7 @@ Do this after every Staging deploy and every Production deploy.
 - A sample image from an existing page still loads (uploads were not wiped).
 - Open one CSS or JS file under `/build/` and confirm it is the new release, not a missing-file error.
 - The admin login page loads.
+- If visitors were on the site during the deploy, they saw the standard Laravel maintenance page (503) and were able to reload successfully after the deploy finished.
 - Send a test through one form you changed, or confirm an unchanged form still submits.
 - `storage/logs/laravel.log` in that app folder has no new error from the pages you just opened.
 - `.env` in that app folder still has that site’s database name. Do not paste `.env` into chat or into git.
@@ -973,6 +1036,19 @@ Do this after every Staging deploy and every Production deploy.
 - If you ran migrations, the log or Terminal output lists only the new migrations you expected.
 
 While the deploy is running, a visitor may see a short maintenance page. That should clear as soon as the log says the deploy finished. If the maintenance page stays, use the rollback section’s “turn the site on” command.
+
+### CSS broken after deploy / Vite manifest not found
+
+**Symptoms:** Homepage or admin loads without styles; log may show `Vite manifest not found`; manually copying `build/` into `ledgergenie-*/public` fixes it temporarily.
+
+**Fix:**
+
+1. Confirm `public_html/stg/build/manifest.json` (staging) or `public_html/build/manifest.json` (production) exists after deploy.
+2. Set `PUBLIC_PATH` in that site’s app `.env` to the **same** path as `PUBLIC_DIR` in `deploy-config.sh`.
+3. Run `php artisan config:cache` in the app folder (or deploy again).
+4. `php artisan tinker --execute="echo public_path('build/manifest.json');"` — output must be under `public_html`, not `ledgergenie-*/public`.
+
+See **PRODUCTION_DEPLOYMENT.md** → Issue 1 for the full write-up.
 
 ---
 
@@ -1057,11 +1133,13 @@ In File Manager, delete `/home/ledgergenie/deploy-logs/deploy.lock`, then deploy
 | `public/.htaccess` | `config/` |
 | `public/index.php` | `database/` migration files (the database itself is not changed) |
 | `public/bootstrap-path.php` | `resources/` |
-| `public/uploads/` | `bootstrap/` |
+| `${PUBLIC_DIR}/uploads` (live media; not in the Laravel app tree) | `bootstrap/` |
 | `storage/logs/` | `artisan` |
 | `storage/app/` | `composer.json` and `composer.lock` |
 | Server settings in `/home/ledgergenie/deploy-configs/` | `public/build/` |
 | The git checkouts in `/home/ledgergenie/repos/` (cPanel updates those; the script reads them) | `public/css/`, `public/js/`, `public/fonts/` |
 | | `robots.txt` and favicon files |
+
+The script also runs `php artisan down` before copying and `php artisan up` after. These commands do not modify application files; they only create and remove `storage/framework/down`. Nothing in `storage/framework/` needs to be preserved across deploys.
 
 Caches in `storage/framework` and `bootstrap/cache` are cleared and rebuilt on purpose. That does not remove uploads or logs.

@@ -56,6 +56,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public / Web Document Root Path
+    |--------------------------------------------------------------------------
+    |
+    | On staging and production the Laravel app lives outside public_html while
+    | Apache serves the site from public_html. Set PUBLIC_PATH to that docroot
+    | so public_path(), Vite, Filament, and sitemap use the same folder as
+    | deploy.sh (PUBLIC_DIR). Leave unset locally.
+    |
+    */
+
+    'public_path' => env('PUBLIC_PATH'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

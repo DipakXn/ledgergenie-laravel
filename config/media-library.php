@@ -1,6 +1,6 @@
 <?php
 
-use Spatie\ImageOptimizer\Optimizers\Avifenc;
+use App\Services\ModulePathGenerator;
 use Spatie\ImageOptimizer\Optimizers\Cwebp;
 use Spatie\ImageOptimizer\Optimizers\Gifsicle;
 use Spatie\ImageOptimizer\Optimizers\Jpegoptim;
@@ -15,7 +15,6 @@ use Spatie\MediaLibrary\Conversions\ImageGenerators\Video;
 use Spatie\MediaLibrary\Conversions\ImageGenerators\Webp;
 use Spatie\MediaLibrary\Conversions\Jobs\PerformConversionsJob;
 use Spatie\MediaLibrary\Downloaders\DefaultDownloader;
-use Spatie\MediaLibrary\MediaCollections\FileAdder;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\MediaLibrary\MediaCollections\Models\Observers\MediaObserver;
 use Spatie\MediaLibrary\ResponsiveImages\Jobs\GenerateResponsiveImagesJob;
@@ -23,7 +22,6 @@ use Spatie\MediaLibrary\ResponsiveImages\TinyPlaceholderGenerator\Blurred;
 use Spatie\MediaLibrary\ResponsiveImages\WidthCalculator\FileSizeOptimizedWidthCalculator;
 use Spatie\MediaLibrary\Support\FileNamer\DefaultFileNamer;
 use Spatie\MediaLibrary\Support\FileRemover\DefaultFileRemover;
-use Spatie\MediaLibrary\Support\PathGenerator\DefaultPathGenerator;
 use Spatie\MediaLibrary\Support\UrlGenerator\DefaultUrlGenerator;
 
 return [
@@ -72,7 +70,7 @@ return [
 
     'file_namer' => DefaultFileNamer::class,
 
-    'path_generator' => App\Services\ModulePathGenerator::class,
+    'path_generator' => ModulePathGenerator::class,
 
     'file_remover_class' => DefaultFileRemover::class,
 
@@ -82,7 +80,7 @@ return [
 
     'moves_media_on_update' => false,
 
-    'version_urls' => false,
+    'version_urls' => true,
 
     /*
      * Image optimizers.

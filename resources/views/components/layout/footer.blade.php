@@ -93,7 +93,7 @@
 
             {{-- Product Links --}}
             <div>
-                <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Quick Links</h3>
+                <p class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Quick Links</p>
                 <ul class="space-y-3" role="list">
                     @foreach([
                         ['label' => 'Home',          'route' => 'home'],
@@ -112,9 +112,10 @@
 
             {{-- Company Links --}}
             <div>
-                <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Company</h3>
+                <p class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Company</p>
                 <ul class="space-y-3" role="list">
                     @foreach([
+                        ['label' => 'Blog',                'route' => 'blogs.index'],
                         ['label' => 'Contact Us',          'route' => 'contact'],
                         ['label' => 'Privacy Policy',      'route' => 'privacy'],
                         ['label' => 'Terms & Conditions',  'route' => 'terms'],
@@ -131,7 +132,7 @@
 
             {{-- Contact Info --}}
             <div>
-                <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contact</h3>
+                <p class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contact</p>
                 <ul class="space-y-3" role="list">
                     @if(setting('contact_email'))
                         <li class="flex items-start gap-3">

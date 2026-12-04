@@ -53,4 +53,14 @@ class RobotsTest extends TestCase
         $this->assertStringContainsString('Disallow: /', $response->getContent());
         $this->assertStringNotContainsString('Allow: /', $response->getContent());
     }
+
+    public function test_robots_omits_sitemap_when_directive_disabled(): void
+    {
+        WebsiteSetting::set('sitemap_robots_directive', '0', 'seo');
+
+        $response = $this->get('/robots.txt');
+
+        $response->assertOk();
+        $this->assertStringNotContainsString('Sitemap:', $response->getContent());
+    }
 }

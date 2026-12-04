@@ -2,13 +2,13 @@
 
 namespace App\Filament\Clusters\SmtpSettings\Concerns;
 
+use App\Support\Admin\AdminCapabilities;
+
 trait AuthorizesSmtpAccess
 {
     public static function canAccess(): bool
     {
-        $user = auth()->user();
-
-        return $user !== null && in_array($user->role ?? null, ['super_admin', 'admin'], true);
+        return AdminCapabilities::allows(auth()->user(), 'admin.smtp');
     }
 
     public function getHeading(): string | \Illuminate\Contracts\Support\Htmlable | null

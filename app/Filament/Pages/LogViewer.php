@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Services\LogParserService;
+use App\Support\Admin\AdminCapabilities;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -52,7 +53,7 @@ class LogViewer extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return AdminCapabilities::allows(auth()->user(), 'admin.system_logs');
     }
 
     protected function getHeaderActions(): array

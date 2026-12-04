@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureTrailingSlash
@@ -30,18 +31,23 @@ class EnsureTrailingSlash
         // Strip any leading 'public/' or '/public/' prefixes introduced by cPanel / web server rewrites
         $relative = preg_replace('#^public/#i', '', $cleanPath);
 
+        $isSitemapFile = (bool) preg_match('/^(?:page|post|custom)-sitemap\.xml$/i', $cleanPath)
+            || (bool) preg_match('/^(?:page|post|custom)-sitemap\.xml$/i', $relative);
+
         // System & Admin routes must be completely untouched by trailing slash middleware
         if (
+            $isSitemapFile ||
             $request->is(
                 'admin*',
                 'lg-admin*',
                 'livewire*',
                 'sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
                 'up'
             ) ||
-            \Illuminate\Support\Str::is([
+            Str::is([
                 'admin*',
                 'lg-admin*',
                 'livewire*',
@@ -49,16 +55,20 @@ class EnsureTrailingSlash
                 '*lg-admin*',
                 '*livewire*',
                 'sitemap.xml',
+                '*-sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
                 'up',
             ], $cleanPath) ||
-            \Illuminate\Support\Str::is([
+            Str::is([
                 'admin*',
                 'lg-admin*',
                 'livewire*',
                 'sitemap.xml',
+                '*-sitemap.xml',
                 'robots.txt',
+                'llms.txt',
                 'favicon.ico',
                 'up',
             ], $relative)
@@ -75,7 +85,7 @@ class EnsureTrailingSlash
             'media*',
             'build*',
             'assets*'
-        ) || \Illuminate\Support\Str::is([
+        ) || Str::is([
             'storage*',
             'media*',
             'build*',
@@ -84,7 +94,7 @@ class EnsureTrailingSlash
             '*media*',
             '*build*',
             '*assets*',
-        ], $cleanPath) || \Illuminate\Support\Str::is([
+        ], $cleanPath) || Str::is([
             'storage*',
             'media*',
             'build*',
@@ -95,15 +105,16 @@ class EnsureTrailingSlash
         if ($isMediaOrAsset && str_ends_with($path, '/')) {
             $slashFreePath = rtrim($path, '/');
             $query = parse_url($uri, PHP_URL_QUERY);
-            $targetUrl = $slashFreePath . ($query ? '?' . $query : '');
+            $targetUrl = $slashFreePath.($query ? '?'.$query : '');
 
             return redirect()->to($targetUrl, 301);
         }
 
         // Case 2: Public web page request does not end with a trailing slash -> Redirect (301) to trailing slash URL
-        if (! $isMediaOrAsset && ! str_ends_with($path, '/')) {
+        // Signed URLs are validated without a trailing slash, so they must not be rewritten.
+        if (! $isMediaOrAsset && ! str_ends_with($path, '/') && ! $request->query->has('signature')) {
             $query = parse_url($uri, PHP_URL_QUERY);
-            $targetUrl = $path . '/' . ($query ? '?' . $query : '');
+            $targetUrl = $path.'/'.($query ? '?'.$query : '');
 
             return redirect()->to($targetUrl, 301);
         }

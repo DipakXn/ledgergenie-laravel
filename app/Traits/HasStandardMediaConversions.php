@@ -27,6 +27,10 @@ trait HasStandardMediaConversions
             $extension = strtolower(pathinfo($media->file_name, PATHINFO_EXTENSION));
             $mimeType = strtolower($media->mime_type ?? '');
 
+            if ($mimeType !== '' && ! str_starts_with($mimeType, 'image/')) {
+                return;
+            }
+
             if (
                 $media->collection_name === 'favicon' ||
                 in_array($extension, ['ico', 'svg']) ||

@@ -69,7 +69,7 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 | [Filament](https://filamentphp.com) | `5.0` | Admin panel & resource management |
 | [filament/spatie-laravel-media-library-plugin](https://filamentphp.com/plugins/filament-spatie-media-library) | `^5.0` | Media uploads in Filament forms |
 | [spatie/laravel-medialibrary](https://spatie.be/docs/laravel-medialibrary) | `^11.23` | Media management with conversions |
-| [spatie/laravel-sitemap](https://github.com/spatie/laravel-sitemap) | `^8.0` | Dynamic XML sitemap generation |
+| [spatie/laravel-sitemap](https://github.com/spatie/laravel-sitemap) | `^8.0` | Installed; sitemap output uses custom `SitemapService` (Blade XML) |
 | [leandrocfe/filament-apex-charts](https://github.com/leandrocfe/filament-apex-charts) | `^5.1` | ApexCharts widgets on the dashboard |
 | [giggsey/libphonenumber-for-php](https://github.com/giggsey/libphonenumber-for-php) | `^9.0` | E.164 phone validation |
 | [laravel/tinker](https://github.com/laravel/tinker) | `^2.10.1` | REPL for development |
@@ -92,7 +92,7 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 - **MySQL** — Primary relational database (MariaDB 10.6+ also supported)
 - **Laravel Queues** — Database-backed async jobs (email notifications)
 - **Laravel Cache** — Database-backed cache for settings and dashboard stats
-- **Dedicated media disk** — Spatie Media Library writes to `public/uploads` (configurable via `MEDIA_*` env vars)
+- **Dedicated media disk** — Spatie Media Library + admin Media Library write to the `media` disk (`MEDIA_ROOT` / `MEDIA_URL`). Local: `public/uploads`. Staging/production: `public_html/stg/uploads` and `public_html/uploads` via `App\Support\Media\MediaStoragePaths`.
 - **Google reCAPTCHA v2** — Bot protection on Contact, Enterprise sales, and the legacy Book Demo form (loaded only when a widget is near the viewport)
 - **LedgerGenie public API** — Plan lookup and signup/checkout for Sign In and Free Trial (`us.ledgergenie.ai`)
 - **Cloudflare-compatible** — Visitor geo via `CF-IPCountry` header when present
@@ -114,7 +114,10 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 | Dynamic CMS pages | `/{slug}/` | Catch-all for published Filament CMS pages |
 | Custom 404 | auto | Branded 404 matching the site design |
 | Health check | `/up` | Laravel application health endpoint |
-| Sitemap | `/sitemap.xml` | Dynamic XML sitemap |
+| Sitemap index | `/sitemap.xml` | Dynamic sitemap index |
+| Page sitemap | `/page-sitemap.xml` | Core pages + CMS pages |
+| Post sitemap | `/post-sitemap.xml` | Published blog posts |
+| Custom sitemap | `/custom-sitemap.xml` | Admin-defined URLs |
 
 All marketing pages share `layouts/app.blade.php` with global Header, Mobile Menu, Sign In Modal, Free Trial Modal, Enterprise Sales Modal, Book Demo Modal, Footer, and public-only analytics scripts.
 
@@ -147,10 +150,11 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 
 | Role | Access |
 |---|---|
-| `super_admin` | Full panel access, including System Logs |
-| `admin` | Panel access; System Logs restricted |
+| `super_admin` | Full panel access, Users module (all roles), System Logs |
+| `admin` | CRM, CMS (including Pages), Website Settings, SMTP (Users module is **super admin only**) |
+| `author` | CMS content only: Blog Posts, Categories, Tags, Media Library (no Pages, CRM, Administration, or Users) |
 
-Only users with `super_admin` or `admin` roles can access the Filament panel (`User::canAccessPanel()`).
+Panel access is enforced in `User::canAccessPanel()` (active accounts only). Resource and page authorization uses `config/admin-capabilities.php` and `App\Support\Admin\AdminCapabilities` — navigation hiding is not sufficient on its own.
 
 ### Admin — Cache Maintenance (Website Settings)
 
@@ -258,7 +262,7 @@ Responsive HTML email templates live under `resources/views/emails/` with a shar
 ### Security
 
 - Custom admin path: `/lg-admin`
-- Role-based panel access (`super_admin` / `admin`)
+- Role-based panel access (`super_admin`, `admin`, `author`) via `AdminCapabilities`
 - CSRF protection on web routes
 - Rate limiting on public form endpoints
 - Encrypted cookies middleware on the Filament panel
@@ -267,36 +271,45 @@ Responsive HTML email templates live under `resources/views/emails/` with a shar
 - Trailing-slash enforcement via `EnsureTrailingSlash` for consistent canonical URLs
 - Database-backed sessions (`SESSION_DRIVER=database`; encryption optional via `SESSION_ENCRYPT`)
 
-### Sitemap & Robots
+### Sitemap, Robots & LLMs
 
-`/sitemap.xml` and `/robots.txt` are Laravel routes (`SitemapController`, `RobotsController`), not static files served first. `CrawlerFilesService` resolves content in this order:
+`/sitemap.xml`, `/page-sitemap.xml`, `/post-sitemap.xml`, `/custom-sitemap.xml`, `/robots.txt`, and `/llms.txt` are Laravel routes (`SitemapController`, `RobotsController`, `LlmsController`), not static files served first. `CrawlerFilesService` and `SitemapService` resolve content in this order:
 
-1. Custom text saved in **Website Settings → Robots & Indexing** (`sitemap_xml` / `robots_txt`)
-2. A non-empty file at `public/sitemap.xml` or `public/robots.txt`
+1. Custom text saved in **Website Settings → Sitemap** (advanced `sitemap_xml` override) or **Robots & Indexing** (`robots_txt` / `llms_txt`)
+2. A non-empty file at `public/sitemap.xml`, `public/robots.txt`, or `public/llms.txt`
 3. Generated content
 
-Generated sitemap entries are the core marketing URLs plus published CMS pages that are not `noindex` and are not one of the core template slugs.
+The default dynamic sitemap is a **sitemap index** at `/sitemap.xml` that references per-type urlsets. Configure generation in **Website Settings → Sitemap** (enable/disable, cache TTL, optional `lastmod` / `changefreq` / `priority`, content-type defaults, and custom URLs). Publishing or updating pages and posts invalidates sitemap cache entries.
 
 Generated `robots.txt`:
 
-- Non-production, or `ROBOTS_DISALLOW_ALL=true`: `Disallow: /` for all user agents, plus the sitemap URL
-- Production with disallow-all unset or `false`: allow `/`, disallow `/lg-admin/`, `/livewire/`, and `/sign-in/plans/`
+- Non-production, or `ROBOTS_DISALLOW_ALL=true`: `Disallow: /` for all user agents; optional `Sitemap:` line when enabled in Website Settings
+- Production with disallow-all unset or `false`: allow `/`, disallow `/lg-admin/`, `/livewire/`, and `/sign-in/plans/`; optional `Sitemap:` line when **Add Sitemap directive to robots.txt** is on
 
 The checked-in `public/robots.txt` currently blocks major crawlers and points at the production sitemap. Because a non-empty public file overrides generation, clear that file (or replace it) and leave the Website Settings fields empty when you want the dynamic robots file. Set `robots_default_index=noindex` on staging.
+
+Generated `llms.txt` is Markdown (llms.txt v2.1-style): site name, default meta description, `Base URL`, primary and CMS page links (same indexability rules as the sitemap), blog posts, and links to the sitemap and robots files. It is served even on staging when robots blocks crawlers.
 
 `TrailingSlashUrlGenerator` keeps sitemap, canonical, and redirects consistent.
 
 ### Media Storage
 
-Uploads use a dedicated `media` filesystem disk (not the default `public` disk):
+Uploads use a dedicated `media` filesystem disk (not Laravel’s default `public` disk). Resolution is centralized in `App\Support\Media\MediaStoragePaths` (`config/filesystems.php`).
 
-| Env var | Default | Purpose |
+| Env var | Local default | Staging / production (when unset or legacy `public/uploads`) |
 |---|---|---|
-| `MEDIA_DISK` | `media` | Spatie Media Library disk name |
-| `MEDIA_ROOT` | `public/uploads` | Absolute or project-relative storage root |
-| `MEDIA_URL` | `/uploads` | Public URL prefix |
+| `MEDIA_DISK` | `media` | `media` |
+| `MEDIA_ROOT` | `public/uploads` → `{project}/public/uploads` | `staging` → `/home/ledgergenie/public_html/stg/uploads`; `production` → `/home/ledgergenie/public_html/uploads` |
+| `MEDIA_URL` | `/uploads` | `/uploads` (served from the website document root, not the Laravel app tree) |
 
-`ModulePathGenerator` organizes files by model/collection (e.g. `logos/website`, `pages/{slug}/seo`). Use `php artisan media:migrate-storage` (see `MigrateMediaStorage`) when moving legacy files onto this disk.
+| Path | Role |
+|---|---|
+| `ledgergenie-staging/` / `ledgergenie-production/` | Laravel code, `.env`, `vendor`, `storage/` |
+| `public_html/stg/` or `public_html/` | Visitor-facing `build/`, `index.php`, and **`uploads/`** (live media) |
+
+On staging/production, set **`PUBLIC_PATH`** in `.env` to the same absolute path as the website folder (`PUBLIC_DIR` in `deploy-config.sh`) so `public_path()`, Vite, Filament, and sitemap use that docroot—not `{app}/public`. Uploads stay on **`MEDIA_ROOT`** / `UPLOADS_DIR` under `public_html/*/uploads`.
+
+`ModulePathGenerator` organizes files (`logos/`, `pages/`, `blogs/`, `content-blocks/`, `media-library/`, etc.). Commands: `php artisan media:migrate-storage` (legacy `storage/app/public`), `php artisan media:index-library` (catalog). Deploy: see [doc/DEPLOYMENT-GitHub-GUIDE.md](doc/DEPLOYMENT-GitHub-GUIDE.md) (`UPLOADS_DIR`, `deploy.sh`).
 
 ---
 
@@ -375,7 +388,7 @@ Alternatively, create a user without touching CMS data:
 php artisan make:filament-user
 ```
 
-> After `make:filament-user`, set `role` to `super_admin` or `admin` (the users migration defaults new rows to `admin`). Panel access requires one of those roles.
+> After `make:filament-user`, set `role` to `super_admin`, `admin`, or `author` (defaults to `admin`). Inactive users (`is_active = 0`) cannot access the panel.
 
 **11. Start the development stack**
 ```bash
@@ -461,9 +474,16 @@ These defaults work for Local, Staging, and Production. Laravel 12 migrations in
 ```env
 FILESYSTEM_DISK=local
 MEDIA_DISK=media
+# Local:
 MEDIA_ROOT=public/uploads
+# Staging (recommended explicit):
+# MEDIA_ROOT=/home/ledgergenie/public_html/stg/uploads
+# Production (recommended explicit):
+# MEDIA_ROOT=/home/ledgergenie/public_html/uploads
 MEDIA_URL=/uploads
 ```
+
+On staging/production, set `APP_ENV` to `staging` or `production` so relative `MEDIA_ROOT=public/uploads` is remapped to the correct `public_html` folder. Match `UPLOADS_DIR` in server `deploy-config.sh` (see **DEPLOYMENT-GitHub-GUIDE.md**).
 
 For S3-backed media, configure `AWS_*` and point the media disk / `MEDIA_DISK` accordingly.
 
@@ -658,13 +678,15 @@ ledgergenie-laravel/
 ├── database/migrations/                # Users, cache, jobs, leads, pages, media, visits,
 │                                       # settings, SMTP, email logs, maintenance audit
 ├── doc/
-│   ├── PRODUCTION_DEPLOYMENT.md        # cPanel production & staging guide
+│   ├── DEPLOYMENT-GitHub-GUIDE.md      # cPanel git deploy (deploy.sh, UPLOADS_DIR)
+│   ├── PRODUCTION_DEPLOYMENT.md        # Server layout, .env, media paths, troubleshooting
 │   └── Laravel_Cron_Jobs.md            # Server commands, cron, queues
 ├── public/
-│   ├── bootstrap-path.php              # Local / staging / production base path
+│   ├── bootstrap-path.php              # Local / staging / production Laravel base path
 │   ├── fonts/inter/                    # Self-hosted Inter variable font
-│   ├── uploads/                        # Media disk root (gitignored contents)
-│   └── robots.txt                      # Optional override; see Sitemap & Robots
+│   ├── uploads/                        # Local media disk root only; live staging/prod use public_html/*/uploads
+│   ├── robots.txt                      # Optional override; see Sitemap, Robots & LLMs
+│   └── llms.txt                        # Optional override; see Sitemap, Robots & LLMs
 ├── resources/views/
 │   ├── components/                     # layout, ui, home, pricing, why-us, contact
 │   ├── emails/
@@ -711,7 +733,7 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 | Website Settings | General, SEO defaults, Open Graph, robots & custom crawler files, analytics IDs, branding, Calendly meeting URL and API token; **Clear Cache** / **Clear Compiled Views** |
 | SMTP Settings | Dynamic SMTP, notification recipients, test send, email logs |
 | System Logs | Searchable log viewer (super admin only) |
-| Users | Name, email, password, role (`super_admin` / `admin`) |
+| Users | Name, email, password, role (`super_admin` / `admin` / `author`), active toggle |
 
 ---
 
@@ -886,11 +908,21 @@ Polymorphic contracts in `app/Modules/Common/Contracts/` are intended for shared
 ## Deployment
 
 > [!IMPORTANT]
-> For full **cPanel** production and staging steps (folder layout, `.env`, database, permissions, cron, queues, troubleshooting, and checklists), see **[doc/PRODUCTION_DEPLOYMENT.md](doc/PRODUCTION_DEPLOYMENT.md)**. Server commands and cron examples are in **[doc/Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md)**.
+> **Git deploy:** **[doc/DEPLOYMENT-GitHub-GUIDE.md](doc/DEPLOYMENT-GitHub-GUIDE.md)** (`deploy.sh`, `deploy-config.sh`, `UPLOADS_DIR`, media path checks).  
+> **Server setup:** **[doc/PRODUCTION_DEPLOYMENT.md](doc/PRODUCTION_DEPLOYMENT.md)** (folder layout, `.env`, `MEDIA_ROOT`, permissions, cron, queues).  
+> **Cron / CLI:** **[doc/Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md)**.
 
 ### Multi-environment path bootstrap
 
-`public/bootstrap-path.php` resolves the Laravel base path from `HTTP_HOST` for local, `stg.ledgergenie.ai`, and `ledgergenie.ai` / `www.ledgergenie.ai`. Update that file if server absolute paths change.
+`public/bootstrap-path.php` (copied into each website folder on the server) resolves the Laravel **application** path from `HTTP_HOST`:
+
+| Host | App folder |
+|---|---|
+| Local | Project root |
+| `stg.ledgergenie.ai` | `/home/ledgergenie/ledgergenie-staging` |
+| `ledgergenie.ai` / `www.ledgergenie.ai` | `/home/ledgergenie/ledgergenie-production` |
+
+**Media** paths are separate: `MediaStoragePaths` maps uploads to `public_html/stg/uploads` or `public_html/uploads`, not `ledgergenie-*/public/uploads`.
 
 ### Quick production commands
 
@@ -906,7 +938,7 @@ php artisan storage:link
 php artisan queue:work database --sleep=3 --tries=3
 ```
 
-Set `APP_ENV=production` and `APP_DEBUG=false` in `.env`.
+Set `APP_ENV=production`, `APP_DEBUG=false`, and production `MEDIA_ROOT=/home/ledgergenie/public_html/uploads` in `.env` (see **Media & Filesystem** above). `storage:link` is for Laravel’s `public` disk, not Spatie’s `media` disk.
 
 ### Queue worker (Supervisor example)
 

@@ -1,0 +1,363 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Enums\UserRole;
+use App\Filament\Concerns\AuthorizesAdminModule;
+use App\Filament\Forms\ArticleContentBuilder;
+use App\Filament\Forms\SlugFields;
+use App\Filament\Forms\MediaLibraryPicker;
+use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
+use App\Filament\Resources\ArticleResource\Pages\EditArticle;
+use App\Filament\Resources\ArticleResource\Pages\ListArticles;
+use App\Filament\Support\SeoSpatieMediaUpload;
+use App\Modules\Blog\Models\Article;
+use App\Modules\Common\TaxonomyType;
+use App\Support\BlogTemplates;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Unique;
+
+class ArticleResource extends Resource
+{
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'cms.articles';
+
+    protected static ?string $model = Article::class;
+
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-newspaper';
+
+    protected static ?string $navigationLabel = 'Blog Posts';
+
+    protected static ?string $modelLabel = 'blog post';
+
+    protected static ?string $pluralModelLabel = 'blog posts';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'CMS';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'slug'];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with(['author', 'categories']);
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Tabs::make('Blog Post')
+                    ->columnSpanFull()
+                    ->tabs([
+                        Tab::make('General')
+                            ->icon('heroicon-o-document-text')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        SlugFields::configureSourceField(
+                                            TextInput::make('title')
+                                                ->required()
+                                                ->maxLength(255),
+                                        ),
+
+                                        ...SlugFields::schema(
+                                            publicUrlLabel: fn (Get $get): string => SlugFields::articlePublicUrlLabel($get),
+                                        ),
+
+                                        Select::make('template')
+                                            ->label('Template')
+                                            ->options(fn (): array => BlogTemplates::postOptions())
+                                            ->default(BlogTemplates::DEFAULT_POST)
+                                            ->required()
+                                            ->searchable()
+                                            ->native(false)
+                                            ->live()
+                                            ->helperText(function (Get $get): string {
+                                                $description = BlogTemplates::descriptionFor($get('template'));
+                                                $suffix = $description ? " {$description}" : '';
+
+                                                return 'Frontend layout lives in this Blade template, shared by posts that select it.'.$suffix.' Add templates in config/blog-templates.php and resources/views/blogs/.';
+                                            }),
+
+                                        Textarea::make('excerpt')
+                                            ->maxLength(500)
+                                            ->rows(3)
+                                            ->columnSpanFull()
+                                            ->helperText('Short summary for the listing card and the meta description when no SEO override is set.'),
+
+                                        ArticleContentBuilder::section(),
+
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('featured_image')
+                                                ->label('Featured Image')
+                                                ->collection('featured_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Shown on the listing card and at the top of the post.'),
+                                        ),
+
+                                        Select::make('author_id')
+                                            ->label('Author')
+                                            ->relationship(
+                                                name: 'author',
+                                                titleAttribute: 'name',
+                                                modifyQueryUsing: fn (Builder $query): Builder => $query->whereIn('role', UserRole::values()),
+                                            )
+                                            ->searchable()
+                                            ->preload()
+                                            ->default(fn (): ?int => auth()->id()),
+
+                                        TextInput::make('author_name')
+                                            ->label('Author name')
+                                            ->maxLength(255)
+                                            ->helperText('Optional public byline. Leave empty to use the selected author’s name.'),
+
+                                        Select::make('categories')
+                                            ->relationship('categories', 'name')
+                                            ->multiple()
+                                            ->preload()
+                                            ->searchable()
+                                            ->createOptionForm(SlugFields::taxonomyCreateOptionSchema())
+                                            ->columnSpanFull(),
+
+                                        Select::make('tags')
+                                            ->relationship('tags', 'name')
+                                            ->multiple()
+                                            ->preload()
+                                            ->searchable()
+                                            ->createOptionForm(SlugFields::taxonomyCreateOptionSchema())
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+
+                        Tab::make('Publishing')
+                            ->icon('heroicon-o-arrow-path')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        Select::make('status')
+                                            ->options([
+                                                'draft' => 'Draft',
+                                                'published' => 'Published',
+                                                'scheduled' => 'Scheduled',
+                                            ])
+                                            ->required()
+                                            ->live()
+                                            ->default('draft'),
+
+                                        DateTimePicker::make('published_at')
+                                            ->label('Publish Date & Time')
+                                            ->required(fn (Get $get): bool => $get('status') === 'scheduled')
+                                            ->disabled(fn (Get $get): bool => $get('status') === 'draft')
+                                            ->dehydrated(fn ($state): bool => filled($state))
+                                            ->helperText('For scheduled status, select when this post should go live.'),
+                                    ]),
+                            ]),
+
+                        Tab::make('SEO & Metadata (Overrides)')
+                            ->icon('heroicon-o-globe-alt')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('meta_title')
+                                            ->label('Meta Title (Override)')
+                                            ->maxLength(255)
+                                            ->placeholder('Inherits from the post title')
+                                            ->helperText('Also used for og:title and twitter:title. Leave empty to use the post title.'),
+
+                                        Select::make('robots_meta')
+                                            ->label('Robots Meta (Override)')
+                                            ->options([
+                                                'index, follow' => 'Index, Follow',
+                                                'noindex, nofollow' => 'No Index, No Follow',
+                                                'index, nofollow' => 'Index, No Follow',
+                                                'noindex, follow' => 'No Index, Follow',
+                                            ])
+                                            ->default('index, follow')
+                                            ->helperText('Index/follow override. Global max-snippet, max-image-preview, and max-video-preview from Website Settings are always appended.'),
+
+                                        TextInput::make('canonical_url')
+                                            ->label('Canonical URL (Override)')
+                                            ->url()
+                                            ->maxLength(255)
+                                            ->placeholder('Defaults to this post URL')
+                                            ->columnSpanFull()
+                                            ->helperText('Specify only if the canonical URL differs from /blog/{slug}/. Also used as og:url.'),
+
+                                        Textarea::make('meta_description')
+                                            ->label('Meta Description (Override)')
+                                            ->maxLength(500)
+                                            ->rows(3)
+                                            ->placeholder('Inherits the excerpt')
+                                            ->columnSpanFull()
+                                            ->helperText('Also used for og:description and twitter:description. Leave empty to use the excerpt.'),
+
+                                        SeoSpatieMediaUpload::apply(
+                                            SpatieMediaLibraryFileUpload::make('og_image')
+                                                ->label('Open Graph (Social Share) Image Override')
+                                                ->collection('og_image')
+                                                ->hintAction(MediaLibraryPicker::forCollection('og_image'))
+                                                ->image()
+                                                ->responsiveImages()
+                                                ->imageEditor()
+                                                ->downloadable()
+                                                ->openable()
+                                                ->columnSpanFull()
+                                                ->helperText('Custom social share image. Falls back to the featured image, then the global OG image.'),
+                                        ),
+
+                                        Textarea::make('schema_markup')
+                                            ->label('Custom JSON-LD Schema / Script Markup')
+                                            ->placeholder('<script type="application/ld+json">...</script>')
+                                            ->rows(5)
+                                            ->columnSpanFull()
+                                            ->helperText('Optional override. Leave empty to generate BlogPosting schema automatically. Appended alongside the global Organization schema.'),
+                                    ]),
+                            ]),
+                    ]),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                static::featuredImageColumn(),
+
+                TextColumn::make('title')
+                    ->searchable(['title', 'slug', 'excerpt'])
+                    ->sortable(),
+
+                TextColumn::make('slug')
+                    ->searchable()
+                    ->sortable()
+                    ->badge()
+                    ->color('gray'),
+
+                TextColumn::make('author.name')
+                    ->label('Author')
+                    ->formatStateUsing(fn (?string $state, Article $record): string => $record->byline())
+                    ->searchable(),
+
+                TextColumn::make('status')
+                    ->badge()
+                    ->colors([
+                        'danger' => 'draft',
+                        'warning' => 'scheduled',
+                        'success' => 'published',
+                    ])
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
+                    ->sortable(),
+
+                TextColumn::make('published_at')
+                    ->label('Published At')
+                    ->dateTime()
+                    ->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->options([
+                        'draft' => 'Draft',
+                        'published' => 'Published',
+                        'scheduled' => 'Scheduled',
+                    ]),
+                SelectFilter::make('categories')
+                    ->label('Category')
+                    ->relationship('categories', 'name'),
+                SelectFilter::make('author')
+                    ->label('Author')
+                    ->relationship('author', 'name', fn (Builder $query): Builder => $query->whereIn('role', UserRole::values())),
+            ])
+            ->recordActions([
+                EditAction::make(),
+                static::viewAction(),
+                static::previewAction(),
+                DeleteAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListArticles::route('/'),
+            'create' => CreateArticle::route('/create'),
+            'edit' => EditArticle::route('/{record}/edit'),
+        ];
+    }
+
+    public static function viewAction(): Action
+    {
+        return Action::make('viewPublic')
+            ->label('View')
+            ->icon('heroicon-o-arrow-top-right-on-square')
+            ->visible(fn (Article $record): bool => $record->isPublished())
+            ->url(fn (Article $record): string => $record->publicUrl(), shouldOpenInNewTab: true);
+    }
+
+    public static function previewAction(): Action
+    {
+        return Action::make('preview')
+            ->label('Preview')
+            ->icon('heroicon-o-eye')
+            ->visible(fn (Article $record): bool => ! $record->isPublished())
+            ->url(fn (Article $record): string => $record->previewUrl(), shouldOpenInNewTab: true);
+    }
+
+    protected static function featuredImageColumn(): SpatieMediaLibraryImageColumn
+    {
+        $column = SpatieMediaLibraryImageColumn::make('featured_image')
+            ->label('Thumbnail')
+            ->collection('featured_image')
+            ->circular();
+
+        if (Article::mediaConversionsEnabled()) {
+            $column->conversion('thumbnail');
+        }
+
+        return $column;
+    }
+}

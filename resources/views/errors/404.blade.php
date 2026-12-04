@@ -1,5 +1,13 @@
 @extends('layouts.app')
 
+@php
+    $errorSeoOverrides = [
+        'title' => 'Page Not Found | LedgerGenie',
+        'description' => 'Oops! The page you requested could not be found. Return to LedgerGenie homepage or contact our support team.',
+        'robots' => 'noindex, follow',
+    ];
+@endphp
+
 @section('title', 'Page Not Found | LedgerGenie')
 @section('description', 'Oops! The page you requested could not be found. Return to LedgerGenie homepage or contact our support team.')
 

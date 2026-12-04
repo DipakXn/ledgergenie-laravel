@@ -16,7 +16,29 @@ class SitemapController extends Controller
      */
     public function index(): Response
     {
-        return response($this->crawlerFiles->sitemap(), 200, [
+        $content = $this->crawlerFiles->sitemap();
+
+        if ($content === null) {
+            abort(404);
+        }
+
+        return response($content, 200, [
+            'Content-Type' => 'application/xml; charset=utf-8',
+        ]);
+    }
+
+    /**
+     * Serve per-type sitemaps (page-sitemap.xml, post-sitemap.xml, custom-sitemap.xml).
+     */
+    public function segment(string $type): Response
+    {
+        $content = $this->crawlerFiles->sitemapSegment($type);
+
+        if ($content === null) {
+            abort(404);
+        }
+
+        return response($content, 200, [
             'Content-Type' => 'application/xml; charset=utf-8',
         ]);
     }

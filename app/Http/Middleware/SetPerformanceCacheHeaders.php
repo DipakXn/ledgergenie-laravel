@@ -23,8 +23,15 @@ class SetPerformanceCacheHeaders
             $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
             $response->headers->set('Vary', 'Accept-Encoding');
         } else {
-            // For public Blade page responses
-            if ($request->isMethod('GET') && !str_starts_with($path, 'admin') && !str_starts_with($path, 'lg-admin')) {
+            // Public Blade pages. Signed blog previews must not be stored by a shared cache.
+            if ($request->routeIs('blog.preview')) {
+                $response->headers->set('Cache-Control', 'private, no-store');
+                $response->headers->set('Pragma', 'no-cache');
+
+                return $response;
+            }
+
+            if ($request->isMethod('GET') && ! str_starts_with($path, 'admin') && ! str_starts_with($path, 'lg-admin')) {
                 $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=86400, must-revalidate');
                 $response->headers->set('Vary', 'Accept-Encoding, Cookie');
             }
