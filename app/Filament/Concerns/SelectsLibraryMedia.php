@@ -2,16 +2,13 @@
 
 namespace App\Filament\Concerns;
 
+use App\Filament\Support\LibraryFieldState;
 use App\Modules\Media\Models\MediaAsset;
 use App\Modules\Media\Services\MediaCatalog;
 use App\Support\Content\ContentBlocks;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Contracts\HasSchemas;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Livewire\Attributes\On;
-use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 trait SelectsLibraryMedia
@@ -48,7 +45,6 @@ trait SelectsLibraryMedia
         }
 
         $this->stageLibraryFileForNewRecord($collection, $asset);
-        unset($this->pendingLibrary[$collection]);
         $this->closeLibraryModal();
         Notification::make()->title('Image selected from the library.')->success()->send();
     }
@@ -82,8 +78,16 @@ trait SelectsLibraryMedia
             return;
         }
 
-        foreach ($this->pendingLibrary as $collection => $assetId) {
-            app(MediaCatalog::class)->copyOnto($record, (string) $collection, (int) $assetId);
+        foreach (['featured_image', 'og_image'] as $collection) {
+            foreach ($this->libraryFieldState($collection) as $value) {
+                $assetId = LibraryFieldState::assetId($value);
+
+                if ($assetId === null) {
+                    continue;
+                }
+
+                app(MediaCatalog::class)->copyOnto($record, $collection, $assetId);
+            }
         }
 
         $this->pendingLibrary = [];
@@ -91,8 +95,23 @@ trait SelectsLibraryMedia
 
     protected function stageLibraryFileForNewRecord(string $collection, MediaAsset $asset): void
     {
-        $upload = $this->temporaryUploadFromAsset($asset);
-        $this->syncFileUploadField($collection, [$upload->getFilename() => $upload]);
+        $assetId = (int) $asset->getKey();
+        $this->pendingLibrary[$collection] = $assetId;
+        $this->syncFileUploadField($collection, LibraryFieldState::state($assetId));
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    protected function libraryFieldState(string $collection): array
+    {
+        $state = $this->uploadFieldComponent($collection)?->getRawState();
+
+        if (! is_array($state)) {
+            $state = data_get($this->data ?? [], $collection, []);
+        }
+
+        return is_array($state) ? $state : [];
     }
 
     protected function syncSpatieCollectionField(string $collection, Media $media): void
@@ -136,27 +155,6 @@ trait SelectsLibraryMedia
         }
 
         return $this->form->getComponentByStatePath($relativeStatePath, withHidden: true);
-    }
-
-    protected function temporaryUploadFromAsset(MediaAsset $asset): TemporaryUploadedFile
-    {
-        $source = Storage::disk($asset->disk);
-        $contents = $source->get($asset->path);
-
-        $livewireDisk = FileUploadConfiguration::disk();
-        $directory = trim(FileUploadConfiguration::directory(), '/');
-        $extension = pathinfo($asset->file_name, PATHINFO_EXTENSION);
-        $basename = Str::uuid()->toString();
-
-        if ($extension !== '') {
-            $basename .= '.'.$extension;
-        }
-
-        $relativePath = $directory === '' ? $basename : $directory.'/'.$basename;
-
-        Storage::disk($livewireDisk)->put($relativePath, $contents);
-
-        return TemporaryUploadedFile::createFromLivewire($relativePath);
     }
 
     private function closeLibraryModal(): void

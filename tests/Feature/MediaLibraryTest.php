@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\ManageWebsiteSettings;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
+use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Livewire\MediaLibraryBrowser;
 use App\Models\Page;
 use App\Models\User;
@@ -15,6 +16,7 @@ use App\Modules\Media\Support\MediaUploadValidator;
 use App\Support\Content\ContentBlocks;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -319,6 +321,97 @@ class MediaLibraryTest extends TestCase
         $this->assertTrue($article->fresh()->hasMedia('featured_image'));
         $this->assertSame($mediaUuid, $article->fresh()->getFirstMedia('featured_image')?->uuid);
         Storage::disk($asset->disk)->assertExists($asset->path);
+
+        $field = $component->instance()->form->getComponentByStatePath('featured_image', withHidden: true);
+        $preview = $field?->getUploadedFiles();
+
+        $this->assertNotSame('', $preview[$mediaUuid]['url'] ?? '');
+        $this->assertSame('image/png', $preview[$mediaUuid]['type'] ?? null);
+    }
+
+    public function test_new_page_previews_a_library_image_and_saves_a_real_filename(): void
+    {
+        $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lg-library-page-'.uniqid();
+        File::makeDirectory($root.'/resources/views/pages', 0777, true);
+        File::makeDirectory($root.'/resources/css/pages', 0777, true);
+
+        config([
+            'cms.scaffold.pages.views' => $root.'/resources/views/pages',
+            'cms.scaffold.pages.css' => $root.'/resources/css/pages',
+            'cms.scaffold.require_built_assets' => false,
+        ]);
+
+        try {
+            $asset = app(MediaCatalog::class)->store($this->image('hero.png'), null, $this->admin->id);
+            $token = 'library:'.$asset->id;
+
+            $component = Livewire::actingAs($this->admin)
+                ->test(CreatePage::class)
+                ->fillForm([
+                    'title' => 'Library Preview',
+                    'slug' => 'library-preview',
+                    'status' => 'draft',
+                ], 'form')
+                ->call('chooseLibraryFile', $asset->id, 'featured_image')
+                ->assertSet('data.featured_image', [$token => $token]);
+
+            $field = $component->instance()->form->getComponentByStatePath('featured_image', withHidden: true);
+            $preview = $field?->getUploadedFiles();
+
+            $this->assertNotSame('', $preview[$token]['url'] ?? '');
+            $this->assertSame('image/png', $preview[$token]['type'] ?? null);
+            $this->assertSame($asset->original_name, $preview[$token]['name'] ?? null);
+
+            $component->call('create')->assertHasNoFormErrors();
+
+            $page = Page::query()->where('slug', 'library-preview')->first();
+            $this->assertNotNull($page);
+
+            $media = $page->getFirstMedia('featured_image');
+            $this->assertNotNull($media);
+            $this->assertSame('hero', $media->name);
+            $this->assertTrue(mb_check_encoding((string) $media->name, 'UTF-8'));
+            $this->assertSame($asset->file_name, $media->file_name);
+            Storage::disk($asset->disk)->assertExists($asset->path);
+        } finally {
+            File::deleteDirectory($root);
+        }
+    }
+
+    public function test_clearing_a_library_selection_does_not_attach_it_on_create(): void
+    {
+        $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lg-library-page-'.uniqid();
+        File::makeDirectory($root.'/resources/views/pages', 0777, true);
+        File::makeDirectory($root.'/resources/css/pages', 0777, true);
+
+        config([
+            'cms.scaffold.pages.views' => $root.'/resources/views/pages',
+            'cms.scaffold.pages.css' => $root.'/resources/css/pages',
+            'cms.scaffold.require_built_assets' => false,
+        ]);
+
+        try {
+            $asset = app(MediaCatalog::class)->store($this->image('hero.png'), null, $this->admin->id);
+
+            Livewire::actingAs($this->admin)
+                ->test(CreatePage::class)
+                ->fillForm([
+                    'title' => 'Library Cleared',
+                    'slug' => 'library-cleared',
+                    'status' => 'draft',
+                ], 'form')
+                ->call('chooseLibraryFile', $asset->id, 'featured_image')
+                ->set('data.featured_image', [])
+                ->call('create')
+                ->assertHasNoFormErrors();
+
+            $page = Page::query()->where('slug', 'library-cleared')->first();
+            $this->assertNotNull($page);
+            $this->assertFalse($page->hasMedia('featured_image'));
+            Storage::disk($asset->disk)->assertExists($asset->path);
+        } finally {
+            File::deleteDirectory($root);
+        }
     }
 
     public function test_website_settings_can_reuse_a_library_file_without_removing_it(): void

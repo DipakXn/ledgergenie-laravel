@@ -6,9 +6,7 @@ use App\Filament\Concerns\SelectsLibraryMedia;
 use App\Filament\Resources\PageResource;
 use App\Models\Page;
 use App\Services\Cms\Scaffold\PageAssetScaffolder;
-use App\Services\Cms\Scaffold\ScaffoldResult;
 use App\Services\Cms\Scaffold\ViewAssetScaffolder;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -21,8 +19,6 @@ class CreatePage extends CreateRecord
     use SelectsLibraryMedia;
 
     protected static string $resource = PageResource::class;
-
-    protected ?ScaffoldResult $scaffoldResult = null;
 
     protected function handleRecordCreation(array $data): Model
     {
@@ -52,8 +48,6 @@ class CreatePage extends CreateRecord
                 $record->template = $key;
                 $record->save();
 
-                $this->scaffoldResult = $result;
-
                 return $record;
             });
         } catch (ValidationException $exception) {
@@ -74,21 +68,9 @@ class CreatePage extends CreateRecord
         }
     }
 
-    protected function getCreatedNotification(): ?Notification
+    protected function getCreatedNotificationTitle(): ?string
     {
-        $result = $this->scaffoldResult;
-        $body = 'Customize the Blade and CSS files, restart npm run dev or run npm run build, then publish.';
-
-        if ($result !== null) {
-            $body = 'Blade ('.$result->bladeState().'): '.$result->displayBlade()."\n"
-                .'CSS ('.$result->cssState().'): '.$result->displayCss()."\n"
-                .$body;
-        }
-
-        return Notification::make()
-            ->success()
-            ->title('Page created')
-            ->body($body);
+        return 'Page created';
     }
 
     protected function afterCreate(): void
