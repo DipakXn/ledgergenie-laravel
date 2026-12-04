@@ -176,7 +176,7 @@ class BookDemoRequestResource extends Resource
                         'Business' => 'Business',
                     ]),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 ViewAction::make(),
                 Action::make('mark_read')
                     ->label('Mark as Read')
@@ -184,7 +184,7 @@ class BookDemoRequestResource extends Resource
                     ->color('success')
                     ->hidden(fn (BookDemoRequest $record) => $record->is_read)
                     ->action(fn (BookDemoRequest $record) => $record->markAsRead()),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('mark_all_read')

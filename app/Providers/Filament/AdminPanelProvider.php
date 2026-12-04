@@ -14,6 +14,7 @@ use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Tables\Table;
 use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -32,6 +33,16 @@ use App\Filament\Widgets\MonthlyConversionsChart;
 
 class AdminPanelProvider extends PanelProvider
 {
+    public function boot(): void
+    {
+        Table::configureUsing(function (Table $table): void {
+            $table
+                ->extraAttributes(['class' => 'lg-ta-card-layout'], merge: true)
+                ->recordActionsColumnLabel('Actions')
+                ->recordActionsAlignment('end');
+        });
+    }
+
     public function panel(Panel $panel): Panel
     {
         return $panel

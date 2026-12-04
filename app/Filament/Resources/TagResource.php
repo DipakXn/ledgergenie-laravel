@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AuthorizesAdminModule;
+use App\Filament\Support\AdminUi;
 use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\TagResource\Pages\CreateTag;
 use App\Filament\Resources\TagResource\Pages\EditTag;
@@ -95,10 +96,10 @@ class TagResource extends Resource
                     ->counts('articles')
                     ->label('Posts'),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

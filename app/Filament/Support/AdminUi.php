@@ -2,6 +2,11 @@
 
 namespace App\Filament\Support;
 
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Support\Enums\IconPosition;
+use Filament\Support\Enums\Size;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Support\HtmlString;
 
@@ -66,5 +71,28 @@ class AdminUi
             ->badge()
             ->formatStateUsing(fn ($state): string => $state ? 'Read' : 'Unread')
             ->color(fn ($state): string => $state ? 'success' : 'warning');
+    }
+
+    /**
+     * @param  array<Action>  $actions
+     * @return array<ActionGroup>
+     */
+    public static function recordActions(array $actions): array
+    {
+        if ($actions === []) {
+            return [];
+        }
+
+        return [
+            ActionGroup::make($actions)
+                ->label('Actions')
+                ->icon(Heroicon::EllipsisVertical)
+                ->iconPosition(IconPosition::Before)
+                ->button()
+                ->outlined()
+                ->color('gray')
+                ->size(Size::Small)
+                ->extraAttributes(['class' => 'lg-ta-record-actions']),
+        ];
     }
 }

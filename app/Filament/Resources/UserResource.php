@@ -183,10 +183,10 @@ class UserResource extends Resource
                 SelectFilter::make('role')
                     ->options(UserRole::options()),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

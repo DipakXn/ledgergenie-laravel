@@ -145,7 +145,7 @@ class ContactLeadResource extends Resource
                     ->query(fn ($query) => $query->where('is_read', false))
                     ->toggle(),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 ViewAction::make(),
                 Action::make('mark_read')
                     ->label('Mark as Read')
@@ -153,7 +153,7 @@ class ContactLeadResource extends Resource
                     ->color('success')
                     ->hidden(fn (ContactLead $record) => $record->is_read)
                     ->action(fn (ContactLead $record) => $record->markAsRead()),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('mark_all_read')

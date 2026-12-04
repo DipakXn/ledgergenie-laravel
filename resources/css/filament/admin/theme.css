@@ -740,6 +740,106 @@ button[role="switch"][aria-checked="true"] {
 }
 
 /* ==========================================================================
+   Card-style table rows + Actions column (lg-ta-card-layout)
+   ========================================================================== */
+
+.fi-ta.lg-ta-card-layout .fi-ta-ctn {
+    overflow: visible !important;
+}
+
+.fi-ta.lg-ta-card-layout .fi-ta-table {
+    border-collapse: separate !important;
+    border-spacing: 0 0.35rem !important;
+}
+
+.fi-ta.lg-ta-card-layout .fi-ta-header-cell,
+.fi-ta.lg-ta-card-layout .fi-ta-actions-header-cell,
+.fi-ta.lg-ta-card-layout .fi-ta-empty-header-cell {
+    background-color: transparent !important;
+    border-bottom: none !important;
+    text-transform: none !important;
+    letter-spacing: -0.01em !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    color: var(--lg-text-main) !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.75rem !important;
+}
+
+.dark .fi-ta.lg-ta-card-layout .fi-ta-header-cell,
+.dark .fi-ta.lg-ta-card-layout .fi-ta-actions-header-cell,
+.dark .fi-ta.lg-ta-card-layout .fi-ta-empty-header-cell {
+    background-color: transparent !important;
+    color: var(--lg-text-main) !important;
+}
+
+.fi-ta.lg-ta-card-layout .fi-ta-header-cell.fi-align-end {
+    text-align: right !important;
+}
+
+.fi-ta.lg-ta-card-layout tbody tr.fi-ta-row:hover {
+    background-color: transparent !important;
+}
+
+.fi-ta.lg-ta-card-layout tbody tr.fi-ta-row.fi-striped .fi-ta-cell {
+    background-color: var(--lg-bg-surface) !important;
+}
+
+.fi-ta.lg-ta-card-layout tbody tr.fi-ta-row .fi-ta-cell {
+    background-color: var(--lg-bg-surface) !important;
+    border-top: 1px solid var(--lg-border-medium) !important;
+    border-bottom: 1px solid var(--lg-border-medium) !important;
+    border-bottom-width: 1px !important;
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
+    transition: background-color 150ms ease, border-color 150ms ease !important;
+}
+
+.fi-ta.lg-ta-card-layout tbody tr.fi-ta-row:hover .fi-ta-cell {
+    background-color: var(--lg-bg-hover) !important;
+}
+
+.fi-ta.lg-ta-card-layout tbody tr.fi-ta-row .fi-ta-cell:first-child {
+    border-left: 1px solid var(--lg-border-medium) !important;
+    border-top-left-radius: 1rem !important;
+    border-bottom-left-radius: 1rem !important;
+}
+
+.fi-ta.lg-ta-card-layout tbody tr.fi-ta-row .fi-ta-cell:last-child {
+    border-right: 1px solid var(--lg-border-medium) !important;
+    border-top-right-radius: 1rem !important;
+    border-bottom-right-radius: 1rem !important;
+}
+
+.fi-ta.lg-ta-card-layout .fi-ta-actions {
+    display: flex !important;
+    justify-content: flex-end !important;
+    width: 100% !important;
+}
+
+.fi-ta.lg-ta-card-layout .lg-ta-record-actions.fi-ac-btn-group {
+    min-height: 1.85rem !important;
+    padding-inline: 0.75rem 0.65rem !important;
+    gap: 0.4rem !important;
+    border-radius: 0.5rem !important;
+    border: 1px solid var(--lg-border-medium) !important;
+    background-color: var(--lg-bg-surface) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    color: var(--lg-text-main) !important;
+}
+
+.fi-ta.lg-ta-card-layout .lg-ta-record-actions.fi-ac-btn-group:hover {
+    background-color: var(--lg-bg-hover) !important;
+    border-color: var(--lg-border-medium) !important;
+}
+
+.fi-ta.lg-ta-card-layout .lg-ta-record-actions.fi-ac-btn-group .fi-icon {
+    color: var(--lg-text-muted) !important;
+}
+
+/* ==========================================================================
    Badges, Alerts & Notifications
    ========================================================================== */
 

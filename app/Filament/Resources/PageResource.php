@@ -8,6 +8,7 @@ use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages\ListPages;
+use App\Filament\Support\AdminUi;
 use App\Filament\Support\SeoSpatieMediaUpload;
 use App\Models\Page;
 use App\Support\PageAssetStatus;
@@ -344,10 +345,10 @@ class PageResource extends Resource
                 SelectFilter::make('template')
                     ->options(fn () => PageTemplates::options()),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 EditAction::make(),
                 DeleteAction::make(),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

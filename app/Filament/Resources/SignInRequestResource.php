@@ -163,7 +163,7 @@ class SignInRequestResource extends Resource
                         'Business' => 'Business',
                     ]),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 ViewAction::make(),
                 Action::make('mark_read')
                     ->label('Mark as Read')
@@ -171,7 +171,7 @@ class SignInRequestResource extends Resource
                     ->color('success')
                     ->hidden(fn (SignInRequest $record) => $record->is_read)
                     ->action(fn (SignInRequest $record) => $record->markAsRead()),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     BulkAction::make('mark_all_read')

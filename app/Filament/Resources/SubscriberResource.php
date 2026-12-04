@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AuthorizesAdminModule;
+use App\Filament\Support\AdminUi;
 use App\Filament\Resources\SubscriberResource\Pages\ListSubscribers;
 use App\Filament\Resources\SubscriberResource\Pages\ViewSubscriber;
 use App\Modules\Newsletter\Models\Subscriber;
@@ -118,10 +119,10 @@ class SubscriberResource extends Resource
                         '0' => 'Inactive',
                     ]),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 ViewAction::make(),
                 DeleteAction::make(),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
