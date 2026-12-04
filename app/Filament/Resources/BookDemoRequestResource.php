@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Resources\BookDemoRequestResource\Pages\ListBookDemoRequests;
 use App\Filament\Resources\BookDemoRequestResource\Pages\ViewBookDemoRequest;
 use App\Filament\Support\AdminUi;
@@ -24,6 +25,10 @@ use Throwable;
 
 class BookDemoRequestResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'crm.book_demo_requests';
+
     protected static ?string $model = BookDemoRequest::class;
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';

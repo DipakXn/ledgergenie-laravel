@@ -9,6 +9,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\HtmlString;
 use App\Filament\Concerns\SelectsLibraryMedia;
+use App\Support\Admin\AdminCapabilities;
 use App\Filament\Forms\MediaLibraryPicker;
 use App\Models\MaintenanceActionLog;
 use App\Models\WebsiteSetting;
@@ -54,11 +55,14 @@ class ManageWebsiteSettings extends Page
 
     public array $data = [];
 
+    public static function canAccess(): bool
+    {
+        return AdminCapabilities::allows(auth()->user(), 'admin.website_settings');
+    }
+
     public static function canPerformMaintenanceActions(): bool
     {
-        $user = auth()->user();
-
-        return $user !== null && in_array($user->role ?? null, ['super_admin', 'admin'], true);
+        return AdminCapabilities::allows(auth()->user(), 'admin.website_settings_maintenance');
     }
 
     public static function canClearApplicationCache(): bool

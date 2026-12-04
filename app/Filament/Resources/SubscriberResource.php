@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Resources\SubscriberResource\Pages\ListSubscribers;
 use App\Filament\Resources\SubscriberResource\Pages\ViewSubscriber;
 use App\Modules\Newsletter\Models\Subscriber;
@@ -19,6 +20,10 @@ use Filament\Tables\Table;
 
 class SubscriberResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'crm.subscribers';
+
     protected static ?string $model = Subscriber::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-envelope-open';

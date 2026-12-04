@@ -2,12 +2,18 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\Admin\AdminCapabilities;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
 
 class Dashboard extends BaseDashboard
 {
+    public static function canAccess(): bool
+    {
+        return AdminCapabilities::allows(auth()->user(), 'dashboard.view');
+    }
+
     protected static ?string $navigationLabel = 'Dashboard';
 
     protected static ?string $title = 'Dashboard';

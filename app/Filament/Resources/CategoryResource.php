@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\CategoryResource\Pages\CreateCategory;
 use App\Filament\Resources\CategoryResource\Pages\EditCategory;
@@ -26,6 +27,10 @@ use Illuminate\Validation\Rules\Unique;
 
 class CategoryResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'cms.categories';
+
     protected static ?string $model = Category::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-folder';

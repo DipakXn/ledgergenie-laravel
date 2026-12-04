@@ -673,7 +673,7 @@ class ArticleContentBuilder
             return false;
         }
 
-        if (in_array($user->role, ['super_admin', 'admin'], true)) {
+        if ($user->isSuperAdmin() || $user->isAdmin()) {
             return true;
         }
 

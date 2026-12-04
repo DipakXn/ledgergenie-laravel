@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Forms\MediaLibraryPicker;
 use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
@@ -34,6 +35,10 @@ use Illuminate\Support\Str;
 
 class PageResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'cms.pages';
+
     protected static ?string $model = Page::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';

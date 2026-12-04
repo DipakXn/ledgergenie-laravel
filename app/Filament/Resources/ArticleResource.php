@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\UserRole;
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Forms\ArticleContentBuilder;
 use App\Filament\Forms\SlugFields;
 use App\Filament\Forms\MediaLibraryPicker;
@@ -39,6 +41,10 @@ use Illuminate\Validation\Rules\Unique;
 
 class ArticleResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'cms.articles';
+
     protected static ?string $model = Article::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-newspaper';
@@ -129,7 +135,7 @@ class ArticleResource extends Resource
                                             ->relationship(
                                                 name: 'author',
                                                 titleAttribute: 'name',
-                                                modifyQueryUsing: fn (Builder $query): Builder => $query->whereIn('role', ['admin', 'super_admin']),
+                                                modifyQueryUsing: fn (Builder $query): Builder => $query->whereIn('role', UserRole::values()),
                                             )
                                             ->searchable()
                                             ->preload()
@@ -294,7 +300,7 @@ class ArticleResource extends Resource
                     ->relationship('categories', 'name'),
                 SelectFilter::make('author')
                     ->label('Author')
-                    ->relationship('author', 'name', fn (Builder $query): Builder => $query->whereIn('role', ['admin', 'super_admin'])),
+                    ->relationship('author', 'name', fn (Builder $query): Builder => $query->whereIn('role', UserRole::values())),
             ])
             ->recordActions([
                 EditAction::make(),

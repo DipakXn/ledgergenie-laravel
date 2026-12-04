@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Forms\SlugFields;
 use App\Filament\Resources\TagResource\Pages\CreateTag;
 use App\Filament\Resources\TagResource\Pages\EditTag;
@@ -25,6 +26,10 @@ use Illuminate\Validation\Rules\Unique;
 
 class TagResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'cms.tags';
+
     protected static ?string $model = Tag::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';

@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
+use App\Support\Admin\AdminCapabilities;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -24,6 +27,7 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
         'role',
+        'is_active',
     ];
 
     /**
@@ -46,6 +50,8 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password'          => 'hashed',
+            'role'              => UserRole::class,
+            'is_active'         => 'boolean',
         ];
     }
 
@@ -54,7 +60,13 @@ class User extends Authenticatable implements FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return in_array($this->role, ['super_admin', 'admin']);
+        return $this->isActive()
+            && AdminCapabilities::allows($this, 'panel.access');
+    }
+
+    public function isActive(): bool
+    {
+        return (bool) ($this->is_active ?? true);
     }
 
     /**
@@ -62,6 +74,29 @@ class User extends Authenticatable implements FilamentUser
      */
     public function isSuperAdmin(): bool
     {
-        return $this->role === 'super_admin';
+        return $this->role === UserRole::SuperAdmin;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    public function isAuthor(): bool
+    {
+        return $this->role === UserRole::Author;
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeVisibleTo(Builder $query, User $actor): Builder
+    {
+        if (AdminCapabilities::allows($actor, 'admin.users.manage_super_admin')) {
+            return $query;
+        }
+
+        return $query->where('role', '!=', UserRole::SuperAdmin->value);
     }
 }

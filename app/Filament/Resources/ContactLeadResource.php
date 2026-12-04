@@ -13,6 +13,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteBulkAction;
+use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Resources\ContactLeadResource\Pages\ListContactLeads;
 use App\Filament\Resources\ContactLeadResource\Pages\ViewContactLead;
 use App\Filament\Support\AdminUi;
@@ -24,6 +25,10 @@ use Filament\Tables\Table;
 
 class ContactLeadResource extends Resource
 {
+    use AuthorizesAdminModule;
+
+    protected static string $adminAbility = 'crm.contact_leads';
+
     protected static ?string $model = ContactLead::class;
 
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-envelope';

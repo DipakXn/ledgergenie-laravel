@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\Admin\AdminCapabilities;
 use App\Modules\Media\Models\MediaFolder;
 use App\Modules\Media\Services\MediaCatalog;
 use Filament\Actions\Action;
@@ -33,7 +34,7 @@ class MediaLibrary extends Page
 
     public static function canAccess(): bool
     {
-        return in_array(auth()->user()?->role, ['admin', 'super_admin'], true);
+        return AdminCapabilities::allows(auth()->user(), 'cms.media_library');
     }
 
     protected function getHeaderActions(): array

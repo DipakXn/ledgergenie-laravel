@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\Admin\AdminCapabilities;
 use App\Filament\Support\ChartTheme;
 use App\Models\BookDemoRequest;
 use App\Models\ContactLead;
@@ -12,6 +13,11 @@ use Leandrocfe\FilamentApexCharts\Widgets\ApexChartWidget;
 
 class MonthlyConversionsChart extends ApexChartWidget
 {
+    public static function canView(): bool
+    {
+        return AdminCapabilities::allows(auth()->user(), 'dashboard.crm_widgets');
+    }
+
     /**
      * Chart ID
      */

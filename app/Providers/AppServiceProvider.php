@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Modules\Media\Observers\SyncMediaAssetObserver;
+use App\Policies\UserPolicy;
 use App\Services\TrailingSlashUrlGenerator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -47,6 +50,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(User::class, UserPolicy::class);
+
         date_default_timezone_set(config('app.timezone'));
 
         $publicPath = config('app.public_path');

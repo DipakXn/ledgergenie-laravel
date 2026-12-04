@@ -150,10 +150,11 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 
 | Role | Access |
 |---|---|
-| `super_admin` | Full panel access, including System Logs |
-| `admin` | Panel access; System Logs restricted |
+| `super_admin` | Full panel access, Users module (all roles), System Logs |
+| `admin` | CRM, CMS (including Pages), Website Settings, SMTP (Users module is **super admin only**) |
+| `author` | CMS content only: Blog Posts, Categories, Tags, Media Library (no Pages, CRM, Administration, or Users) |
 
-Only users with `super_admin` or `admin` roles can access the Filament panel (`User::canAccessPanel()`).
+Panel access is enforced in `User::canAccessPanel()` (active accounts only). Resource and page authorization uses `config/admin-capabilities.php` and `App\Support\Admin\AdminCapabilities` — navigation hiding is not sufficient on its own.
 
 ### Admin — Cache Maintenance (Website Settings)
 
@@ -261,7 +262,7 @@ Responsive HTML email templates live under `resources/views/emails/` with a shar
 ### Security
 
 - Custom admin path: `/lg-admin`
-- Role-based panel access (`super_admin` / `admin`)
+- Role-based panel access (`super_admin`, `admin`, `author`) via `AdminCapabilities`
 - CSRF protection on web routes
 - Rate limiting on public form endpoints
 - Encrypted cookies middleware on the Filament panel
@@ -387,7 +388,7 @@ Alternatively, create a user without touching CMS data:
 php artisan make:filament-user
 ```
 
-> After `make:filament-user`, set `role` to `super_admin` or `admin` (the users migration defaults new rows to `admin`). Panel access requires one of those roles.
+> After `make:filament-user`, set `role` to `super_admin`, `admin`, or `author` (defaults to `admin`). Inactive users (`is_active = 0`) cannot access the panel.
 
 **11. Start the development stack**
 ```bash
@@ -732,7 +733,7 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 | Website Settings | General, SEO defaults, Open Graph, robots & custom crawler files, analytics IDs, branding, Calendly meeting URL and API token; **Clear Cache** / **Clear Compiled Views** |
 | SMTP Settings | Dynamic SMTP, notification recipients, test send, email logs |
 | System Logs | Searchable log viewer (super admin only) |
-| Users | Name, email, password, role (`super_admin` / `admin`) |
+| Users | Name, email, password, role (`super_admin` / `admin` / `author`), active toggle |
 
 ---
 

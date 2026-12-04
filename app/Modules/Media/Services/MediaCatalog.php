@@ -42,9 +42,7 @@ class MediaCatalog
 
     public function assertCanManage(): void
     {
-        $role = auth()->user()?->role;
-
-        if (! in_array($role, ['admin', 'super_admin'], true)) {
+        if (! \App\Support\Admin\AdminCapabilities::allows(auth()->user(), 'cms.media_library')) {
             throw new HttpException(403, 'You do not have permission to manage the media library.');
         }
     }
