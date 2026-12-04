@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Filament\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Resources\UserResource\Pages\EditUser;
+use App\Mail\UserTemporaryPasswordMail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -31,8 +33,8 @@ class AdminUserManagementTest extends TestCase
                 'name' => 'Content Author',
                 'email' => 'author@example.com',
                 'role' => UserRole::Author->value,
-                'password' => 'Str0ngPass!',
-                'password_confirmation' => 'Str0ngPass!',
+                'password' => 'Str0ngPass!12',
+                'password_confirmation' => 'Str0ngPass!12',
                 'is_active' => true,
             ], 'form')
             ->call('create')
@@ -41,7 +43,7 @@ class AdminUserManagementTest extends TestCase
         $user = User::query()->where('email', 'author@example.com')->first();
 
         $this->assertNotNull($user);
-        $this->assertTrue(Hash::check('Str0ngPass!', $user->password));
+        $this->assertTrue(Hash::check('Str0ngPass!12', $user->password));
         $this->assertSame(UserRole::Author, $user->role);
     }
 
@@ -90,5 +92,98 @@ class AdminUserManagementTest extends TestCase
         $this->actingAs($admin)
             ->get('/lg-admin/users/'.$target->getKey().'/edit')
             ->assertForbidden();
+    }
+
+    public function test_edit_user_page_renders_account_and_password_sections(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+        $target = User::factory()->author()->create();
+
+        Livewire::actingAs($superAdmin)
+            ->test(EditUser::class, ['record' => $target->getRouteKey()])
+            ->assertSuccessful()
+            ->assertSee('Edit User')
+            ->assertSee('Account')
+            ->assertSee('Password')
+            ->assertSee('Save changes')
+            ->assertSee('Email password reset');
+    }
+
+    public function test_super_admin_cannot_change_their_own_role_on_save(): void
+    {
+        User::factory()->superAdmin()->create();
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        Livewire::actingAs($superAdmin)
+            ->test(EditUser::class, ['record' => $superAdmin->getRouteKey()])
+            ->fillForm([
+                'role' => UserRole::Admin->value,
+            ], 'form')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $superAdmin->refresh();
+
+        $this->assertSame(UserRole::SuperAdmin, $superAdmin->role);
+    }
+
+    public function test_super_admin_cannot_deactivate_themselves(): void
+    {
+        User::factory()->superAdmin()->create();
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        Livewire::actingAs($superAdmin)
+            ->test(EditUser::class, ['record' => $superAdmin->getRouteKey()])
+            ->fillForm([
+                'is_active' => false,
+            ], 'form')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $superAdmin->refresh();
+
+        $this->assertTrue($superAdmin->isActive());
+    }
+
+    public function test_sole_active_super_admin_cannot_be_demoted_via_save(): void
+    {
+        $soleActive = User::factory()->superAdmin()->create();
+
+        Livewire::actingAs($soleActive)
+            ->test(EditUser::class, ['record' => $soleActive->getRouteKey()])
+            ->fillForm([
+                'role' => UserRole::Admin->value,
+            ], 'form')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $soleActive->refresh();
+
+        $this->assertSame(UserRole::SuperAdmin, $soleActive->role);
+    }
+
+    public function test_email_password_reset_sends_mail_and_updates_password(): void
+    {
+        Mail::fake();
+
+        $actor = User::factory()->superAdmin()->create();
+        $target = User::factory()->author()->create([
+            'email' => 'author-reset@example.com',
+            'password' => 'OldPassw0rd!12',
+        ]);
+        $previousHash = $target->password;
+
+        Livewire::actingAs($actor)
+            ->test(EditUser::class, ['record' => $target->getRouteKey()])
+            ->callAction('emailPasswordReset')
+            ->assertNotified();
+
+        Mail::assertSent(UserTemporaryPasswordMail::class, function (UserTemporaryPasswordMail $mail) use ($target): bool {
+            return $mail->hasTo($target->email);
+        });
+
+        $target->refresh();
+
+        $this->assertNotSame($previousHash, $target->password);
     }
 }
