@@ -68,10 +68,14 @@ class PageTemplateTest extends TestCase
 
     public function test_unknown_template_returns_404(): void
     {
-        Page::create([
+        $page = Page::create([
             'title' => 'Broken Template Page',
             'slug' => 'broken-template',
             'template' => 'missing-template',
+            'status' => 'draft',
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('pages')->where('id', $page->id)->update([
             'status' => 'published',
             'published_at' => now(),
         ]);

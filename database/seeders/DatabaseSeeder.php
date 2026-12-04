@@ -194,6 +194,7 @@ class DatabaseSeeder extends Seeder
                 ['slug' => $pageData['slug']],
                 [
                     'title' => $pageData['title'],
+                    'slug_is_locked' => true,
                     'template' => $pageData['template'] ?? null,
                     'status' => $pageData['status'],
                     'meta_title' => $pageData['meta_title'],

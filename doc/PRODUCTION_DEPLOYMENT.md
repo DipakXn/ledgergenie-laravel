@@ -268,6 +268,26 @@ npm run build
 ```
 *Verify that `public/build/manifest.json` and compiled assets in `public/build/assets/` are created successfully.*
 
+### Generated page Blade and CSS
+
+Creating a page in **CMS → Pages** writes two source files on the machine where the admin is saved:
+
+- `resources/views/pages/{template}.blade.php`
+- `resources/css/pages/{template}.css`
+
+The template key is the slug from the moment the page was created. Later slug changes do not rename those files. Deleting the page does not delete them.
+
+Home, Pricing, Why Us, Contact, Privacy, and Terms do not get these files. They stay on `resources/css/app.css`.
+
+Before a new page is published on staging or production:
+
+1. Commit both generated files. Do not gitignore `resources/views/pages` or `resources/css/pages`.
+2. Run `npm run build` again so `public/build/manifest.json` contains `resources/css/pages/{template}.css`.
+3. Deploy the Blade file, the CSS file, and `public/build`.
+4. Clear compiled views if view cache is enabled.
+
+`npm run dev` reads the CSS directory when it starts. Restart it after a new CSS file appears. `vite.config.js` does not need a new entry. A new page whose CSS file exists but is missing from the manifest will fail in the browser, and the CMS blocks publishing that page on production and staging until the build is deployed.
+
 ### 2. Install Production PHP Dependencies
 ```bash
 # Install PHP packages without development tools

@@ -52,9 +52,11 @@
             $cssKeys[] = $routeName;
         }
 
+        $pageAssets = app(\App\Services\Cms\Scaffold\PageAssetScaffolder::class);
+
         foreach (array_unique($cssKeys) as $cssKey) {
-            $pageCss = "resources/css/pages/{$cssKey}.css";
-            if (is_file(base_path($pageCss))) {
+            $pageCss = $pageAssets->viteInputForKey($cssKey);
+            if (is_string($pageCss)) {
                 $viteAssets[] = $pageCss;
             }
         }

@@ -121,7 +121,7 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 
 All marketing pages share `layouts/app.blade.php` with global Header, Mobile Menu, Sign In Modal, Free Trial Modal, Enterprise Sales Modal, Book Demo Modal, Footer, and public-only analytics scripts.
 
-> **Hybrid page resolution:** Core routes are registered in `routes/web.php`. `PageController` loads the matching published `Page` record. `PageTemplates` renders the Blade view selected on that record (`config/page-templates.php`). Marketing copy lives in the view, not in the database. If no template is stored, the previous slug-to-view mapping is used. Unknown published slugs fall through the `/{slug}/` catch-all and 404 when no view exists.
+> **Hybrid page resolution:** Core routes are registered in `routes/web.php`. `PageController` loads the matching published `Page` record. `PageTemplates` renders the Blade view for that record. The six marketing pages use `config/page-templates.php` and `resources/css/app.css`. A page created in the CMS stores its slug as the template key once, then renders `resources/views/pages/{template}.blade.php` and can load `resources/css/pages/{template}.css`. If no template is stored, the previous slug-to-view mapping is used. Unknown published slugs fall through the `/{slug}/` catch-all and 404 when no view exists.
 
 ### Lead Capture Popups
 
@@ -181,12 +181,37 @@ Two **separate** header actions on **Administration → Website Settings**. Each
 
 `PageResource` provides:
 
-- **General** — Title, auto-slug from title, **template** (Home, Pricing, Why Us, Contact, Privacy, Terms), status (`draft` / `published` / `scheduled`), `published_at`
+- **General** — Title, auto-slug from title, read-only template key, Blade and CSS file status, draft / published / scheduled
 - **SEO** — Meta title/description, canonical URL, robots meta, Open Graph image (Spatie Media Library), JSON-LD schema
-- **Media** — Featured image upload
+- **Media** — Featured image for SEO, social sharing, and listings. It is not the in-page hero
 - **Published scope** — Includes `status = published` and `status = scheduled` where `published_at <= now()`
 
-Templates are registered in `config/page-templates.php` and rendered by `App\Support\PageTemplates`. To add one: create `resources/views/pages/{name}.blade.php`, register it in that config, then select it on the Page in Filament. Frontend copy stays in Blade.
+**New page workflow**
+
+1. Create the page in **CMS → Pages**. The first save writes `resources/views/pages/{template}.blade.php` and `resources/css/pages/{template}.css`. The template key is the slug at that moment.
+2. Customize those files in Cursor. The starter Blade extends `layouts.app` and prints the page title. The starter CSS is a comment. Global styles still come from `resources/css/app.css`.
+3. Restart `npm run dev` so Vite picks up the new CSS file, or run `npm run build` before deploy.
+4. Publish the page. A new page cannot be published until both files exist. On production and staging it also needs the CSS entry in `public/build/manifest.json`.
+
+**Template and slug**
+
+The template key is the file name. The slug is the public URL. They start as the same value and then stay independent. Renaming a draft slug does not rename or regenerate the files. Published and scheduled slugs stay locked until the page is set back to draft.
+
+Deleting a page does not delete its Blade or CSS files. Pages are not soft-deleted, so there is no restore step. A later page that gets the same template key reuses the files and does not overwrite them.
+
+**Existing marketing pages**
+
+Home, Pricing, Why Us, Contact, Privacy, and Terms keep their current Blade files and template keys (`home`, `pricing`, `why-us`, `contact`, `privacy`, `terms`). They do not get a generated page CSS file. They keep using `resources/css/app.css`. The admin shows CSS as **Missing** for those pages, with a note that the global stylesheet is enough. Saving or publishing them does not require a page CSS file.
+
+**Missing files**
+
+If the Blade file for a new page is missing, the public URL 404s and **View on site** is disabled. Put the file back at the original template path, or leave the page as a draft. Do not rename the files when the slug changes.
+
+**Deployment**
+
+Commit the generated Blade and CSS files with the app. Run `npm run build` after a new CSS file is added and deploy `public/build`. Blade is read by PHP. Clear compiled views on deploy when view cache is enabled. Creating a page on the server needs the PHP user to be able to write `resources/views/pages` and `resources/css/pages`. The intended path is to create the page locally, edit the files, build, and deploy.
+
+Slugs may contain only lowercase letters, numbers, and hyphens. `/` remains the homepage slug. New pages cannot use slugs reserved for existing templates, marketing URLs, or system routes such as `blog`, `contact`, or `lg-admin`. An existing page can keep its current slug.
 
 ### CMS — SEO System
 
@@ -725,7 +750,7 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 ### CMS Group
 | Resource | Features |
 |---|---|
-| Pages | Title, slug, template, draft/published/scheduled, SEO tab, featured image |
+| Pages | Title, slug, template key, Blade/CSS file status, draft/published/scheduled, SEO tab, featured image |
 
 ### Administration Group
 | Page | Description |

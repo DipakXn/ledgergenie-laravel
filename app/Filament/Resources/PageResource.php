@@ -10,12 +10,14 @@ use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages\ListPages;
 use App\Filament\Support\SeoSpatieMediaUpload;
 use App\Models\Page;
+use App\Support\PageAssetStatus;
 use App\Support\PageTemplates;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
@@ -25,12 +27,12 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class PageResource extends Resource
@@ -74,60 +76,94 @@ class PageResource extends Resource
                                                 ->required()
                                                 ->maxLength(255),
                                             allowHomeSlug: true,
-                                            afterAutoSlug: function (?string $source, Set $set, Get $get): void {
-                                                if (filled($get('template'))) {
-                                                    return;
-                                                }
-
-                                                $key = PageTemplates::keyForSlug(Str::slug((string) $source));
-                                                if ($key) {
-                                                    $set('template', $key);
-                                                }
-                                            },
                                         ),
 
                                         ...SlugFields::schema(
                                             allowHomeSlug: true,
                                             publicUrlLabel: fn (Get $get): string => SlugFields::pagePublicUrlLabel($get),
                                             slugInputExtra: function (TextInput $field): void {
-                                                $field->rule(function (): \Closure {
-                                                    return function (string $attribute, mixed $value, \Closure $fail): void {
+                                                $field->rule(function (?Page $record): \Closure {
+                                                    return function (string $attribute, mixed $value, \Closure $fail) use ($record): void {
                                                         $slug = trim((string) $value);
 
                                                         if ($slug === '/' || $slug === 'home') {
                                                             return;
                                                         }
 
-                                                        if (in_array(Str::slug($slug), config('slugs.reserved', []), true)) {
+                                                        $normalized = Str::slug($slug);
+
+                                                        if (in_array($normalized, config('slugs.reserved', []), true)) {
                                                             $fail('The slug is reserved for the blog.');
+
+                                                            return;
+                                                        }
+
+                                                        if ($record !== null && (string) $record->slug === $normalized) {
+                                                            return;
+                                                        }
+
+                                                        if (in_array($normalized, PageTemplates::reservedNewSlugs(), true)) {
+                                                            $fail('The slug is reserved.');
                                                         }
                                                     };
                                                 });
                                             },
-                                            onSlugBlur: function (mixed $state, Set $set, Get $get): void {
-                                                if (filled($get('template'))) {
-                                                    return;
-                                                }
-
-                                                $key = PageTemplates::keyForSlug((string) $state);
-                                                if ($key) {
-                                                    $set('template', $key);
-                                                }
-                                            },
                                         ),
 
-                                        Select::make('template')
+                                        Placeholder::make('template_preview')
                                             ->label('Template')
-                                            ->options(fn () => PageTemplates::options())
-                                            ->required()
-                                            ->searchable()
-                                            ->native(false)
-                                            ->live()
-                                            ->helperText(function (Get $get): string {
-                                                $description = PageTemplates::descriptionFor($get('template'));
-                                                $suffix = $description ? " {$description}" : '';
+                                            ->visible(fn (?Page $record): bool => $record?->exists !== true)
+                                            ->content(function (Get $get): string {
+                                                $slug = trim((string) $get('slug'));
 
-                                                return 'Frontend content lives in this Blade template, not in the database.'.$suffix.' Add new templates in config/page-templates.php and resources/views/pages/.';
+                                                if ($slug === '') {
+                                                    return 'Set from the slug when you save. It stays the same if the slug is renamed later.';
+                                                }
+
+                                                if ($slug === '/' || $slug === 'home') {
+                                                    return 'home';
+                                                }
+
+                                                $key = Str::slug($slug);
+
+                                                return $key !== ''
+                                                    ? $key
+                                                    : 'Set from the slug when you save. It stays the same if the slug is renamed later.';
+                                            }),
+
+                                        Placeholder::make('template_key')
+                                            ->label('Template')
+                                            ->visible(fn (?Page $record): bool => (bool) $record?->exists)
+                                            ->content(fn (?Page $record): string => filled($record?->template) ? (string) $record->template : '—'),
+
+                                        Placeholder::make('blade_file')
+                                            ->label('Blade file')
+                                            ->visible(fn (?Page $record): bool => (bool) $record?->exists)
+                                            ->content(function (?Page $record): HtmlString {
+                                                $status = PageAssetStatus::for($record);
+                                                $label = $status->label($status->bladeAvailable);
+                                                $note = $status->bladeAvailable
+                                                    ? ''
+                                                    : '<br>The Blade file is missing. This page cannot be viewed or published until the file exists.';
+
+                                                return new HtmlString(e($label).$note);
+                                            }),
+
+                                        Placeholder::make('css_file')
+                                            ->label('CSS file')
+                                            ->visible(fn (?Page $record): bool => (bool) $record?->exists)
+                                            ->content(function (?Page $record): HtmlString {
+                                                $status = PageAssetStatus::for($record);
+                                                $label = $status->label($status->cssAvailable);
+                                                $note = '';
+
+                                                if ($record !== null && PageTemplates::isRegistryKey($record->template) && ! $status->cssAvailable) {
+                                                    $note = '<br>This page uses the global stylesheet (resources/css/app.css). A separate page CSS file is optional.';
+                                                } elseif ($record !== null && filled($record->template) && ! PageTemplates::isRegistryKey($record->template) && ! $status->cssAvailable) {
+                                                    $note = '<br>The CSS file is missing. Publish stays unavailable until the file exists and assets are built.';
+                                                }
+
+                                                return new HtmlString(e($label).$note);
                                             }),
 
                                         SeoSpatieMediaUpload::apply(
@@ -141,7 +177,7 @@ class PageResource extends Resource
                                                 ->downloadable()
                                                 ->openable()
                                                 ->columnSpanFull()
-                                                ->helperText('Upload a high-quality featured image for this page.'),
+                                                ->helperText('Used for SEO, social sharing, and listings. It is not inserted as the in-page hero. The hero is written in the Blade file.'),
                                         ),
                                     ]),
                             ]),
@@ -265,6 +301,18 @@ class PageResource extends Resource
                         return PageTemplates::options()[$state] ?? Str::headline($state);
                     })
                     ->sortable(),
+
+                TextColumn::make('blade_file')
+                    ->label('Blade')
+                    ->badge()
+                    ->getStateUsing(fn (Page $record): string => PageAssetStatus::for($record)->label(PageAssetStatus::for($record)->bladeAvailable))
+                    ->color(fn (string $state): string => $state === 'Available' ? 'success' : 'danger'),
+
+                TextColumn::make('css_file')
+                    ->label('CSS')
+                    ->badge()
+                    ->getStateUsing(fn (Page $record): string => PageAssetStatus::for($record)->label(PageAssetStatus::for($record)->cssAvailable))
+                    ->color(fn (string $state): string => $state === 'Available' ? 'success' : 'danger'),
 
                 TextColumn::make('status')
                     ->badge()

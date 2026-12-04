@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Concerns\HasAutoSlug;
 use App\Modules\Common\Contracts\PublishableInterface;
+use App\Services\Cms\Scaffold\PageAssetScaffolder;
+use App\Support\PageTemplates;
 use App\Support\Slug\SlugGenerator;
 use App\Services\Seo\Contracts\SeoableInterface;
 use App\Services\Seo\Traits\HasSeo;
@@ -46,6 +48,11 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
         'published_at' => 'datetime',
         'slug_is_locked' => 'boolean',
     ];
+
+    /**
+     * Set while the create flow saves the row before its files exist.
+     */
+    public bool $deferPublishAssetCheck = false;
 
     /**
      * Register Spatie Media collections for Page.
@@ -108,7 +115,20 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
             if ($page->status === 'published' && empty($page->published_at)) {
                 $page->published_at = now();
             }
+
+            $page->assertPublishableAssets();
         });
+    }
+
+    public function publicUrl(): string
+    {
+        $slug = (string) ($this->slug ?? '');
+
+        if ($slug === '' || $slug === '/') {
+            return url('/');
+        }
+
+        return url('/'.$slug.'/');
     }
 
     protected function slugEmptyFallback(): string
@@ -143,6 +163,13 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
     {
         $slugInput = trim((string) ($this->slug ?? ''));
 
+        if ($this->slugContainsUnsafePath($slugInput)) {
+            throw ValidationException::withMessages([
+                'slug' => 'The slug may contain only lowercase letters, numbers, and hyphens.',
+                'data.slug' => 'The slug may contain only lowercase letters, numbers, and hyphens.',
+            ]);
+        }
+
         if ($slugInput === '/' || $slugInput === 'home') {
             return '/';
         }
@@ -159,12 +186,85 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
 
     protected function assertPageSlugNotReserved(string $slug): void
     {
+        if ($slug !== '/' && ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+            throw ValidationException::withMessages([
+                'slug' => 'The slug may contain only lowercase letters, numbers, and hyphens.',
+                'data.slug' => 'The slug may contain only lowercase letters, numbers, and hyphens.',
+            ]);
+        }
+
         if (in_array($slug, config('slugs.reserved', []), true)) {
             throw ValidationException::withMessages([
                 'slug' => 'The slug is reserved for the blog.',
                 'data.slug' => 'The slug is reserved for the blog.',
             ]);
         }
+
+        if ($this->exists && (string) $this->getOriginal('slug') === $slug) {
+            return;
+        }
+
+        if (in_array($slug, PageTemplates::reservedNewSlugs(), true)) {
+            throw ValidationException::withMessages([
+                'slug' => 'The slug is reserved.',
+                'data.slug' => 'The slug is reserved.',
+            ]);
+        }
+    }
+
+    public function assertPublishableAssets(): void
+    {
+        if ($this->deferPublishAssetCheck) {
+            return;
+        }
+
+        if (! in_array($this->status, ['published', 'scheduled'], true)) {
+            return;
+        }
+
+        $template = $this->template;
+
+        if (! filled($template) || PageTemplates::isRegistryKey($template)) {
+            if (filled($template) && PageTemplates::isRegistryKey($template) && PageTemplates::resolveView($this) === null) {
+                $this->failPublish('The Blade template for this page is missing.');
+            }
+
+            return;
+        }
+
+        if (PageTemplates::resolveView($this) === null) {
+            $this->failPublish('Publish this page after its Blade file exists.');
+        }
+
+        $assets = app(PageAssetScaffolder::class);
+
+        if (! $assets->cssExists((string) $template)) {
+            $this->failPublish('Publish this page after its CSS file exists.');
+        }
+
+        if ($assets->builtCssRequired() && ! $assets->cssIsBuilt((string) $template)) {
+            $this->failPublish('Run npm run build and deploy the assets before publishing this page.');
+        }
+    }
+
+    protected function slugContainsUnsafePath(string $slug): bool
+    {
+        if ($slug === '/') {
+            return false;
+        }
+
+        return str_contains($slug, '..')
+            || str_contains($slug, '\\')
+            || str_contains($slug, '/')
+            || str_contains($slug, "\0");
+    }
+
+    protected function failPublish(string $message): void
+    {
+        throw ValidationException::withMessages([
+            'status' => $message,
+            'data.status' => $message,
+        ]);
     }
 
     /**

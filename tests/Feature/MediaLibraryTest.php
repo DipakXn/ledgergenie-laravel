@@ -183,8 +183,8 @@ class MediaLibraryTest extends TestCase
         $this->assertContains($asset->path, ContentBlocks::filePaths($article->fresh()->content));
 
         $page = Page::query()->create([
-            'title' => 'Pricing',
-            'slug' => 'pricing',
+            'title' => 'Library Page',
+            'slug' => 'library-page',
             'status' => 'published',
             'published_at' => now()->subDay(),
         ]);
