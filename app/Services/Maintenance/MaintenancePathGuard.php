@@ -16,6 +16,11 @@ class MaintenancePathGuard
             && $this->isWritableDirectory($this->bootstrapCachePath());
     }
 
+    public function canRunFrameworkCacheClear(): bool
+    {
+        return $this->isWritableDirectory($this->bootstrapCachePath());
+    }
+
     protected function bootstrapCachePath(): string
     {
         return base_path('bootstrap/cache');

@@ -11,6 +11,14 @@ class MaintenanceActionLog extends Model
 
     public const ACTION_COMPILED_VIEWS = 'compiled_views';
 
+    public const ACTION_SITEMAP_CACHE = 'sitemap_cache';
+
+    public const ACTION_ROUTE_CACHE = 'route_cache';
+
+    public const ACTION_CONFIG_CACHE = 'config_cache';
+
+    public const ACTION_CLEAR_ALL_APPLICATION_CACHE = 'clear_all_application_cache';
+
     public const ACTION_PUBLIC_MAINTENANCE_ENABLED = 'public_maintenance_enabled';
 
     public const ACTION_PUBLIC_MAINTENANCE_DISABLED = 'public_maintenance_disabled';

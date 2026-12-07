@@ -508,7 +508,7 @@ php artisan filament:upgrade
 php artisan filament:optimize
 ```
 
-> **Admin vs deploy:** Step 7 rebuilds route, config, view, and event caches for production performance. Day-to-day admins can clear **application cache** and **compiled views** from **Website Settings** in `/lg-admin` without SSH. Route and config clears stay CLI-only — see [Laravel_Cron_Jobs.md](Laravel_Cron_Jobs.md).
+> **Admin vs deploy:** Step 7 rebuilds route, config, view, and event caches for production performance. Day-to-day admins can clear caches from **Administration → Cache Management** in `/lg-admin` without SSH. Deploy/cron `optimize:clear` and rebuild commands remain the path for full optimization — see [Laravel_Cron_Jobs.md](Laravel_Cron_Jobs.md).
 
 ---
 
@@ -665,7 +665,7 @@ Complete this verification protocol immediately following every production relea
 - [ ] **Filament Login**: Visit `https://ledgergenie.ai/lg-admin` and verify login page displays with LedgerGenie logo and styling.
 - [ ] **Dashboard Widgets**: Log in and verify that `AnalyticsOverviewWidget` stat cards, the four ApexCharts widgets, and the Recent Sign In Requests table load without error.
 - [ ] **Settings Form**: Navigate to **Administration** -> **Website Settings**. Save a setting and verify image uploads (Logo, Favicon) update correctly.
-- [ ] **Cache Maintenance**: On **Website Settings**, confirm **Clear Cache** and **Clear Compiled Views** appear for admin users (compiled-views button requires writable `storage/framework/views/` and `bootstrap/cache/`). Test one action and verify a row is created in `maintenance_action_logs`.
+- [ ] **Cache Management**: Open **Administration → Cache Management**. Confirm cache status tiles and clear actions appear for admin users (view/route/config actions require writable `storage/framework/views/` and/or `bootstrap/cache/`). Test one action and verify a row is created in `maintenance_action_logs`.
 - [ ] **System Logs**: Navigate to **Administration** -> **System Logs** and ensure the log parser renders log entries.
 
 ### Forms & Async Mail Verification
@@ -763,7 +763,7 @@ php artisan filament:optimize
 
 ### Issue 6: Cache Maintenance Fails or `maintenance_action_logs` Errors in System Logs
 
-**Symptoms:** Log Viewer shows `SQLSTATE[42S02]: Base table or view not found: 1146 Table '...maintenance_action_logs' doesn't exist` when using **Clear Cache** or **Clear Compiled Views**.
+**Symptoms:** Log Viewer shows `SQLSTATE[42S02]: Base table or view not found: 1146 Table '...maintenance_action_logs' doesn't exist` when using **Cache Management** clear actions.
 
 **Root Cause:** The `maintenance_action_logs` migration was not applied on that environment.
 
@@ -890,20 +890,24 @@ Set up automated daily database backups via cPanel Cron Job to preserve data:
 mysqldump -u cpaneluser_lguser -p'SecureProductionPassword123!' cpaneluser_ledgergenie | gzip > /home/username/backups/db_backup_$(date +\%Y\%m\%d_\%H\%M\%S).sql.gz
 ```
 
-### Admin Cache Maintenance (Website Settings)
+### Admin Cache Management
 
-Admins (`admin`, `super_admin`) can clear caches from **Administration → Website Settings** without SSH:
+Admins (`admin`, `super_admin`) can clear caches from **Administration → Cache Management** without SSH:
 
-| Action | Scope | Audit table |
+| Action | Scope | Audit `action` value |
 |---|---|---|
-| Clear Cache | Application cache (`cache` table) | `maintenance_action_logs` |
-| Clear Compiled Views | `storage/framework/views/` | `maintenance_action_logs` |
+| Clear Sitemap Cache | Sitemap segment keys in cache store | `sitemap_cache` |
+| Clear Application Cache | Application cache (`cache` table when `CACHE_STORE=database`) | `application_cache` |
+| Clear View Cache | `storage/framework/views/` | `compiled_views` |
+| Clear Route Cache | Cached routes file | `route_cache` |
+| Clear Configuration Cache | Cached config file | `config_cache` |
+| Clear All Application Cache | Config, route, view, then application cache | `clear_all_application_cache` |
 
-Route, config, and compiled services/packages clears remain **CLI-only** during deploy or cron (`route:clear`, `config:clear`, `optimize:clear`). Do not expose a bundled “clear everything” button in admin.
+Event cache and compiled bootstrap metadata are still cleared via deploy/cron (`event:clear`, `optimize:clear`, etc.) — see [Laravel_Cron_Jobs.md](Laravel_Cron_Jobs.md).
 
-**Required migration:** Run `php artisan migrate --force` after deploying code that includes `2026_09_16_000001_create_maintenance_action_logs_table.php`. Without this table, cache/view clears still succeed, but audit rows are not stored (a warning is written to `laravel.log` instead).
+**Required migration:** Run `php artisan migrate --force` after deploying code that includes `2026_09_16_000001_create_maintenance_action_logs_table.php`. Without this table, clears still succeed, but audit rows are not stored (a warning is written to `laravel.log` instead).
 
-Ensure `storage/` and `bootstrap/cache/` are `775` so the **Clear Compiled Views** button is visible under the web server user.
+Ensure `storage/` and `bootstrap/cache/` are `775` so view, route, config, and clear-all actions are available under the web server user.
 
 Query recent maintenance actions:
 

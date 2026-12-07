@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\ManageWebsiteSettings;
+use App\Filament\Pages\ManageCacheManagement;
 use App\Models\MaintenanceActionLog;
 use App\Models\User;
 use App\Services\Maintenance\CompiledViewsService;
@@ -36,9 +36,9 @@ class ClearCompiledViewsTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->assertActionVisible('clearCompiledViews')
-            ->callAction('clearCompiledViews');
+            ->test(ManageCacheManagement::class)
+            ->assertActionVisible('clearViewCache')
+            ->callAction('clearViewCache');
 
         $this->assertFileDoesNotExist($compiledFile);
 
@@ -59,8 +59,8 @@ class ClearCompiledViewsTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->assertActionHidden('clearCompiledViews');
+            ->test(ManageCacheManagement::class)
+            ->assertActionHidden('clearViewCache');
     }
 
     public function test_unauthorized_user_cannot_clear_compiled_views(): void
@@ -70,8 +70,8 @@ class ClearCompiledViewsTest extends TestCase
         $compiledFile = $compiledPath.DIRECTORY_SEPARATOR.'blocked-compiled-view.php';
         File::put($compiledFile, '<?php echo "compiled";');
 
-        Livewire::test(ManageWebsiteSettings::class)
-            ->call('clearCompiledViews');
+        Livewire::test(ManageCacheManagement::class)
+            ->call('runClearViewCache');
 
         $this->assertFileExists($compiledFile);
         $this->assertDatabaseCount('maintenance_action_logs', 0);
@@ -87,9 +87,9 @@ class ClearCompiledViewsTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->mountAction('clearCompiledViews')
-            ->assertActionMounted('clearCompiledViews');
+            ->test(ManageCacheManagement::class)
+            ->mountAction('clearViewCache')
+            ->assertActionMounted('clearViewCache');
 
         $this->assertFileExists($compiledFile);
     }
@@ -112,8 +112,8 @@ class ClearCompiledViewsTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->callAction('clearCompiledViews')
+            ->test(ManageCacheManagement::class)
+            ->callAction('clearViewCache')
             ->assertNotified('Failed to clear compiled views');
 
         $this->assertFileExists($compiledFile);

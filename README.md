@@ -141,7 +141,9 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Sign In Requests | CRM | Sign-in submission management |
 | Book Demo Requests | CRM | Demo requests with CSV export; **Source** is Calendly or Website form |
 | Pages | CMS | Page CMS with template, SEO, media, slug, and status |
-| Website Settings | Administration | General, SEO, Open Graph, robots & custom crawler files, analytics, branding, **Book a Demo** (Calendly URL and API token); **Clear Cache** and **Clear Compiled Views** |
+| Website Settings | Administration | General, SEO, Open Graph, robots & custom crawler files, analytics, branding, **Book a Demo** (Calendly URL and API token) |
+| Cache Management | Administration | Read-only cache status; clear sitemap, application, view, route, config, or all application caches (`admin.website_settings_maintenance`) |
+| Maintenance Mode | Administration | Public website maintenance toggle (`admin.website_settings_maintenance`) |
 | SMTP Settings | Administration | Cluster: SMTP configuration, per-form admin recipients, Test SMTP, Email Logs |
 | System Logs | Administration | Log viewer with search/filters/download/clear (**super admin only**) |
 | Users | Administration | Admin user management with roles |
@@ -156,30 +158,34 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 
 Panel access is enforced in `User::canAccessPanel()` (active accounts only). Resource and page authorization uses `config/admin-capabilities.php` and `App\Support\Admin\AdminCapabilities` — navigation hiding is not sufficient on its own.
 
-### Admin — Cache Maintenance (Website Settings)
+### Admin — Cache Management
 
-Two **separate** header actions on **Administration → Website Settings**. Each requires confirmation and is audited on success.
+**Administration → Cache Management** (`admin.website_settings_maintenance`) shows read-only status (cache store, configuration cache, route cache) and six confirmed clear actions. Each successful action is audited in `maintenance_action_logs`.
 
-| Action | Who can use it | What it clears | What it does **not** clear |
-|---|---|---|---|
-| **Clear Cache** | `admin`, `super_admin` | Application cache (`cache` DB table via `Cache::flush()`) | Sessions, jobs, `cache_locks`, CMS data, route/config/view caches |
-| **Clear Compiled Views** | `admin`, `super_admin` (when paths are writable) | Compiled Blade files (`view:clear` → `storage/framework/views/`) | Application cache, routes, config, events, Filament caches |
+| Action | Who can use it | What it clears |
+|---|---|---|
+| **Clear Sitemap Cache** | `admin`, `super_admin` | Sitemap segment keys in the application cache store |
+| **Clear Application Cache** | `admin`, `super_admin` | All entries in the configured cache store (`Cache::flush()`) |
+| **Clear View Cache** | `admin`, `super_admin` (writable paths) | Compiled Blade files (`view:clear`) |
+| **Clear Route Cache** | `admin`, `super_admin` (writable `bootstrap/cache/`) | Cached route file (`route:clear`) |
+| **Clear Configuration Cache** | `admin`, `super_admin` (writable `bootstrap/cache/`) | Cached config file (`config:clear`) |
+| **Clear All Application Cache** | `admin`, `super_admin` (all path guards) | Config, route, view, then application cache (in that order; not full `optimize:clear`) |
 
-**Audit trail:** After a successful clear, the app attempts to record the action in `maintenance_action_logs` (user, email, action, environment, IP, timestamp).
+**Audit trail:** After a successful clear, the app attempts to record the action in `maintenance_action_logs` (user, email, action, environment, IP, timestamp). Clear-all logs one row (`clear_all_application_cache`).
 
-**Prerequisite migration:** The audit table is created by `2026_09_16_000001_create_maintenance_action_logs_table.php`. Run `php artisan migrate` on each environment (local, staging, production) before using these buttons. Verify with `php artisan migrate:status`.
+**Prerequisite migration:** The audit table is created by `2026_09_16_000001_create_maintenance_action_logs_table.php`. Run `php artisan migrate` on each environment before using these actions. Verify with `php artisan migrate:status`.
 
-**Resilient behaviour:** Cache and view clears succeed even if the audit table is missing or the audit insert fails. A warning is written to `storage/logs/laravel.log` instead; the admin still sees a success notification for the clear itself.
+**Resilient behaviour:** Clears succeed even if the audit table is missing or the audit insert fails. A warning is written to `storage/logs/laravel.log` instead; the admin still sees a success notification for the clear itself.
 
-**Filesystem guard:** **Clear Compiled Views** is hidden unless the web user can write to `storage/framework/views/` and `bootstrap/cache/` (common cPanel requirement).
+**Filesystem guards:** View and clear-all actions require a writable `storage/framework/views/` and `bootstrap/cache/`. Route, config, and clear-all require writable `bootstrap/cache/` (common cPanel requirement).
+
+**CLI / deploy:** `optimize:clear`, `event:clear`, and rebuild commands (`config:cache`, `route:cache`, etc.) remain deploy/cron tasks — see [Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md). Admin clear-all does not replace post-deploy optimization.
+
+> The `cache` table must be dedicated to this application. `Cache::flush()` removes all rows in the configured default cache store; `CACHE_PREFIX` does not limit flush scope.
 
 ### Admin — Public maintenance mode
 
 **Administration → Maintenance Mode** (`admin.website_settings_maintenance`) toggles Laravel’s native maintenance flag (`php artisan down` / `up`), the same flag deploy scripts use. Visitors see the branded 503 page; signed-in **Admin** and **Super Admin** users (`admin.website_settings`) can still browse the public site and `/lg-admin`. Successful enable/disable actions are audited in `maintenance_action_logs` when that table exists.
-
-**CLI / ops only (not in admin UI):** Route cache (`route:clear`), configuration cache (`config:clear`), and compiled services/packages are handled via Artisan during deploy or cron — see [Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md). Config, route, and services clears are **super-admin ops tasks** when run manually on the server.
-
-> The `cache` table must be dedicated to this application. `Cache::flush()` removes all rows in the configured default cache store; `CACHE_PREFIX` does not limit flush scope.
 
 ### CMS — Page Management
 
@@ -759,7 +765,8 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 ### Administration Group
 | Page | Description |
 |---|---|
-| Website Settings | General, SEO defaults, Open Graph, robots & custom crawler files, analytics IDs, branding, Calendly meeting URL and API token; **Clear Cache** / **Clear Compiled Views** |
+| Website Settings | General, SEO defaults, Open Graph, robots & custom crawler files, analytics IDs, branding, Calendly meeting URL and API token |
+| Cache Management | Cache status + sitemap, application, view, route, config, and clear-all maintenance actions |
 | SMTP Settings | Dynamic SMTP, notification recipients, test send, email logs |
 | System Logs | Searchable log viewer (super admin only) |
 | Users | Name, email, password, role (`super_admin` / `admin` / `author`), active toggle |
@@ -866,7 +873,7 @@ If a required operation could modify or delete existing data, **stop and get exp
 - Settings cached **1 hour** via `setting()`
 - Visitor dedupe cache **15 minutes** per IP + path
 - Visitor tracking post-response — no TTFB impact
-- Admins can invalidate application cache and compiled views from **Website Settings** (see [Admin — Cache Maintenance](#admin--cache-maintenance-website-settings))
+- Admins can manage caches from **Cache Management** (see [Admin — Cache Management](#admin--cache-management))
 
 ### Accessibility
 - Skip-to-content link

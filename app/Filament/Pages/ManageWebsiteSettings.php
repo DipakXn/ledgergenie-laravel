@@ -2,26 +2,16 @@
 
 namespace App\Filament\Pages;
 
-use Filament\Schemas\Schema;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
-use Illuminate\Support\HtmlString;
 use App\Filament\Concerns\SelectsLibraryMedia;
-use App\Support\Admin\AdminCapabilities;
 use App\Filament\Forms\MediaLibraryPicker;
-use App\Models\MaintenanceActionLog;
 use App\Models\WebsiteSetting;
-use App\Services\ApplicationCacheService;
-use App\Services\Maintenance\CompiledViewsService;
-use App\Services\Maintenance\MaintenanceAuditLogger;
-use App\Services\Maintenance\MaintenancePathGuard;
 use App\Modules\Media\Models\MediaAsset;
+use App\Services\Calendly\CalendlySettings;
 use App\Services\MediaHelper;
-use Filament\Actions\Action;
 use App\Services\Sitemap\SitemapService;
 use App\Services\Sitemap\SitemapSettings;
+use App\Support\Admin\AdminCapabilities;
+use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -34,18 +24,25 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 
 class ManageWebsiteSettings extends Page
 {
     use InteractsWithForms;
     use SelectsLibraryMedia;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static ?string $navigationLabel = 'Website Settings';
 
-    protected static string | \UnitEnum | null $navigationGroup = 'Administration';
+    protected static string|\UnitEnum|null $navigationGroup = 'Administration';
 
     protected static ?int $navigationSort = 20;
 
@@ -60,22 +57,6 @@ class ManageWebsiteSettings extends Page
         return AdminCapabilities::allows(auth()->user(), 'admin.website_settings');
     }
 
-    public static function canPerformMaintenanceActions(): bool
-    {
-        return AdminCapabilities::allows(auth()->user(), 'admin.website_settings_maintenance');
-    }
-
-    public static function canClearApplicationCache(): bool
-    {
-        return static::canPerformMaintenanceActions();
-    }
-
-    public static function canClearCompiledViews(): bool
-    {
-        return static::canPerformMaintenanceActions()
-            && app(MaintenancePathGuard::class)->canRunCompiledViewClear();
-    }
-
     protected function getHeaderActions(): array
     {
         return [
@@ -84,100 +65,7 @@ class ManageWebsiteSettings extends Page
                 ->icon('heroicon-o-check')
                 ->color('primary')
                 ->action('save'),
-            Action::make('clearCache')
-                ->label('Clear Cache')
-                ->icon('heroicon-o-arrow-path')
-                ->color('warning')
-                ->visible(fn (): bool => static::canClearApplicationCache())
-                ->requiresConfirmation()
-                ->modalHeading('Clear application cache?')
-                ->modalDescription('This removes all cached application data from the configured cache store. Sessions, jobs, database content, and other non-cache tables are not affected.')
-                ->modalSubmitActionLabel('Yes, clear cache')
-                ->action(fn () => $this->clearApplicationCache()),
-
-            Action::make('clearCompiledViews')
-                ->label('Clear Compiled Views')
-                ->icon('heroicon-o-document-text')
-                ->color('warning')
-                ->visible(fn (): bool => static::canClearCompiledViews())
-                ->requiresConfirmation()
-                ->modalHeading('Clear compiled views?')
-                ->modalDescription('This removes compiled Blade files from storage so templates are rebuilt on the next request. Application cache, routes, config, and database content are not affected.')
-                ->modalSubmitActionLabel('Yes, clear compiled views')
-                ->action(fn () => $this->clearCompiledViews()),
         ];
-    }
-
-    public function clearApplicationCache(): void
-    {
-        if (! static::canClearApplicationCache()) {
-            Notification::make()
-                ->title('You are not authorized to clear the application cache.')
-                ->danger()
-                ->send();
-
-            return;
-        }
-
-        try {
-            app(ApplicationCacheService::class)->clearApplicationCache();
-        } catch (\Throwable $e) {
-            report($e);
-
-            Notification::make()
-                ->title('Failed to clear cache')
-                ->body('Please try again or check the application logs.')
-                ->danger()
-                ->send();
-
-            return;
-        }
-
-        app(MaintenanceAuditLogger::class)->log(
-            MaintenanceActionLog::ACTION_APPLICATION_CACHE,
-            auth()->user(),
-        );
-
-        Notification::make()
-            ->title('Application cache cleared successfully')
-            ->success()
-            ->send();
-    }
-
-    public function clearCompiledViews(): void
-    {
-        if (! static::canClearCompiledViews()) {
-            Notification::make()
-                ->title('You are not authorized to clear compiled views, or the server cannot write to the required directories.')
-                ->danger()
-                ->send();
-
-            return;
-        }
-
-        try {
-            app(CompiledViewsService::class)->clearCompiledViews();
-        } catch (\Throwable $e) {
-            report($e);
-
-            Notification::make()
-                ->title('Failed to clear compiled views')
-                ->body('Please try again or check the application logs.')
-                ->danger()
-                ->send();
-
-            return;
-        }
-
-        app(MaintenanceAuditLogger::class)->log(
-            MaintenanceActionLog::ACTION_COMPILED_VIEWS,
-            auth()->user(),
-        );
-
-        Notification::make()
-            ->title('Compiled views cleared successfully')
-            ->success()
-            ->send();
     }
 
     public function mount(): void
@@ -190,83 +78,84 @@ class ManageWebsiteSettings extends Page
             if ($record && $record->hasMedia($key)) {
                 return $record->getFirstMedia($key)->getPathRelativeToRoot();
             }
+
             return $settings["{$key}_url"] ?? '';
         };
 
         $this->form->fill([
             // General Branding & Contact
-            'site_name'                 => $settings['site_name']                 ?? 'LedgerGenie',
-            'logo'                      => $getMediaRelPath('logo'),
-            'favicon'                   => $getMediaRelPath('favicon'),
-            'apple_touch_icon'          => $getMediaRelPath('apple_touch_icon'),
-            'logo_url'                  => $settings['logo_url']                  ?? '',
-            'favicon_url'               => $settings['favicon_url']               ?? '',
-            'apple_touch_icon_url'      => $settings['apple_touch_icon_url']      ?? '',
-            'contact_email'             => $settings['contact_email']             ?? '',
-            'contact_phone'             => $settings['contact_phone']             ?? '',
-            'contact_address'           => $settings['contact_address']           ?? '',
-            'social_linkedin'           => $settings['social_linkedin']           ?? '',
-            'social_facebook'           => $settings['social_facebook']           ?? '',
-            'social_instagram'          => $settings['social_instagram']          ?? '',
-            'social_twitter'            => $settings['social_twitter']            ?? '',
-            'social_youtube'            => $settings['social_youtube']            ?? '',
+            'site_name' => $settings['site_name'] ?? 'LedgerGenie',
+            'logo' => $getMediaRelPath('logo'),
+            'favicon' => $getMediaRelPath('favicon'),
+            'apple_touch_icon' => $getMediaRelPath('apple_touch_icon'),
+            'logo_url' => $settings['logo_url'] ?? '',
+            'favicon_url' => $settings['favicon_url'] ?? '',
+            'apple_touch_icon_url' => $settings['apple_touch_icon_url'] ?? '',
+            'contact_email' => $settings['contact_email'] ?? '',
+            'contact_phone' => $settings['contact_phone'] ?? '',
+            'contact_address' => $settings['contact_address'] ?? '',
+            'social_linkedin' => $settings['social_linkedin'] ?? '',
+            'social_facebook' => $settings['social_facebook'] ?? '',
+            'social_instagram' => $settings['social_instagram'] ?? '',
+            'social_twitter' => $settings['social_twitter'] ?? '',
+            'social_youtube' => $settings['social_youtube'] ?? '',
 
             // General SEO Defaults
-            'seo_default_title'         => $settings['seo_default_title']         ?? 'Ledger Genie | AI Bookkeeping Automation for CPA Firms and SMBs',
-            'seo_default_description'   => $settings['seo_default_description']   ?? 'Built for CPA firms and growing SMBs - Ledger Genie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Manage multiple clients effortlessly.',
-            'seo_default_author'        => $settings['seo_default_author']        ?? 'LedgerGenie Team',
-            'seo_default_publisher'     => $settings['seo_default_publisher']     ?? 'LedgerGenie',
-            'seo_default_language'      => $settings['seo_default_language']      ?? 'en-US',
-            'seo_default_charset'       => $settings['seo_default_charset']       ?? 'UTF-8',
-            'seo_default_viewport'      => $settings['seo_default_viewport']      ?? 'width=device-width, initial-scale=1',
-            'seo_theme_color'           => $settings['seo_theme_color']           ?? '#2e2e80',
-            'seo_xfn_profile'           => $settings['seo_xfn_profile']           ?? 'https://gmpg.org/xfn/11',
+            'seo_default_title' => $settings['seo_default_title'] ?? 'Ledger Genie | AI Bookkeeping Automation for CPA Firms and SMBs',
+            'seo_default_description' => $settings['seo_default_description'] ?? 'Built for CPA firms and growing SMBs - Ledger Genie automates 90% of bookkeeping with AI-driven categorization, intelligent reconciliation, and real-time QuickBooks sync. Manage multiple clients effortlessly.',
+            'seo_default_author' => $settings['seo_default_author'] ?? 'LedgerGenie Team',
+            'seo_default_publisher' => $settings['seo_default_publisher'] ?? 'LedgerGenie',
+            'seo_default_language' => $settings['seo_default_language'] ?? 'en-US',
+            'seo_default_charset' => $settings['seo_default_charset'] ?? 'UTF-8',
+            'seo_default_viewport' => $settings['seo_default_viewport'] ?? 'width=device-width, initial-scale=1',
+            'seo_theme_color' => $settings['seo_theme_color'] ?? '#2e2e80',
+            'seo_xfn_profile' => $settings['seo_xfn_profile'] ?? 'https://gmpg.org/xfn/11',
             'seo_apple_mobile_web_app_title' => $settings['seo_apple_mobile_web_app_title'] ?? 'Ledger Genie',
 
             // Open Graph Defaults
-            'og_site_name'              => $settings['og_site_name']              ?? 'LedgerGenie.Ai',
-            'og_locale'                 => $settings['og_locale']                 ?? 'en_US',
-            'og_type'                   => $settings['og_type']                   ?? 'website',
-            'og_image'                  => $getMediaRelPath('og_image'),
-            'og_default_image_url'      => $settings['og_default_image_url']      ?? '',
-            'og_default_image_alt'      => $settings['og_default_image_alt']      ?? 'LedgerGenie - Intelligent Bookkeeping Automation',
-            'og_image_width'            => $settings['og_image_width']            ?? '1200',
-            'og_image_height'           => $settings['og_image_height']           ?? '630',
+            'og_site_name' => $settings['og_site_name'] ?? 'LedgerGenie.Ai',
+            'og_locale' => $settings['og_locale'] ?? 'en_US',
+            'og_type' => $settings['og_type'] ?? 'website',
+            'og_image' => $getMediaRelPath('og_image'),
+            'og_default_image_url' => $settings['og_default_image_url'] ?? '',
+            'og_default_image_alt' => $settings['og_default_image_alt'] ?? 'LedgerGenie - Intelligent Bookkeeping Automation',
+            'og_image_width' => $settings['og_image_width'] ?? '1200',
+            'og_image_height' => $settings['og_image_height'] ?? '630',
 
             // Twitter Defaults
-            'twitter_card_type'         => $settings['twitter_card_type']         ?? 'summary_large_image',
-            'twitter_site'              => $settings['twitter_site']              ?? '@ledgergenie',
-            'twitter_creator'           => $settings['twitter_creator']           ?? '@ledgergenie',
-            'twitter_image'             => $getMediaRelPath('twitter_image'),
+            'twitter_card_type' => $settings['twitter_card_type'] ?? 'summary_large_image',
+            'twitter_site' => $settings['twitter_site'] ?? '@ledgergenie',
+            'twitter_creator' => $settings['twitter_creator'] ?? '@ledgergenie',
+            'twitter_image' => $getMediaRelPath('twitter_image'),
             'twitter_default_image_url' => $settings['twitter_default_image_url'] ?? '',
             'twitter_default_image_alt' => $settings['twitter_default_image_alt'] ?? '',
-            'twitter_label1'            => $settings['twitter_label1']            ?? 'Written by',
-            'twitter_data1'             => $settings['twitter_data1']             ?? 'ledgergenie_admin',
-            'twitter_label2'            => $settings['twitter_label2']            ?? 'Time to read',
-            'twitter_data2'             => $settings['twitter_data2']             ?? '9 minutes',
+            'twitter_label1' => $settings['twitter_label1'] ?? 'Written by',
+            'twitter_data1' => $settings['twitter_data1'] ?? 'ledgergenie_admin',
+            'twitter_label2' => $settings['twitter_label2'] ?? 'Time to read',
+            'twitter_data2' => $settings['twitter_data2'] ?? '9 minutes',
 
             // Robots Directives
-            'robots_default_index'      => $settings['robots_default_index']      ?? 'index',
-            'robots_default_follow'     => $settings['robots_default_follow']     ?? 'follow',
-            'robots_max_snippet'        => $settings['robots_max_snippet']        ?? '-1',
-            'robots_max_video_preview'  => $settings['robots_max_video_preview']  ?? '-1',
-            'robots_max_image_preview'  => $settings['robots_max_image_preview']  ?? 'large',
-            'robots_txt'                => $settings['robots_txt']                ?? '',
-            'sitemap_xml'               => $settings['sitemap_xml']               ?? '',
-            'llms_txt'                  => $settings['llms_txt']                  ?? '',
+            'robots_default_index' => $settings['robots_default_index'] ?? 'index',
+            'robots_default_follow' => $settings['robots_default_follow'] ?? 'follow',
+            'robots_max_snippet' => $settings['robots_max_snippet'] ?? '-1',
+            'robots_max_video_preview' => $settings['robots_max_video_preview'] ?? '-1',
+            'robots_max_image_preview' => $settings['robots_max_image_preview'] ?? 'large',
+            'robots_txt' => $settings['robots_txt'] ?? '',
+            'sitemap_xml' => $settings['sitemap_xml'] ?? '',
+            'llms_txt' => $settings['llms_txt'] ?? '',
 
             // Sitemap
             ...app(SitemapSettings::class)->toFormDefaults(),
 
             // Analytics & Scripts
-            'google_analytics_id'       => $settings['google_analytics_id']       ?? '',
-            'google_tag_manager_id'     => $settings['google_tag_manager_id']     ?? '',
-            'google_site_verification'  => $settings['google_site_verification']  ?? '',
-            'bing_site_verification'    => $settings['bing_site_verification']    ?? '',
-            'custom_head_code'          => $settings['custom_head_code']          ?? '',
-            'custom_body_end_code'      => $settings['custom_body_end_code']      ?? '',
-            'calendly_meeting_url'      => $settings['calendly_meeting_url']      ?? '',
-            'calendly_api_token'        => app(\App\Services\Calendly\CalendlySettings::class)->apiToken() ?? '',
+            'google_analytics_id' => $settings['google_analytics_id'] ?? '',
+            'google_tag_manager_id' => $settings['google_tag_manager_id'] ?? '',
+            'google_site_verification' => $settings['google_site_verification'] ?? '',
+            'bing_site_verification' => $settings['bing_site_verification'] ?? '',
+            'custom_head_code' => $settings['custom_head_code'] ?? '',
+            'custom_body_end_code' => $settings['custom_body_end_code'] ?? '',
+            'calendly_meeting_url' => $settings['calendly_meeting_url'] ?? '',
+            'calendly_api_token' => app(CalendlySettings::class)->apiToken() ?? '',
         ]);
     }
 
@@ -961,7 +850,7 @@ class ManageWebsiteSettings extends Page
     {
         $data = $this->form->getState();
 
-        $calendly = app(\App\Services\Calendly\CalendlySettings::class);
+        $calendly = app(CalendlySettings::class);
         $calendly->storeMeetingUrl($data['calendly_meeting_url'] ?? null);
         $calendly->storeApiToken($data['calendly_api_token'] ?? null);
         $this->data['calendly_api_token'] = $calendly->apiToken() ?? '';
@@ -981,7 +870,7 @@ class ManageWebsiteSettings extends Page
 
             if (empty($input)) {
                 $record->clearMediaCollection($key);
-            } elseif ($input instanceof \Illuminate\Http\UploadedFile) {
+            } elseif ($input instanceof UploadedFile) {
                 $uniqueName = MediaHelper::getUniqueFileName($input->getClientOriginalName(), $key);
                 $record->clearMediaCollection($key);
                 $record->addMedia($input)->usingFileName($uniqueName)->toMediaCollection($key);
@@ -1003,71 +892,71 @@ class ManageWebsiteSettings extends Page
 
         // Key to Group mapping
         $settingsMap = [
-            'site_name'                 => 'general',
-            'logo_url'                  => 'general',
-            'favicon_url'               => 'general',
-            'apple_touch_icon_url'      => 'general',
-            'contact_email'             => 'contact',
-            'contact_phone'             => 'contact',
-            'contact_address'           => 'contact',
-            'social_linkedin'           => 'social',
-            'social_facebook'           => 'social',
-            'social_instagram'          => 'social',
-            'social_twitter'            => 'social',
-            'social_youtube'            => 'social',
+            'site_name' => 'general',
+            'logo_url' => 'general',
+            'favicon_url' => 'general',
+            'apple_touch_icon_url' => 'general',
+            'contact_email' => 'contact',
+            'contact_phone' => 'contact',
+            'contact_address' => 'contact',
+            'social_linkedin' => 'social',
+            'social_facebook' => 'social',
+            'social_instagram' => 'social',
+            'social_twitter' => 'social',
+            'social_youtube' => 'social',
 
-            'seo_default_title'         => 'seo',
-            'seo_default_description'   => 'seo',
-            'seo_default_author'        => 'seo',
-            'seo_default_publisher'     => 'seo',
-            'seo_default_language'      => 'seo',
-            'seo_default_charset'       => 'seo',
-            'seo_default_viewport'      => 'seo',
-            'seo_theme_color'           => 'seo',
-            'seo_xfn_profile'           => 'seo',
+            'seo_default_title' => 'seo',
+            'seo_default_description' => 'seo',
+            'seo_default_author' => 'seo',
+            'seo_default_publisher' => 'seo',
+            'seo_default_language' => 'seo',
+            'seo_default_charset' => 'seo',
+            'seo_default_viewport' => 'seo',
+            'seo_theme_color' => 'seo',
+            'seo_xfn_profile' => 'seo',
             'seo_apple_mobile_web_app_title' => 'seo',
 
-            'og_site_name'              => 'seo',
-            'og_locale'                 => 'seo',
-            'og_type'                   => 'seo',
-            'og_default_image_url'      => 'seo',
-            'og_default_image_alt'      => 'seo',
-            'og_image_width'            => 'seo',
-            'og_image_height'           => 'seo',
+            'og_site_name' => 'seo',
+            'og_locale' => 'seo',
+            'og_type' => 'seo',
+            'og_default_image_url' => 'seo',
+            'og_default_image_alt' => 'seo',
+            'og_image_width' => 'seo',
+            'og_image_height' => 'seo',
 
-            'twitter_card_type'         => 'seo',
-            'twitter_site'              => 'seo',
-            'twitter_creator'           => 'seo',
+            'twitter_card_type' => 'seo',
+            'twitter_site' => 'seo',
+            'twitter_creator' => 'seo',
             'twitter_default_image_url' => 'seo',
             'twitter_default_image_alt' => 'seo',
-            'twitter_label1'            => 'seo',
-            'twitter_data1'             => 'seo',
-            'twitter_label2'            => 'seo',
-            'twitter_data2'             => 'seo',
+            'twitter_label1' => 'seo',
+            'twitter_data1' => 'seo',
+            'twitter_label2' => 'seo',
+            'twitter_data2' => 'seo',
 
-            'robots_default_index'      => 'seo',
-            'robots_default_follow'     => 'seo',
-            'robots_max_snippet'        => 'seo',
-            'robots_max_video_preview'  => 'seo',
-            'robots_max_image_preview'  => 'seo',
-            'robots_txt'                => 'seo',
-            'sitemap_xml'               => 'seo',
-            'llms_txt'                  => 'seo',
-            'sitemap_enabled'           => 'seo',
-            'sitemap_robots_directive'  => 'seo',
-            'sitemap_include_lastmod'   => 'seo',
-            'sitemap_include_changefreq'=> 'seo',
-            'sitemap_include_priority'  => 'seo',
-            'sitemap_cache_ttl'         => 'seo',
-            'sitemap_content_types'     => 'seo',
-            'sitemap_custom_urls'       => 'seo',
+            'robots_default_index' => 'seo',
+            'robots_default_follow' => 'seo',
+            'robots_max_snippet' => 'seo',
+            'robots_max_video_preview' => 'seo',
+            'robots_max_image_preview' => 'seo',
+            'robots_txt' => 'seo',
+            'sitemap_xml' => 'seo',
+            'llms_txt' => 'seo',
+            'sitemap_enabled' => 'seo',
+            'sitemap_robots_directive' => 'seo',
+            'sitemap_include_lastmod' => 'seo',
+            'sitemap_include_changefreq' => 'seo',
+            'sitemap_include_priority' => 'seo',
+            'sitemap_cache_ttl' => 'seo',
+            'sitemap_content_types' => 'seo',
+            'sitemap_custom_urls' => 'seo',
 
-            'google_analytics_id'       => 'analytics',
-            'google_tag_manager_id'     => 'analytics',
-            'google_site_verification'  => 'analytics',
-            'bing_site_verification'    => 'analytics',
-            'custom_head_code'          => 'analytics',
-            'custom_body_end_code'      => 'analytics',
+            'google_analytics_id' => 'analytics',
+            'google_tag_manager_id' => 'analytics',
+            'google_site_verification' => 'analytics',
+            'bing_site_verification' => 'analytics',
+            'custom_head_code' => 'analytics',
+            'custom_body_end_code' => 'analytics',
         ];
 
         $sitemapBoolKeys = [
