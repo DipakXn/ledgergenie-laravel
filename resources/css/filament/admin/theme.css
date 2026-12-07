@@ -811,7 +811,7 @@ button[role="switch"][aria-checked="true"] {
     border-bottom-right-radius: 1rem !important;
 }
 
-.fi-ta.lg-ta-card-layout .fi-ta-actions {
+.fi-ta.lg-ta-card-layout .fi-ta-cell .fi-ta-actions {
     display: flex !important;
     justify-content: flex-end !important;
     width: 100% !important;
