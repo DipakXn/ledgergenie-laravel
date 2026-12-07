@@ -185,7 +185,7 @@ Panel access is enforced in `User::canAccessPanel()` (active accounts only). Res
 
 ### Admin — Public maintenance mode
 
-**Administration → Maintenance Mode** (`admin.website_settings_maintenance`) toggles Laravel’s native maintenance flag (`php artisan down` / `up`), the same flag deploy scripts use. Visitors see the branded 503 page; signed-in **Admin** and **Super Admin** users (`admin.website_settings`) can still browse the public site and `/lg-admin`. Successful enable/disable actions are audited in `maintenance_action_logs` when that table exists.
+**Administration → Maintenance Mode** (`admin.website_settings_maintenance`) toggles Laravel’s native maintenance flag (`down` / `up`), the same flag deploy scripts use. Visitors see the branded 503 page. **`/lg-admin` (including login) and Livewire** stay available so admins can sign in and use the panel. **Admin** and **Super Admin** users (`admin.website_settings`) also receive a maintenance bypass cookie (and an emergency bypass URL in the success notification when enabling) so they can preview the public site. Successful enable/disable actions are audited in `maintenance_action_logs` when that table exists.
 
 ### CMS — Page Management
 

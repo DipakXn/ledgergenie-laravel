@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Maintenance\MaintenanceRouteExclusions;
 use App\Services\Redirects\RedirectMatcher;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,9 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance::class,
             \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         );
-        $middleware->preventRequestsDuringMaintenance([
-            'lg-admin',
-            'lg-admin/*',
+        $middleware->preventRequestsDuringMaintenance(
+            MaintenanceRouteExclusions::paths(),
+        );
+        $middleware->encryptCookies(except: [
+            'laravel_maintenance',
         ]);
         $middleware->append(\App\Http\Middleware\EnsureTrailingSlash::class);
         $middleware->web(append: [

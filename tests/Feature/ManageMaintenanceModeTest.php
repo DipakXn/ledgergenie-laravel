@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Filament\Pages\ManageMaintenanceMode;
 use App\Models\MaintenanceActionLog;
 use App\Models\User;
+use App\Services\Maintenance\PublicWebsiteMaintenanceService;
+use App\Support\Maintenance\MaintenanceRouteExclusions;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Http\MaintenanceModeBypassCookie;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -24,7 +26,7 @@ class ManageMaintenanceModeTest extends TestCase
     protected function tearDown(): void
     {
         if (app()->isDownForMaintenance()) {
-            Artisan::call('up');
+            app(PublicWebsiteMaintenanceService::class)->disable();
         }
 
         parent::tearDown();
@@ -70,13 +72,48 @@ class ManageMaintenanceModeTest extends TestCase
         $this->get('/')->assertStatus(503);
     }
 
-    public function test_signed_in_admin_can_browse_public_site_during_maintenance(): void
+    public function test_enable_writes_expected_except_paths_to_down_file(): void
+    {
+        $secret = app(PublicWebsiteMaintenanceService::class)->enable();
+
+        $downPath = storage_path('framework/down');
+        $this->assertFileExists($downPath);
+
+        $payload = json_decode((string) file_get_contents($downPath), true);
+        $this->assertIsArray($payload);
+        $this->assertEqualsCanonicalizing(MaintenanceRouteExclusions::paths(), $payload['except'] ?? []);
+        $this->assertSame($secret, $payload['secret'] ?? null);
+    }
+
+    public function test_admin_login_page_remains_available_during_maintenance(): void
+    {
+        app(PublicWebsiteMaintenanceService::class)->enable();
+
+        $response = $this->get('/lg-admin/login');
+
+        $response->assertSuccessful();
+        $response->assertDontSee('maintenance-page', false);
+    }
+
+    public function test_admin_panel_path_remains_available_during_maintenance(): void
     {
         $admin = User::factory()->admin()->create();
 
-        Artisan::call('down', ['--retry' => 15]);
+        app(PublicWebsiteMaintenanceService::class)->enable();
 
         $this->actingAs($admin)
+            ->get('/lg-admin')
+            ->assertSuccessful();
+    }
+
+    public function test_signed_in_admin_can_browse_public_site_with_bypass_cookie(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $secret = app(PublicWebsiteMaintenanceService::class)->enable();
+        $cookie = MaintenanceModeBypassCookie::create($secret);
+
+        $this->actingAs($admin)
+            ->withUnencryptedCookie($cookie->getName(), $cookie->getValue())
             ->get('/')
             ->assertSuccessful();
     }
@@ -85,7 +122,7 @@ class ManageMaintenanceModeTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        Artisan::call('down', ['--retry' => 15]);
+        app(PublicWebsiteMaintenanceService::class)->enable();
 
         Livewire::actingAs($admin)
             ->test(ManageMaintenanceMode::class)
@@ -100,4 +137,5 @@ class ManageMaintenanceModeTest extends TestCase
             'user_id' => $admin->id,
         ]);
     }
+
 }

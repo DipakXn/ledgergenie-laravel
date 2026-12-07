@@ -6,6 +6,7 @@ use App\Models\MaintenanceActionLog;
 use App\Services\Maintenance\MaintenanceAuditLogger;
 use App\Services\Maintenance\PublicWebsiteMaintenanceService;
 use App\Support\Admin\AdminCapabilities;
+use App\Support\Maintenance\MaintenanceBypass;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -88,9 +89,12 @@ class ManageMaintenanceMode extends Page
             return;
         }
 
+        $bypassSecret = null;
+
         try {
             if ($desired) {
-                $service->enable();
+                $bypassSecret = $service->enable();
+                MaintenanceBypass::queueCookieIfEligible(auth()->user());
             } else {
                 $service->disable();
             }
@@ -115,10 +119,25 @@ class ManageMaintenanceMode extends Page
 
         $this->form->fill(['enabled' => $service->isActive()]);
 
+        if ($desired) {
+            $body = 'The public site shows the maintenance page. Admin login and this panel stay available.';
+
+            if ($bypassSecret !== null && AdminCapabilities::allows(auth()->user(), 'admin.website_settings')) {
+                $body .= ' Bookmark this emergency bypass URL: '.url('/'.$bypassSecret);
+            }
+
+            Notification::make()
+                ->title('Maintenance mode is now enabled')
+                ->body($body)
+                ->success()
+                ->duration(15000)
+                ->send();
+
+            return;
+        }
+
         Notification::make()
-            ->title($desired
-                ? 'Maintenance mode is now enabled'
-                : 'Maintenance mode is now disabled')
+            ->title('Maintenance mode is now disabled')
             ->success()
             ->send();
     }
