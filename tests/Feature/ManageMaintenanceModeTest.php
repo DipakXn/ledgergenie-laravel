@@ -72,6 +72,36 @@ class ManageMaintenanceModeTest extends TestCase
         $this->get('/')->assertStatus(503);
     }
 
+    public function test_enabling_again_preserves_the_existing_bypass_secret(): void
+    {
+        $service = app(PublicWebsiteMaintenanceService::class);
+
+        $first = $service->enable();
+        $second = $service->enable();
+
+        $this->assertSame($first, $second);
+    }
+
+    public function test_bypass_secret_path_is_not_normalized_by_trailing_slash_middleware(): void
+    {
+        $secret = app(PublicWebsiteMaintenanceService::class)->enable();
+
+        $response = $this->get('/'.$secret);
+
+        $response->assertRedirect();
+        $this->assertNotSame(301, $response->getStatusCode());
+        $this->assertStringNotContainsString($secret.'/', (string) $response->headers->get('Location'));
+    }
+
+    public function test_livewire_hashed_prefix_is_not_blocked_during_maintenance(): void
+    {
+        app(PublicWebsiteMaintenanceService::class)->enable();
+
+        $response = $this->get('/livewire-example/update');
+
+        $this->assertNotSame(503, $response->getStatusCode());
+    }
+
     public function test_enable_writes_expected_except_paths_to_down_file(): void
     {
         $secret = app(PublicWebsiteMaintenanceService::class)->enable();

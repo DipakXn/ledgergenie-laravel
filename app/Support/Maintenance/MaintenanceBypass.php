@@ -4,7 +4,6 @@ namespace App\Support\Maintenance;
 
 use App\Models\User;
 use App\Services\Maintenance\PublicWebsiteMaintenanceService;
-use App\Support\Admin\AdminCapabilities;
 use Illuminate\Foundation\Http\MaintenanceModeBypassCookie;
 use Illuminate\Support\Facades\Cookie;
 
@@ -21,7 +20,7 @@ final class MaintenanceBypass
             return;
         }
 
-        if (! AdminCapabilities::allows($user, 'admin.website_settings')) {
+        if (! MaintenanceCapabilities::canManagePublicMaintenance($user)) {
             return;
         }
 

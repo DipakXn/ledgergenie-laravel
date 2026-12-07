@@ -5,8 +5,9 @@ namespace App\Filament\Pages;
 use App\Models\MaintenanceActionLog;
 use App\Services\Maintenance\MaintenanceAuditLogger;
 use App\Services\Maintenance\PublicWebsiteMaintenanceService;
-use App\Support\Admin\AdminCapabilities;
 use App\Support\Maintenance\MaintenanceBypass;
+use App\Support\Maintenance\MaintenanceCapabilities;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -38,7 +39,57 @@ class ManageMaintenanceMode extends Page
 
     public static function canAccess(): bool
     {
-        return AdminCapabilities::allows(auth()->user(), 'admin.website_settings_maintenance');
+        return MaintenanceCapabilities::canManagePublicMaintenance(auth()->user());
+    }
+
+    public function requiresEnableConfirmation(): bool
+    {
+        return (bool) ($this->data['enabled'] ?? false)
+            && ! app(PublicWebsiteMaintenanceService::class)->isActive();
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('regenerateBypassUrl')
+                ->label('Regenerate bypass URL')
+                ->icon('heroicon-o-arrow-path')
+                ->color('warning')
+                ->visible(fn (): bool => app(PublicWebsiteMaintenanceService::class)->isActive())
+                ->requiresConfirmation()
+                ->modalHeading('Regenerate emergency bypass URL?')
+                ->modalDescription('Bookmarked bypass links will stop working. Anyone using the old URL will need the new one.')
+                ->modalSubmitActionLabel('Regenerate')
+                ->action(fn () => $this->regenerateBypassUrl()),
+        ];
+    }
+
+    public function regenerateBypassUrl(): void
+    {
+        $service = app(PublicWebsiteMaintenanceService::class);
+
+        try {
+            $secret = $service->regenerateBypassSecret();
+        } catch (\Throwable $e) {
+            report($e);
+
+            Notification::make()
+                ->title('Failed to regenerate bypass URL')
+                ->body('Please try again or check the application logs.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        MaintenanceBypass::queueCookieIfEligible(auth()->user());
+
+        Notification::make()
+            ->title('Emergency bypass URL regenerated')
+            ->body('Bookmark this URL: '.url('/'.$secret))
+            ->success()
+            ->duration(15000)
+            ->send();
     }
 
     public function mount(): void
@@ -122,7 +173,7 @@ class ManageMaintenanceMode extends Page
         if ($desired) {
             $body = 'The public site shows the maintenance page. Admin login and this panel stay available.';
 
-            if ($bypassSecret !== null && AdminCapabilities::allows(auth()->user(), 'admin.website_settings')) {
+            if ($bypassSecret !== null && MaintenanceCapabilities::canManagePublicMaintenance(auth()->user())) {
                 $body .= ' Bookmark this emergency bypass URL: '.url('/'.$bypassSecret);
             }
 

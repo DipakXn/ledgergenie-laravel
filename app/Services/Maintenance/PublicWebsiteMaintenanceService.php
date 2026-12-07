@@ -15,23 +15,40 @@ class PublicWebsiteMaintenanceService
     }
 
     /**
-     * @return string Bypass secret for emergency URL (only when freshly enabled).
+     * Enable maintenance mode, or refresh options while keeping an existing bypass secret.
+     *
+     * @return string Active bypass secret.
      */
     public function enable(): string
     {
-        $secret = Str::random(32);
-
         if ($this->isActive()) {
+            $secret = static::maintenanceSecret() ?? Str::random(32);
             $this->activateMaintenance($secret);
 
             return $secret;
         }
 
+        $secret = Str::random(32);
         $this->activateMaintenance($secret);
 
         if (! $this->isActive()) {
             throw new RuntimeException('Failed to enable public website maintenance mode.');
         }
+
+        return $secret;
+    }
+
+    /**
+     * @return string New bypass secret.
+     */
+    public function regenerateBypassSecret(): string
+    {
+        if (! $this->isActive()) {
+            throw new RuntimeException('Maintenance mode is not enabled.');
+        }
+
+        $secret = Str::random(32);
+        $this->activateMaintenance($secret);
 
         return $secret;
     }

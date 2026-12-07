@@ -16,6 +16,8 @@ final class MaintenanceRouteExclusions
             'lg-admin',
             'lg-admin/*',
             'livewire/*',
+            'livewire-*',
+            'livewire-*/*',
         ];
     }
 }
