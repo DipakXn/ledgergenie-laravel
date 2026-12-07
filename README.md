@@ -173,6 +173,10 @@ Two **separate** header actions on **Administration → Website Settings**. Each
 
 **Filesystem guard:** **Clear Compiled Views** is hidden unless the web user can write to `storage/framework/views/` and `bootstrap/cache/` (common cPanel requirement).
 
+### Admin — Public maintenance mode
+
+**Administration → Maintenance Mode** (`admin.website_settings_maintenance`) toggles Laravel’s native maintenance flag (`php artisan down` / `up`), the same flag deploy scripts use. Visitors see the branded 503 page; signed-in **Admin** and **Super Admin** users (`admin.website_settings`) can still browse the public site and `/lg-admin`. Successful enable/disable actions are audited in `maintenance_action_logs` when that table exists.
+
 **CLI / ops only (not in admin UI):** Route cache (`route:clear`), configuration cache (`config:clear`), and compiled services/packages are handled via Artisan during deploy or cron — see [Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md). Config, route, and services clears are **super-admin ops tasks** when run manually on the server.
 
 > The `cache` table must be dedicated to this application. `Cache::flush()` removes all rows in the configured default cache store; `CACHE_PREFIX` does not limit flush scope.

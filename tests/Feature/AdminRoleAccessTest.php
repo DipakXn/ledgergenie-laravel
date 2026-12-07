@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\LogViewer;
+use App\Filament\Pages\ManageMaintenanceMode;
 use App\Filament\Pages\ManageWebsiteSettings;
 use App\Filament\Pages\MediaLibrary;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
@@ -51,6 +52,10 @@ class AdminRoleAccessTest extends TestCase
 
         Livewire::actingAs($author)
             ->test(LogViewer::class)
+            ->assertForbidden();
+
+        Livewire::actingAs($author)
+            ->test(ManageMaintenanceMode::class)
             ->assertForbidden();
     }
 

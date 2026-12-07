@@ -688,3 +688,71 @@ body {
         margin-bottom: -11rem;
     }
 }
+
+/* ============================================================
+   Scheduled maintenance (503) — standalone card layout
+   ============================================================ */
+
+.maintenance-page {
+    background: linear-gradient(165deg, #eef2fb 0%, #e8edf8 45%, #f4f6fc 100%);
+}
+
+.maintenance-badge {
+    background-color: color-mix(in srgb, var(--color-brand-blue) 12%, white);
+}
+
+.maintenance-spinner {
+    width: 3.25rem;
+    height: 3.25rem;
+}
+
+@media (min-width: 40rem) {
+    .maintenance-spinner {
+        width: 3.75rem;
+        height: 3.75rem;
+    }
+}
+
+.maintenance-spinner__svg {
+    width: 100%;
+    height: 100%;
+}
+
+.maintenance-spinner__bar {
+    --bar-cycle: 1.44s;
+    stroke: var(--color-brand-blue);
+    stroke-opacity: var(--bar-opacity, 1);
+    stroke-width: 3.25;
+    stroke-linecap: round;
+    animation: maintenance-bar-chase var(--bar-cycle) linear infinite;
+    animation-delay: calc(var(--bar-index, 0) * (var(--bar-cycle) / 12));
+}
+
+@keyframes maintenance-bar-chase {
+    0% {
+        stroke: var(--color-brand-green);
+        stroke-opacity: 1;
+    }
+
+    8.34% {
+        stroke: var(--color-brand-blue);
+        stroke-opacity: var(--bar-opacity, 1);
+    }
+
+    100% {
+        stroke: var(--color-brand-blue);
+        stroke-opacity: var(--bar-opacity, 1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .maintenance-spinner__bar {
+        animation: none;
+    }
+
+    .maintenance-spinner__bar:first-of-type {
+        stroke: var(--color-brand-green);
+        stroke-opacity: 1;
+    }
+}
+

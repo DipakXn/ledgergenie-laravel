@@ -11,6 +11,10 @@ class MaintenanceActionLog extends Model
 
     public const ACTION_COMPILED_VIEWS = 'compiled_views';
 
+    public const ACTION_PUBLIC_MAINTENANCE_ENABLED = 'public_maintenance_enabled';
+
+    public const ACTION_PUBLIC_MAINTENANCE_DISABLED = 'public_maintenance_disabled';
+
     protected $fillable = [
         'action',
         'user_id',
