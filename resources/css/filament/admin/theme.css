@@ -1971,3 +1971,38 @@ html.dark body.lg-login-page.fi-body {
     font-size: 0.875rem;
     color: var(--lg-text-muted, #64748b);
 }
+
+/* ==========================================================================
+   URL Redirect Manager — toggle button layout
+   ========================================================================== */
+
+.lg-redirect-type-toggle.fi-fo-toggle-buttons {
+    width: 100%;
+    max-width: 100%;
+}
+
+.lg-redirect-type-toggle .fi-fo-toggle-buttons-btn-ctn {
+    min-width: 0;
+}
+
+.lg-redirect-type-toggle .fi-fo-toggle-buttons-btn-ctn .fi-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    height: auto;
+    min-height: 2.25rem;
+    padding-block: 0.5rem;
+    line-height: 1.25;
+}
+
+.lg-redirect-status-field {
+    margin-top: 0.75rem;
+    padding-top: 0.25rem;
+}
+
+.lg-redirect-status-field .fi-fo-toggle-buttons.fi-btn-group {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+}

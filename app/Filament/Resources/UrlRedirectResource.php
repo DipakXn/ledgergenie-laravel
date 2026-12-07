@@ -112,6 +112,7 @@ class UrlRedirectResource extends Resource
             ->components([
                 Section::make('Source URLs')
                     ->description('Redirects run only when this path would otherwise return a 404. Live pages and existing routes stay in place.')
+                    ->columnSpanFull()
                     ->schema([
                         Repeater::make('sources')
                             ->relationship()
@@ -144,11 +145,14 @@ class UrlRedirectResource extends Resource
 
                 Section::make('Destination')
                     ->description('301 responses are the default for permanent moves. 410 and 451 remove the URL without sending visitors somewhere else.')
+                    ->columnSpanFull()
+                    ->columns(1)
                     ->schema([
                         TextInput::make('destination_url')
                             ->label('Destination URL')
                             ->placeholder('/thank-you/ or https://example.com/thank-you/')
                             ->maxLength(2048)
+                            ->columnSpanFull()
                             ->visible(fn (Get $get): bool => static::destinationRequired($get('status_code')))
                             ->required(fn (Get $get): bool => static::destinationRequired($get('status_code')))
                             ->helperText('A site path starting with /, or a full http(s) URL.'),
@@ -157,8 +161,9 @@ class UrlRedirectResource extends Resource
                             ->label('Redirection Type')
                             ->options(RedirectStatus::class)
                             ->default(RedirectStatus::Permanent->value)
-                            ->inline()
-                            ->grouped()
+                            ->columns(['default' => 1, 'sm' => 2, 'xl' => 3])
+                            ->columnSpanFull()
+                            ->extraAttributes(['class' => 'lg-redirect-type-toggle'])
                             ->required()
                             ->live(),
 
@@ -166,8 +171,9 @@ class UrlRedirectResource extends Resource
                             ->label('Status')
                             ->boolean('Activate', 'Deactivate')
                             ->default(true)
-                            ->inline()
                             ->grouped()
+                            ->columnSpanFull()
+                            ->extraFieldWrapperAttributes(['class' => 'lg-redirect-status-field'])
                             ->required(),
                     ]),
             ]);
