@@ -72,6 +72,10 @@ return [
             UserRole::SuperAdmin->value,
             UserRole::Admin->value,
         ],
+        'admin.redirects' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+        ],
         'admin.website_settings_maintenance' => [
             UserRole::SuperAdmin->value,
             UserRole::Admin->value,
