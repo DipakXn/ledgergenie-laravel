@@ -87,6 +87,10 @@ return [
         'admin.system_logs' => [
             UserRole::SuperAdmin->value,
         ],
+        'admin.queue_monitor' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+        ],
         'admin.users' => [
             UserRole::SuperAdmin->value,
         ],

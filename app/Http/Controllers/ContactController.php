@@ -47,7 +47,7 @@ class ContactController extends Controller
         // Send admin notification — wrapped in try/catch so a mail failure
         // never disrupts the visitor's successful form submission.
         try {
-            app(OutboundMail::class)->send(
+            app(OutboundMail::class)->queue(
                 app(NotificationRecipientResolver::class)->admin(NotificationKey::Contact),
                 new ContactLeadNotification($lead)
             );

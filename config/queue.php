@@ -123,6 +123,14 @@ return [
     'monitor' => [
         'max' => (int) env('QUEUE_MONITOR_MAX', 100),
         'queues' => env('QUEUE_MONITOR_QUEUES', 'database:default'),
+        'media_queue_name' => env('MEDIA_QUEUE', 'media'),
+
+        'alert' => [
+            'enabled' => (bool) env('QUEUE_MONITOR_ALERT_ENABLED', true),
+            'mail_enabled' => (bool) env('QUEUE_MONITOR_ALERT_MAIL', false),
+            'mail_to' => env('QUEUE_MONITOR_ALERT_MAIL_TO'),
+            'throttle_minutes' => (int) env('QUEUE_MONITOR_ALERT_THROTTLE', 60),
+        ],
     ],
 
 ];

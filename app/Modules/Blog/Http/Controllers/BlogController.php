@@ -130,7 +130,7 @@ class BlogController extends Controller
     protected function notifyNewsletterSubscription(Subscriber $subscriber): void
     {
         try {
-            app(OutboundMail::class)->send(
+            app(OutboundMail::class)->queue(
                 app(NotificationRecipientResolver::class)->admin(NotificationKey::Newsletter),
                 new NewsletterSubscriptionNotification($subscriber)
             );
@@ -142,7 +142,7 @@ class BlogController extends Controller
         }
 
         try {
-            app(OutboundMail::class)->send(
+            app(OutboundMail::class)->queue(
                 $subscriber->email,
                 new NewsletterWelcomeMail($subscriber)
             );

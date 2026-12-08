@@ -11,7 +11,9 @@ This document contains important Laravel commands for the LedgerGenie project, i
 
 The only application schedule is `queue:monitor` (see `routes/console.php`). Sitemap, robots, and scheduled page visibility are resolved on each request. Calendly imports happen during `POST /book-demo/calendly/` and do not need their own cron.
 
-The database queue delivers Contact, Sign In, Free Trial, Enterprise sales, and Book Demo notification emails. A worker must be running or those messages stay in `jobs`. Dynamic SMTP, when enabled in the admin panel, is applied when each queued job starts.
+The database queue delivers Contact, Sign In, Free Trial, Enterprise sales, Book Demo, and newsletter notification emails (via `SendOutboundMailJob`). A worker must be running or those messages stay in `jobs`. Dynamic SMTP, when enabled in the admin panel, is applied when each queued job starts.
+
+**Administration → Queue monitor** (`/lg-admin`) shows backlog, failed jobs, retry/forget/flush/clear actions, and matches the scheduled `queue:monitor` health check. Optional `QUEUE_MONITOR_ALERT_MAIL=true` sends a throttled ops email when the busy threshold is exceeded.
 
 ---
 

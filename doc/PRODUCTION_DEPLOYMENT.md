@@ -611,7 +611,7 @@ Run a cron job every 5 minutes to process queued emails and exit cleanly. Use a 
 - `--stop-when-empty`: Worker processes all active jobs in the queue and terminates immediately without consuming ongoing server memory.
 - `--tries=3`: Retries failed jobs up to 3 times before placing them in `failed_jobs`.
 - Failed jobs are stored with UUIDs (`QUEUE_FAILED_DRIVER=database-uuids`) in the `failed_jobs` table.
-- `schedule:run` already invokes `queue:monitor database:default --max=${QUEUE_MONITOR_MAX}` every minute. Inspect `failed_jobs` with `php artisan queue:failed`.
+- `schedule:run` already invokes `queue:monitor database:default --max=${QUEUE_MONITOR_MAX}` every minute. Inspect backlog and failed jobs in **Administration → Queue monitor**, or use `php artisan queue:failed` on the server. Optional: set `QUEUE_MONITOR_ALERT_MAIL=true` and `QUEUE_MONITOR_ALERT_MAIL_TO` for throttled email when the busy threshold is exceeded.
 
 #### Strategy 2: Persistent Daemon / Supervisor (For VPS / Dedicated Hosting)
 

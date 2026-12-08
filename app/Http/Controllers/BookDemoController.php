@@ -95,7 +95,7 @@ class BookDemoController extends Controller
     private function notifyAdmins(BookDemoRequest $bookDemoRequest): void
     {
         try {
-            app(OutboundMail::class)->send(
+            app(OutboundMail::class)->queue(
                 app(NotificationRecipientResolver::class)->admin(NotificationKey::BookDemo),
                 new BookDemoRequestNotification($bookDemoRequest)
             );

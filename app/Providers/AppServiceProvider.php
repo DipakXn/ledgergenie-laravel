@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Listeners\Queue\LogQueueBusy;
 use App\Models\User;
 use App\Modules\Media\Observers\SyncMediaAssetObserver;
 use App\Policies\UserPolicy;
 use App\Services\TrailingSlashUrlGenerator;
 use App\Support\Maintenance\MaintenanceBypass;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Queue\Events\QueueBusy;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -80,5 +82,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, function (Login $event): void {
             MaintenanceBypass::queueCookieIfEligible($event->user instanceof User ? $event->user : null);
         });
+
+        Event::listen(QueueBusy::class, LogQueueBusy::class);
     }
 }

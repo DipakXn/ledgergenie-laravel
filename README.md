@@ -144,6 +144,7 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Website Settings | Administration | General, SEO, Open Graph, robots & custom crawler files, analytics, branding, **Book a Demo** (Calendly URL and API token) |
 | Cache Management | Administration | Read-only cache status; clear sitemap, application, view, route, config, or all application caches (`admin.website_settings_maintenance`) |
 | Maintenance Mode | Administration | Public website maintenance toggle (`admin.website_settings_maintenance`) |
+| Queue monitor | Administration | Database queue backlog, failed jobs, maintenance actions, `queue:monitor` health (`admin.queue_monitor`) |
 | SMTP Settings | Administration | Cluster: SMTP configuration, per-form admin recipients, Test SMTP, Email Logs |
 | System Logs | Administration | Log viewer with search/filters/download/clear (**super admin only**) |
 | Users | Administration | Admin user management with roles |
@@ -153,7 +154,7 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Role | Access |
 |---|---|
 | `super_admin` | Full panel access, Users module (all roles), System Logs |
-| `admin` | CRM, CMS (including Pages), Website Settings, SMTP (Users module is **super admin only**) |
+| `admin` | CRM, CMS (including Pages), Website Settings, Queue monitor, Cache/Maintenance, SMTP (Users module is **super admin only**) |
 | `author` | CMS content only: Blog Posts, Categories, Tags, Media Library (no Pages, CRM, Administration, or Users) |
 
 Panel access is enforced in `User::canAccessPanel()` (active accounts only). Resource and page authorization uses `config/admin-capabilities.php` and `App\Support\Admin\AdminCapabilities` — navigation hiding is not sufficient on its own.
@@ -674,7 +675,7 @@ Outgoing mail uses `.env` `MAIL_*` until an admin turns on **Dynamic SMTP**. Whe
 
 Tables: `smtp_settings`, `notification_recipient_settings`, `email_logs` (migrations dated `2026_09_13` and `2026_09_15`). Passwords are stored encrypted. `MailServiceProvider` registers the `dynamic_smtp` transport and writes email logs on send.
 
-Lead emails are still queued (`QUEUE_CONNECTION=database`). A queue worker must be running or those messages stay in `jobs`.
+Lead and newsletter notifications are queued through `SendOutboundMailJob` (`QUEUE_CONNECTION=database`). A queue worker must be running or those messages stay in `jobs`. Test SMTP in the admin panel is never queued.
 
 ---
 
