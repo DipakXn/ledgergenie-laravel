@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
 use App\Filament\Resources\SubscriberResource\Pages\ListSubscribers;
+use App\Filament\Resources\SubscriberResource\Pages\ViewSubscriber;
 use App\Mail\NewsletterSubscriptionNotification;
 use App\Mail\NewsletterWelcomeMail;
 use App\Models\Page;
@@ -443,8 +444,13 @@ class BlogTest extends TestCase
         ]);
 
         $subscriber = Subscriber::query()->where('email', 'ada@firm.com')->firstOrFail();
+        $welcomeHtml = (new NewsletterWelcomeMail($subscriber))->render();
         $this->assertStringContainsString('ada@firm.com', (new NewsletterSubscriptionNotification($subscriber))->render());
-        $this->assertStringContainsString('ada@firm.com', (new NewsletterWelcomeMail($subscriber))->render());
+        $this->assertStringContainsString('ada@firm.com', $welcomeHtml);
+        $this->assertStringContainsString('Subscribe Successfully!', $welcomeHtml);
+        $this->assertStringContainsString('We will email you when new posts and updates are published.', $welcomeHtml);
+        $this->assertStringNotContainsString("You're on the list", $welcomeHtml);
+        $this->assertStringNotContainsString('bookkeeping automation', $welcomeHtml);
 
         Mail::assertSent(NewsletterSubscriptionNotification::class, function (NewsletterSubscriptionNotification $mail): bool {
             return $mail->hasTo('admin@example.com') && $mail->subscriber->email === 'ada@firm.com';
@@ -458,11 +464,11 @@ class BlogTest extends TestCase
 
         $repeat->assertRedirect();
         $this->assertStringEndsWith('/blogs/#blog-newsletter', (string) $repeat->headers->get('Location'));
-        $repeat->assertSessionHas('newsletter_status');
+        $repeat->assertSessionHas('newsletter_status', 'This email address is already subscribed to our newsletter.');
 
         $this->assertSame(1, Subscriber::query()->count());
-        Mail::assertSent(NewsletterSubscriptionNotification::class, 2);
-        Mail::assertSent(NewsletterWelcomeMail::class, 2);
+        Mail::assertSent(NewsletterSubscriptionNotification::class, 1);
+        Mail::assertSent(NewsletterWelcomeMail::class, 1);
     }
 
     public function test_newsletter_subscribe_rejects_an_invalid_email(): void
@@ -494,7 +500,27 @@ class BlogTest extends TestCase
             ->assertSuccessful()
             ->assertSee('Newsletter')
             ->assertSee('reader@firm.com')
-            ->assertSee('Active');
+            ->assertSee('Active')
+            ->assertSee('Unread');
+    }
+
+    public function test_viewing_a_newsletter_subscriber_marks_it_as_read(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+        $subscriber = Subscriber::query()->create([
+            'email' => 'reader@firm.com',
+            'is_active' => true,
+            'subscribed_at' => now(),
+            'is_read' => false,
+        ]);
+
+        $this->assertFalse($subscriber->fresh()->is_read);
+
+        Livewire::actingAs($user)
+            ->test(ViewSubscriber::class, ['record' => $subscriber->getKey()])
+            ->assertSuccessful();
+
+        $this->assertTrue($subscriber->fresh()->is_read);
     }
 
     public function test_category_and_tag_links_stay_hidden_until_blog_posts_is_open(): void

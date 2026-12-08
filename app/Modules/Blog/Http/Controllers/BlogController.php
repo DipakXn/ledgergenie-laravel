@@ -114,11 +114,22 @@ class BlogController extends Controller
 
     public function subscribe(SubscribeNewsletterRequest $request): RedirectResponse
     {
-        $subscriber = Subscriber::query()->firstOrNew([
-            'email' => $request->validated('email'),
-        ]);
+        $email = $request->validated('email');
+        $existing = Subscriber::query()->where('email', $email)->first();
+
+        if ($existing?->is_active) {
+            return redirect()->to($this->newsletterReturnUrl())
+                ->with('newsletter_status', 'This email address is already subscribed to our newsletter.');
+        }
+
+        $reactivating = $existing !== null && ! $existing->is_active;
+
+        $subscriber = $existing ?? new Subscriber(['email' => $email]);
         $subscriber->is_active = true;
         $subscriber->subscribed_at = now();
+        if ($reactivating) {
+            $subscriber->is_read = false;
+        }
         $subscriber->save();
 
         $this->notifyNewsletterSubscription($subscriber);

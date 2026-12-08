@@ -1,8 +1,8 @@
 <x-emails.layout
-    title="You're on the list"
+    title="Subscribe Successfully!"
     badge="Newsletter"
     subtitle="Thanks for subscribing to the LedgerGenie Blog."
-    intro="You'll get practical notes on bookkeeping automation, client workflows, and how finance teams get more done with less manual work."
+    intro="We will email you when new posts and updates are published."
     headerBgStart="#1B3A6B"
     headerBgEnd="#2563EB"
     badgeBg="rgba(255,255,255,0.2)"
