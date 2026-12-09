@@ -37,7 +37,13 @@ class SetPerformanceCacheHeaders
             }
 
             if ($request->isMethod('GET') && ! str_starts_with($path, 'admin') && ! str_starts_with($path, 'lg-admin')) {
-                $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=86400, must-revalidate');
+                if ($request->user() !== null) {
+                    $response->headers->set('Cache-Control', 'private, no-store');
+                    $response->headers->set('Pragma', 'no-cache');
+                } else {
+                    $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=86400, must-revalidate');
+                }
+
                 $response->headers->set('Vary', 'Accept-Encoding, Cookie');
             }
         }

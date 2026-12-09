@@ -185,7 +185,9 @@ Alpine.data('productSectionNav', () => ({
 function readStickyHeaderMetrics() {
     const header = document.querySelector('.site-header');
     const hero = document.getElementById('site-hero');
-    const headerHeight = header?.offsetHeight || 80;
+    const toolbar = document.querySelector('.lg-frontend-admin-toolbar');
+    const toolbarHeight = toolbar?.offsetHeight || 0;
+    const headerHeight = (header?.offsetHeight || 80) + toolbarHeight;
     const heroBottom = hero ? hero.offsetTop + hero.offsetHeight : 0;
 
     return {
@@ -194,6 +196,7 @@ function readStickyHeaderMetrics() {
         headerHeight,
         heroBottom,
         scrolled: hero ? window.scrollY + headerHeight >= heroBottom : true,
+        toolbarHeight,
     };
 }
 
@@ -243,7 +246,9 @@ Alpine.data('stickyHeader', () => ({
     },
 
     measureHero() {
-        this._headerHeight = this.$el.offsetHeight || 80;
+        const toolbar = document.querySelector('.lg-frontend-admin-toolbar');
+        const toolbarHeight = toolbar?.offsetHeight || 0;
+        this._headerHeight = (this.$el.offsetHeight || 80) + toolbarHeight;
         this._heroBottom = this.hero ? this.hero.offsetTop + this.hero.offsetHeight : 0;
     },
 

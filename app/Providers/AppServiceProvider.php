@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\View\Composers\FrontendAdminToolbarComposer;
 use App\Listeners\Queue\LogQueueBusy;
 use App\Models\User;
 use App\Modules\Media\Observers\SyncMediaAssetObserver;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -56,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(User::class, UserPolicy::class);
+
+        View::composer('layouts.app', FrontendAdminToolbarComposer::class);
 
         date_default_timezone_set(config('app.timezone'));
 

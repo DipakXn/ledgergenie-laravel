@@ -2,12 +2,20 @@
      Header Component
      Props: none (reads global state from Alpine store)
      ============================================================ --}}
+@props(['showFrontendAdminToolbar' => false])
+
 @php
     $startsOverHero = request()->routeIs('home') || in_array(request()->path(), ['/', ''], true);
 @endphp
 <header
     x-data="stickyHeader"
-    class="site-header fixed top-0 left-0 right-0 z-40 border-b transition-[background-color,border-color,box-shadow,color] duration-300 ease-in-out {{ $startsOverHero ? 'lg-navy-gradient border-transparent' : 'site-header--solid bg-white border-gray-200/80' }}"
+    @class([
+        'site-header fixed left-0 right-0 z-40 border-b transition-[background-color,border-color,box-shadow,color] duration-300 ease-in-out',
+        'site-header--with-admin-toolbar' => $showFrontendAdminToolbar,
+        'top-0' => ! $showFrontendAdminToolbar,
+        'lg-navy-gradient border-transparent' => $startsOverHero,
+        'site-header--solid bg-white border-gray-200/80' => ! $startsOverHero,
+    ])
     :class="{
         'site-header--over-hero lg-navy-gradient border-transparent': isOverHero && ! $store.productMenu.open,
         'site-header--product-open lg-navy-gradient border-transparent': $store.productMenu.open,
@@ -92,4 +100,7 @@
 </header>
 
 {{-- Spacer for fixed header --}}
-<div class="h-16 lg:h-20" aria-hidden="true"></div>
+<div @class([
+    'site-header-spacer h-16 lg:h-20',
+    'site-header-spacer--with-admin-toolbar' => $showFrontendAdminToolbar,
+]) aria-hidden="true"></div>

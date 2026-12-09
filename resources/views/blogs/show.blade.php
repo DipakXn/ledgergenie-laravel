@@ -20,7 +20,11 @@
     @endif
 
     @if($isPreview)
-        <div class="border-b border-amber-200 bg-amber-50 pt-20 text-amber-900 lg:pt-24">
+        <div @class([
+            'border-b border-amber-200 bg-amber-50 text-amber-900',
+            'lg-blog-preview--with-admin-toolbar' => $showFrontendAdminToolbar ?? false,
+            'pt-20 lg:pt-24' => ! ($showFrontendAdminToolbar ?? false),
+        ])>
             <x-ui.container size="xl" class="py-3 text-sm font-medium">
                 Preview. This post is not on the public blog until it is published.
             </x-ui.container>

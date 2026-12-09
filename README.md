@@ -867,7 +867,11 @@ If a required operation could modify or delete existing data, **stop and get exp
 `SetPerformanceCacheHeaders` applies:
 
 - Static assets: `Cache-Control: public, max-age=31536000, immutable`
-- Public Blade pages: `public, max-age=3600, s-maxage=86400, must-revalidate`
+- Public Blade pages (guests): `public, max-age=3600, s-maxage=86400, must-revalidate`
+- Public Blade pages (authenticated panel users): `private, no-store` so personalized markup (frontend admin toolbar, session) is not stored at the edge
+- `Vary: Accept-Encoding, Cookie` on HTML responses
+
+**Cloudflare / CDN check:** After deploy, confirm logged-in HTML returns `Cache-Control: private, no-store` and `CF-Cache-Status` is `BYPASS` or `DYNAMIC` when the session cookie is present. Avoid cache-everything rules on HTML without bypassing on the Laravel session cookie.
 
 ### Database Efficiency
 - Dashboard stats cached **5 minutes**

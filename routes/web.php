@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookDemoController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\FrontendAdminToolbarController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\LlmsController;
 use App\Http\Controllers\RobotsController;
@@ -45,6 +46,10 @@ Route::middleware('throttle:5,1')->group(function () {
     Route::post('/book-demo/calendly/', [BookDemoController::class, 'storeFromCalendly'])->name('book-demo.calendly');
     Route::post('/blogs/subscribe/', [BlogController::class, 'subscribe'])->name('blogs.subscribe');
 });
+
+Route::post('/frontend-admin-toolbar/clear-cache/', [FrontendAdminToolbarController::class, 'clearCache'])
+    ->middleware(['auth', 'throttle:6,1'])
+    ->name('frontend-admin-toolbar.clear-cache');
 
 Route::get('/blogs/', [BlogController::class, 'index'])->name('blogs.index');
 Route::get('/blog/{slug}/preview/', [BlogController::class, 'preview'])
