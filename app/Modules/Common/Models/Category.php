@@ -5,6 +5,7 @@ namespace App\Modules\Common\Models;
 use App\Models\Concerns\HasAutoSlug;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\TaxonomyType;
+use App\Modules\KnowledgeBase\Models\KbArticle;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -66,9 +67,19 @@ class Category extends Model
         return $query->where($query->getModel()->getTable().'.type', TaxonomyType::BLOG);
     }
 
+    public function scopeForKnowledgeBase(Builder $query): Builder
+    {
+        return $query->where($query->getModel()->getTable().'.type', TaxonomyType::KNOWLEDGE_BASE);
+    }
+
     public function articles(): MorphToMany
     {
         return $this->morphedByMany(Article::class, 'categorizable')->using(Categorizable::class);
+    }
+
+    public function kbArticles(): MorphToMany
+    {
+        return $this->morphedByMany(KbArticle::class, 'categorizable')->using(Categorizable::class);
     }
 
 }

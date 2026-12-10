@@ -4,10 +4,13 @@ namespace App\Modules\Common;
 
 /**
  * Categories and tags are partitioned by content type.
- * Blog posts use TaxonomyType::BLOG. A later module, such as case studies
- * or ebooks, adds its own type and keeps its own category and tag records.
+ * Blog posts use TaxonomyType::BLOG. Knowledge base articles use
+ * TaxonomyType::KNOWLEDGE_BASE. Other modules, such as case studies or ebooks,
+ * add their own type and keep separate category and tag records.
  */
 final class TaxonomyType
 {
     public const BLOG = 'blog';
+
+    public const KNOWLEDGE_BASE = 'knowledge_base';
 }
