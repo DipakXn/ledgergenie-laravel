@@ -8,7 +8,8 @@ deploy-config.sh
 /.phpunit.cache
 /database/*.sqlite
 /database/*.sqlite-journal
-/node_modules
+node_modules/
+resources/css/filament/admin/node_modules/
 /storage/*.key
 /storage/pail
 /vendor

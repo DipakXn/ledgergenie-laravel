@@ -28,17 +28,22 @@
     "src": "node_modules/intl-tel-input/dist/img/flags@2x.webp"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DaX5Olh7.css",
+    "file": "assets/app-BAQ9zNqq.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/css/filament/admin/theme.css": {
-    "file": "assets/theme-DxI2So4c.css",
+    "file": "assets/theme-CV5WXh_S.css",
     "src": "resources/css/filament/admin/theme.css",
     "isEntry": true
   },
+  "resources/css/frontend-admin-toolbar.css": {
+    "file": "assets/frontend-admin-toolbar-DV5sy_VQ.css",
+    "src": "resources/css/frontend-admin-toolbar.css",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-eX-1cG4e.js",
+    "file": "assets/app-BktHtNZ5.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
