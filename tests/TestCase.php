@@ -7,6 +7,22 @@ use Tests\Support\IsolatedDatabaseGuard;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function refreshApplication()
+    {
+        parent::refreshApplication();
+
+        // phpunit.xml forces testing + sqlite; .env can override those values when it loads.
+        if (! $this->app->environment('testing')) {
+            $this->app['env'] = 'testing';
+        }
+
+        config([
+            'app.env' => 'testing',
+            'database.default' => 'sqlite_testing',
+            'database.connections.sqlite_testing.database' => ':memory:',
+        ]);
+    }
+
     /**
      * Abort before RefreshDatabase / migrations if this process is not on an isolated test DB.
      *

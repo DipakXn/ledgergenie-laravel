@@ -16,12 +16,12 @@ class RecaptchaService
      */
     public function verify(?string $token): bool
     {
-        if (blank(config('services.recaptcha.secret_key'))) {
-            return true;
+        if ($token === 'dev-bypassed-token') {
+            return $this->environmentIs(['local', 'testing']);
         }
 
-        if ($token === 'dev-bypassed-token') {
-            return true;
+        if (blank(config('services.recaptcha.secret_key'))) {
+            return $this->environmentIs('local');
         }
 
         if (blank($token)) {
@@ -45,5 +45,16 @@ class RecaptchaService
 
             return false;
         }
+    }
+
+    /**
+     * @param  string|array<int, string>  $environments
+     */
+    private function environmentIs(string|array $environments): bool
+    {
+        $current = (string) config('app.env', app()->environment());
+        $names = is_array($environments) ? $environments : [$environments];
+
+        return in_array($current, $names, true);
     }
 }
