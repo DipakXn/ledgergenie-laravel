@@ -59,18 +59,12 @@ export function loadRecaptcha() {
     return recaptchaPromise;
 }
 
-async function renderVisibleRecaptchaWidgets() {
-    try {
-        await loadRecaptcha();
-    } catch (error) {
-        return;
-    }
-
+function renderRecaptchaWidgetsWithin(root = document) {
     if (!window.grecaptcha || typeof window.grecaptcha.render !== 'function') {
         return;
     }
 
-    document.querySelectorAll('.g-recaptcha').forEach((el) => {
+    root.querySelectorAll('.g-recaptcha').forEach((el) => {
         if (el.getAttribute('data-widget-id') || el.childElementCount > 0) {
             return;
         }
@@ -87,6 +81,51 @@ async function renderVisibleRecaptchaWidgets() {
             // Widget may already be rendered.
         }
     });
+}
+
+async function renderVisibleRecaptchaWidgets() {
+    try {
+        await loadRecaptcha();
+    } catch (error) {
+        return;
+    }
+
+    renderRecaptchaWidgetsWithin(document);
+}
+
+export async function ensureRecaptchaIn(root) {
+    const scope = root || document;
+
+    try {
+        await loadRecaptcha();
+    } catch (error) {
+        return '';
+    }
+
+    renderRecaptchaWidgetsWithin(scope);
+
+    const widget = scope.querySelector('.g-recaptcha[data-widget-id]');
+    if (!widget || !window.grecaptcha || typeof window.grecaptcha.getResponse !== 'function') {
+        return '';
+    }
+
+    const widgetId = widget.getAttribute('data-widget-id');
+
+    return widgetId ? (window.grecaptcha.getResponse(widgetId) || '') : '';
+}
+
+export function resetRecaptchaIn(root) {
+    const scope = root || document;
+    const widget = scope.querySelector('.g-recaptcha[data-widget-id]');
+
+    if (!widget || !window.grecaptcha || typeof window.grecaptcha.reset !== 'function') {
+        return;
+    }
+
+    const widgetId = widget.getAttribute('data-widget-id');
+    if (widgetId) {
+        window.grecaptcha.reset(widgetId);
+    }
 }
 
 export function observeRecaptcha() {
@@ -227,9 +266,7 @@ export function observePhoneInputs() {
     ['open-sign-in-modal', 'open-free-trial-modal', 'open-book-demo-modal'].forEach((eventName) => {
         window.addEventListener(eventName, () => {
             init(document);
-            if (eventName === 'open-book-demo-modal') {
-                loadRecaptcha();
-            }
+            loadRecaptcha();
         });
     });
 
@@ -253,3 +290,5 @@ export function observePhoneInputs() {
 
 window.loadRecaptcha = loadRecaptcha;
 window.initPhoneInputs = initPhoneInputs;
+window.ensureRecaptchaIn = ensureRecaptchaIn;
+window.resetRecaptchaIn = resetRecaptchaIn;

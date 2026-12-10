@@ -6,6 +6,7 @@ use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
 use App\Filament\Resources\SubscriberResource\Pages\ListSubscribers;
 use App\Filament\Resources\SubscriberResource\Pages\ViewSubscriber;
+use App\Jobs\Mail\SendOutboundMailJob;
 use App\Mail\NewsletterSubscriptionNotification;
 use App\Mail\NewsletterWelcomeMail;
 use App\Models\Page;
@@ -19,7 +20,8 @@ use App\Support\Content\ContentBlocks;
 use App\Support\RichText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
@@ -29,6 +31,13 @@ use Tests\TestCase;
 class BlogTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(ThrottleRequests::class);
+    }
 
     public function test_listing_shows_published_posts_and_hides_drafts_and_future_scheduled_posts(): void
     {
@@ -429,7 +438,7 @@ class BlogTest extends TestCase
     public function test_newsletter_subscribe_stores_an_email_and_refreshes_a_repeat(): void
     {
         config(['mail.admin_address' => 'admin@example.com']);
-        Mail::fake();
+        Queue::fake();
 
         $created = $this->from('/blogs/')
             ->post('/blogs/subscribe/', ['email' => 'Ada@Firm.com']);
@@ -452,11 +461,13 @@ class BlogTest extends TestCase
         $this->assertStringNotContainsString("You're on the list", $welcomeHtml);
         $this->assertStringNotContainsString('bookkeeping automation', $welcomeHtml);
 
-        Mail::assertSent(NewsletterSubscriptionNotification::class, function (NewsletterSubscriptionNotification $mail): bool {
-            return $mail->hasTo('admin@example.com') && $mail->subscriber->email === 'ada@firm.com';
+        Queue::assertPushed(SendOutboundMailJob::class, function (SendOutboundMailJob $job): bool {
+            return $job->mailable instanceof NewsletterSubscriptionNotification
+                && $job->mailable->subscriber->email === 'ada@firm.com';
         });
-        Mail::assertSent(NewsletterWelcomeMail::class, function (NewsletterWelcomeMail $mail): bool {
-            return $mail->hasTo('ada@firm.com');
+        Queue::assertPushed(SendOutboundMailJob::class, function (SendOutboundMailJob $job): bool {
+            return $job->mailable instanceof NewsletterWelcomeMail
+                && $job->to === 'ada@firm.com';
         });
 
         $repeat = $this->from('/blogs/')
@@ -467,13 +478,28 @@ class BlogTest extends TestCase
         $repeat->assertSessionHas('newsletter_status', 'This email address is already subscribed to our newsletter.');
 
         $this->assertSame(1, Subscriber::query()->count());
-        Mail::assertSent(NewsletterSubscriptionNotification::class, 1);
-        Mail::assertSent(NewsletterWelcomeMail::class, 1);
+        Queue::assertPushed(SendOutboundMailJob::class, 2);
+    }
+
+    public function test_newsletter_subscribe_rejects_honeypot_submissions(): void
+    {
+        Queue::fake();
+
+        $response = $this->from('/blogs/')
+            ->post('/blogs/subscribe/', [
+                'email' => 'bot@example.com',
+                'website' => 'https://spam.example',
+            ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasErrors('website');
+        $this->assertSame(0, Subscriber::query()->count());
+        Queue::assertNothingPushed();
     }
 
     public function test_newsletter_subscribe_rejects_an_invalid_email(): void
     {
-        Mail::fake();
+        Queue::fake();
 
         $invalid = $this->from('/blogs/')
             ->post('/blogs/subscribe/', ['email' => 'not-an-email']);
@@ -483,7 +509,7 @@ class BlogTest extends TestCase
         $invalid->assertSessionHasErrors('email');
 
         $this->assertSame(0, Subscriber::query()->count());
-        Mail::assertNothingSent();
+        Queue::assertNothingPushed();
     }
 
     public function test_newsletter_subscribers_appear_in_the_cms_list(): void

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\Recaptcha;
 use App\Rules\ValidE164Phone;
 use App\Rules\ValidLedgerGeniePlanCode;
 use App\Services\LedgerGenie\LedgerGenieApiService;
@@ -39,6 +40,7 @@ class StoreSignInRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:32', new ValidE164Phone],
             'company' => ['required', 'string', 'max:255'],
             'consent' => ['accepted'],
+            'g-recaptcha-response' => ['required', new Recaptcha],
             'source_page' => ['nullable', 'string', 'max:255'],
             'message' => ['nullable', 'string', 'max:5000'],
         ];
@@ -138,6 +140,7 @@ class StoreSignInRequest extends FormRequest
             'phone.max' => 'Please enter a valid contact number.',
             'company.required' => 'Please enter your company name.',
             'consent.accepted' => 'You must agree to the Terms & Conditions and Privacy Policy.',
+            'g-recaptcha-response.required' => 'Please complete the reCAPTCHA verification to continue.',
             'preferred_date.required' => 'Please select a preferred start date for your trial.',
             'preferred_date.date_format' => 'Please enter a valid preferred start date.',
         ];

@@ -1,4 +1,5 @@
 <div
+    id="sign-in-modal"
     x-data="signInModal()"
     x-show="open"
     x-cloak
@@ -348,6 +349,15 @@
                         </template>
                     </div>
 
+                    @if(config('services.recaptcha.site_key'))
+                        <div>
+                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                            <template x-if="errors['g-recaptcha-response']">
+                                <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors['g-recaptcha-response'][0]"></p>
+                            </template>
+                        </div>
+                    @endif
+
                     {{-- Step 2 Buttons (Back & Submit) --}}
                     <div class="flex items-center gap-3 pt-2">
                         <button
@@ -599,6 +609,10 @@ function signInModal() {
                 this.step = 2;
                 this.$nextTick(() => {
                     this.syncPhoneFromInput();
+                    const root = document.getElementById('sign-in-modal');
+                    if (root && typeof window.ensureRecaptchaIn === 'function') {
+                        window.ensureRecaptchaIn(root);
+                    }
                 });
             }
         },
@@ -652,6 +666,11 @@ function signInModal() {
                 website: this.form.website || ''
             };
 
+            const signInRoot = document.getElementById('sign-in-modal');
+            if (signInRoot && typeof window.ensureRecaptchaIn === 'function') {
+                payload['g-recaptcha-response'] = await window.ensureRecaptchaIn(signInRoot);
+            }
+
             try {
                 const response = await fetch('{{ route("sign-in.store") }}', {
                     method: 'POST',
@@ -686,6 +705,9 @@ function signInModal() {
                     this.errors = data.errors || {};
                     if (this.errors.region || this.errors.user_type || this.errors.plan) {
                         this.step = 1;
+                    }
+                    if (this.errors['g-recaptcha-response'] && signInRoot && typeof window.resetRecaptchaIn === 'function') {
+                        window.resetRecaptchaIn(signInRoot);
                     }
                     if (Object.keys(this.errors).length === 0 && data.message) {
                         this.serverError = data.message;

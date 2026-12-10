@@ -1,4 +1,5 @@
 <div
+    id="free-trial-modal"
     x-data="freeTrialModal()"
     x-show="open"
     x-cloak
@@ -335,6 +336,15 @@
                         </template>
                     </div>
 
+                    @if(config('services.recaptcha.site_key'))
+                        <div>
+                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                            <template x-if="errors['g-recaptcha-response']">
+                                <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors['g-recaptcha-response'][0]"></p>
+                            </template>
+                        </div>
+                    @endif
+
                     {{-- Step 2 Buttons (Back & Submit) --}}
                     <div class="flex items-center gap-3 pt-2">
                         <button
@@ -489,6 +499,12 @@ function freeTrialModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
+                this.$nextTick(() => {
+                    const root = document.getElementById('free-trial-modal');
+                    if (root && typeof window.ensureRecaptchaIn === 'function') {
+                        window.ensureRecaptchaIn(root);
+                    }
+                });
             }
         },
 
@@ -545,6 +561,11 @@ function freeTrialModal() {
                 payload.preferred_date = this.form.preferredDate;
             }
 
+            const trialRoot = document.getElementById('free-trial-modal');
+            if (trialRoot && typeof window.ensureRecaptchaIn === 'function') {
+                payload['g-recaptcha-response'] = await window.ensureRecaptchaIn(trialRoot);
+            }
+
             try {
                 const response = await fetch('{{ route("sign-in.store") }}', {
                     method: 'POST',
@@ -573,6 +594,9 @@ function freeTrialModal() {
                     this.errors = data.errors || {};
                     if (this.errors.region || this.errors.user_type || this.errors.start_trial) {
                         this.step = 1;
+                    }
+                    if (this.errors['g-recaptcha-response'] && trialRoot && typeof window.resetRecaptchaIn === 'function') {
+                        window.resetRecaptchaIn(trialRoot);
                     }
                     if (Object.keys(this.errors).length === 0 && data.message) {
                         this.serverError = data.message;

@@ -36,6 +36,7 @@ Route::get('/terms-and-conditions/', [PageController::class, 'show'])->name('ter
 // Rate-limited sign-in plan lookup (server-side proxy to LedgerGenie API)
 Route::middleware('throttle:30,1')->group(function () {
     Route::get('/sign-in/plans/', [SignInController::class, 'plans'])->name('sign-in.plans');
+    Route::get('/book-demo/calendly-token/', [BookDemoController::class, 'calendlyToken'])->name('book-demo.calendly-token');
 });
 
 // Rate-limited form submission endpoints to prevent spam & DDoS attacks

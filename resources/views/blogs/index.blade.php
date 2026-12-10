@@ -246,8 +246,19 @@
                         </div>
 
                         <div class="lg:col-span-5">
-                            <form method="post" action="{{ route('blogs.subscribe') }}" class="flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-2 sm:flex-row">
+                            <form method="post" action="{{ route('blogs.subscribe') }}" class="relative flex flex-col gap-2 rounded-2xl border border-white/15 bg-white/10 p-2 sm:flex-row">
                                 @csrf
+                                <div aria-hidden="true" class="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">
+                                    <label for="newsletter_website">Website</label>
+                                    <input
+                                        type="text"
+                                        id="newsletter_website"
+                                        name="website"
+                                        tabindex="-1"
+                                        autocomplete="off"
+                                        value=""
+                                    >
+                                </div>
                                 <label for="newsletter-email" class="sr-only">Email address</label>
                                 <input
                                     id="newsletter-email"

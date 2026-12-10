@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\NotificationKey;
 use App\Http\Requests\StoreBookDemoRequest;
+use App\Http\Requests\StoreCalendlyBookingRequest;
+use App\Services\Calendly\CalendlyCompletionToken;
 use App\Mail\BookDemoRequestNotification;
 use App\Models\BookDemoRequest;
 use App\Services\Calendly\CalendlyBookDemoSync;
@@ -12,7 +14,6 @@ use App\Services\Mail\MailErrorSanitizer;
 use App\Services\Mail\NotificationRecipientResolver;
 use App\Services\Mail\OutboundMail;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -56,14 +57,22 @@ class BookDemoController extends Controller
     }
 
     /**
+     * Issue a short-lived token used to verify browser-initiated Calendly completions.
+     */
+    public function calendlyToken(CalendlyCompletionToken $token): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'token' => $token->issue(),
+        ]);
+    }
+
+    /**
      * Save a completed Calendly booking using the server-side API token.
      */
-    public function storeFromCalendly(Request $request, CalendlyBookDemoSync $sync): JsonResponse
+    public function storeFromCalendly(StoreCalendlyBookingRequest $request, CalendlyBookDemoSync $sync): JsonResponse
     {
-        $validated = $request->validate([
-            'invitee_uri' => ['required', 'string', 'max:255'],
-            'event_uri' => ['required', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         try {
             $result = $sync->import(

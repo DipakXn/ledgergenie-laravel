@@ -101,6 +101,7 @@ function bookDemoModal() {
         calendlyReady: false,
         mounting: false,
         mounted: false,
+        completionToken: '',
 
         init() {
             this.bindBookingListener();
@@ -113,9 +114,32 @@ function bookDemoModal() {
         openModal() {
             this.open = true;
             document.body.style.overflow = 'hidden';
+            this.fetchCompletionToken();
             if (!this.mounted) {
                 this.mountCalendly();
             }
+        },
+
+        fetchCompletionToken() {
+            const csrf = document.querySelector('meta[name="csrf-token"]');
+
+            fetch(@json(route('book-demo.calendly-token')), {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : '',
+                },
+            })
+                .then((response) => response.json())
+                .then((data) => {
+                    if (data && data.success && data.token) {
+                        this.completionToken = data.token;
+                    }
+                })
+                .catch(() => {
+                    this.completionToken = '';
+                });
         },
 
         closeModal() {
@@ -236,6 +260,7 @@ function bookDemoModal() {
                 body: JSON.stringify({
                     invitee_uri: inviteeUri,
                     event_uri: eventUri,
+                    completion_token: this.completionToken || '',
                 }),
             }).then((response) => {
                 if (!response.ok) {
