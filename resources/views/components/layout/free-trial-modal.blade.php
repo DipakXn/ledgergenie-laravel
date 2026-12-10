@@ -420,10 +420,13 @@
     </div>
 </div>
 
+@include('partials.lg-recaptcha-modal-helpers')
+
 <script>
 function freeTrialModal() {
     return {
         open: false,
+        recaptchaEnabled: @json(filled(config('services.recaptcha.site_key'))),
         step: 1,
         loading: false,
         redirecting: false,
@@ -499,10 +502,14 @@ function freeTrialModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
-                this.$nextTick(() => {
+                this.$nextTick(async () => {
+                    if (!this.recaptchaEnabled) {
+                        return;
+                    }
+
                     const root = document.getElementById('free-trial-modal');
-                    if (root && typeof window.ensureRecaptchaIn === 'function') {
-                        window.ensureRecaptchaIn(root);
+                    if (root && typeof window.lgReadRecaptchaToken === 'function') {
+                        await window.lgReadRecaptchaToken(root);
                     }
                 });
             }
@@ -562,8 +569,10 @@ function freeTrialModal() {
             }
 
             const trialRoot = document.getElementById('free-trial-modal');
-            if (trialRoot && typeof window.ensureRecaptchaIn === 'function') {
-                payload['g-recaptcha-response'] = await window.ensureRecaptchaIn(trialRoot);
+            if (this.recaptchaEnabled) {
+                payload['g-recaptcha-response'] = trialRoot && typeof window.lgReadRecaptchaToken === 'function'
+                    ? await window.lgReadRecaptchaToken(trialRoot)
+                    : '';
             }
 
             try {
@@ -595,8 +604,10 @@ function freeTrialModal() {
                     if (this.errors.region || this.errors.user_type || this.errors.start_trial) {
                         this.step = 1;
                     }
-                    if (this.errors['g-recaptcha-response'] && trialRoot && typeof window.resetRecaptchaIn === 'function') {
-                        window.resetRecaptchaIn(trialRoot);
+                    if (this.errors['g-recaptcha-response'] && trialRoot) {
+                        if (typeof window.lgResetRecaptchaToken === 'function') {
+                            window.lgResetRecaptchaToken(trialRoot);
+                        }
                     }
                     if (Object.keys(this.errors).length === 0 && data.message) {
                         this.serverError = data.message;

@@ -1,7 +1,11 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import focus from '@alpinejs/focus';
-import { observePhoneInputs, observeRecaptcha } from './integrations';
+import { ensureRecaptchaIn, observePhoneInputs, observeRecaptcha, resetRecaptchaIn } from './integrations';
+
+// Keep modal helpers on window for older Blade caches; imported so the bundle cannot tree-shake them away.
+window.ensureRecaptchaIn = ensureRecaptchaIn;
+window.resetRecaptchaIn = resetRecaptchaIn;
 
 // Register plugins
 Alpine.plugin(collapse);

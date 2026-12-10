@@ -431,10 +431,13 @@
     </div>
 </div>
 
+@include('partials.lg-recaptcha-modal-helpers')
+
 <script>
 function signInModal() {
     return {
         open: false,
+        recaptchaEnabled: @json(filled(config('services.recaptcha.site_key'))),
         step: 1,
         loading: false,
         redirecting: false,
@@ -607,11 +610,15 @@ function signInModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
-                this.$nextTick(() => {
+                this.$nextTick(async () => {
                     this.syncPhoneFromInput();
+                    if (!this.recaptchaEnabled) {
+                        return;
+                    }
+
                     const root = document.getElementById('sign-in-modal');
-                    if (root && typeof window.ensureRecaptchaIn === 'function') {
-                        window.ensureRecaptchaIn(root);
+                    if (root && typeof window.lgReadRecaptchaToken === 'function') {
+                        await window.lgReadRecaptchaToken(root);
                     }
                 });
             }
@@ -667,8 +674,10 @@ function signInModal() {
             };
 
             const signInRoot = document.getElementById('sign-in-modal');
-            if (signInRoot && typeof window.ensureRecaptchaIn === 'function') {
-                payload['g-recaptcha-response'] = await window.ensureRecaptchaIn(signInRoot);
+            if (this.recaptchaEnabled) {
+                payload['g-recaptcha-response'] = signInRoot && typeof window.lgReadRecaptchaToken === 'function'
+                    ? await window.lgReadRecaptchaToken(signInRoot)
+                    : '';
             }
 
             try {
@@ -706,8 +715,10 @@ function signInModal() {
                     if (this.errors.region || this.errors.user_type || this.errors.plan) {
                         this.step = 1;
                     }
-                    if (this.errors['g-recaptcha-response'] && signInRoot && typeof window.resetRecaptchaIn === 'function') {
-                        window.resetRecaptchaIn(signInRoot);
+                    if (this.errors['g-recaptcha-response'] && signInRoot) {
+                        if (typeof window.lgResetRecaptchaToken === 'function') {
+                            window.lgResetRecaptchaToken(signInRoot);
+                        }
                     }
                     if (Object.keys(this.errors).length === 0 && data.message) {
                         this.serverError = data.message;

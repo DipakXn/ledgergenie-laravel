@@ -65,7 +65,11 @@ function renderRecaptchaWidgetsWithin(root = document) {
     }
 
     root.querySelectorAll('.g-recaptcha').forEach((el) => {
-        if (el.getAttribute('data-widget-id') || el.childElementCount > 0) {
+        if (el.getAttribute('data-widget-id')) {
+            return;
+        }
+
+        if (el.childElementCount > 0) {
             return;
         }
 
@@ -104,14 +108,27 @@ export async function ensureRecaptchaIn(root) {
 
     renderRecaptchaWidgetsWithin(scope);
 
-    const widget = scope.querySelector('.g-recaptcha[data-widget-id]');
-    if (!widget || !window.grecaptcha || typeof window.grecaptcha.getResponse !== 'function') {
+    if (!window.grecaptcha || typeof window.grecaptcha.getResponse !== 'function') {
         return '';
     }
 
-    const widgetId = widget.getAttribute('data-widget-id');
+    for (const widget of scope.querySelectorAll('.g-recaptcha[data-widget-id]')) {
+        const widgetId = widget.getAttribute('data-widget-id');
+        if (!widgetId) {
+            continue;
+        }
 
-    return widgetId ? (window.grecaptcha.getResponse(widgetId) || '') : '';
+        const token = window.grecaptcha.getResponse(widgetId);
+        if (token) {
+            return token;
+        }
+    }
+
+    try {
+        return window.grecaptcha.getResponse() || '';
+    } catch (error) {
+        return '';
+    }
 }
 
 export function resetRecaptchaIn(root) {
