@@ -82,10 +82,6 @@
                         </div>
                     </div>
 
-                    <div class="inline-flex items-center px-3.5 py-1 rounded-full bg-brand-blue text-white text-xs font-bold uppercase tracking-wider shadow-2xs">
-                        Coming Soon
-                    </div>
-
                     <p class="text-slate-700 text-sm sm:text-base leading-relaxed font-normal">
                         AI-powered OCR engine reads and processes invoices, bills and receipts; no manual entry required.
                     </p>
