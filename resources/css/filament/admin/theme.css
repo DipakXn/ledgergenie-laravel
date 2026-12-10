@@ -2006,3 +2006,16 @@ html.dark body.lg-login-page.fi-body {
     max-width: 100%;
     flex-wrap: wrap;
 }
+
+/* Website health — latest snapshot check cards */
+.lg-website-health-checks {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 767px) {
+    .lg-website-health-checks {
+        grid-template-columns: 1fr;
+    }
+}

@@ -4,12 +4,15 @@ namespace App\Providers;
 
 use App\Http\View\Composers\FrontendAdminToolbarComposer;
 use App\Listeners\Queue\LogQueueBusy;
+use App\Listeners\Queue\UpdateQueueWorkerHeartbeat;
 use App\Models\User;
 use App\Modules\Media\Observers\SyncMediaAssetObserver;
 use App\Policies\UserPolicy;
 use App\Services\TrailingSlashUrlGenerator;
 use App\Support\Maintenance\MaintenanceBypass;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\QueueBusy;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -88,5 +91,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(QueueBusy::class, LogQueueBusy::class);
+        Event::listen(JobProcessed::class, UpdateQueueWorkerHeartbeat::class);
+        Event::listen(JobFailed::class, UpdateQueueWorkerHeartbeat::class);
     }
 }

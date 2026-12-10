@@ -91,6 +91,10 @@ return [
             UserRole::SuperAdmin->value,
             UserRole::Admin->value,
         ],
+        'admin.website_health' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+        ],
         'admin.users' => [
             UserRole::SuperAdmin->value,
         ],

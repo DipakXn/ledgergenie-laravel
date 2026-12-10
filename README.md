@@ -145,6 +145,7 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Cache Management | Administration | Read-only cache status; clear sitemap, application, view, route, config, or all application caches (`admin.website_settings_maintenance`) |
 | Maintenance Mode | Administration | Public website maintenance toggle (`admin.website_settings_maintenance`) |
 | Queue monitor | Administration | Database queue backlog, failed jobs, maintenance actions, `queue:monitor` health (`admin.queue_monitor`) |
+| Website health | Administration | Read-only snapshots of site, database, storage, scheduler, queue, SSL, and recent errors (`admin.website_health`) |
 | SMTP Settings | Administration | Cluster: SMTP configuration, per-form admin recipients, Test SMTP, Email Logs |
 | System Logs | Administration | Log viewer with search/filters/download/clear (**super admin only**) |
 | Users | Administration | Admin user management with roles |
@@ -154,7 +155,7 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Role | Access |
 |---|---|
 | `super_admin` | Full panel access, Users module (all roles), System Logs |
-| `admin` | CRM, CMS (including Pages), Website Settings, Queue monitor, Cache/Maintenance, SMTP (Users module is **super admin only**) |
+| `admin` | CRM, CMS (including Pages), Website Settings, Website health, Queue monitor, Cache/Maintenance, SMTP (Users module is **super admin only**) |
 | `author` | CMS content only: Blog Posts, Categories, Tags, Media Library (no Pages, CRM, Administration, or Users) |
 
 Panel access is enforced in `User::canAccessPanel()` (active accounts only). Resource and page authorization uses `config/admin-capabilities.php` and `App\Support\Admin\AdminCapabilities` — navigation hiding is not sufficient on its own.
@@ -183,6 +184,12 @@ Panel access is enforced in `User::canAccessPanel()` (active accounts only). Res
 **CLI / deploy:** `optimize:clear`, `event:clear`, and rebuild commands (`config:cache`, `route:cache`, etc.) remain deploy/cron tasks — see [Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md). Admin clear-all does not replace post-deploy optimization.
 
 > The `cache` table must be dedicated to this application. `Cache::flush()` removes all rows in the configured default cache store; `CACHE_PREFIX` does not limit flush scope.
+
+### Admin — Website health
+
+**Administration → Website health** (`admin.website_health`) shows read-only snapshots of the public site, database, storage, disk space, scheduler and queue signals, SSL certificate (HTTPS URLs), environment details, and recent log errors. Use **Run check** for an on-demand snapshot (throttled). Scheduled checks run every five minutes via `website-health:run` when server cron executes `schedule:run`. History is pruned daily (`website-health:prune`) according to `WEBSITE_HEALTH_HISTORY_RETENTION_DAYS` (default 30). Optional env: `WEBSITE_HEALTH_URL` (defaults to `APP_URL`), `WEBSITE_HEALTH_CHECK_SSL=false` for local dev.
+
+**Prerequisite migration:** `2026_12_10_000000_create_website_health_checks_table.php`. Run `php artisan migrate` on each environment before relying on history. Until migrated, the module UI loads but **Run check** will fail when saving a snapshot.
 
 ### Admin — Public maintenance mode
 

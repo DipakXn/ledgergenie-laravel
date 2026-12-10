@@ -9,11 +9,13 @@ This document contains important Laravel commands for the LedgerGenie project, i
 >
 > **Live media (`MEDIA_ROOT`):** `/home/ledgergenie/public_html/stg/uploads` (staging) or `/home/ledgergenie/public_html/uploads` (production). See [PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md) and [DEPLOYMENT-GitHub-GUIDE.md](DEPLOYMENT-GitHub-GUIDE.md).
 
-The only application schedule is `queue:monitor` (see `routes/console.php`). Sitemap, robots, and scheduled page visibility are resolved on each request. Calendly imports happen during `POST /book-demo/calendly/` and do not need their own cron.
+Scheduled tasks in `routes/console.php`: `queue:monitor` (every minute), website-health scheduler heartbeat (every minute), `website-health:run` (every five minutes), and `website-health:prune` (daily). Sitemap, robots, and scheduled page visibility are resolved on each request. Calendly imports happen during `POST /book-demo/calendly/` and do not need their own cron.
 
 The database queue delivers Contact, Sign In, Free Trial, Enterprise sales, Book Demo, and newsletter notification emails (via `SendOutboundMailJob`). A worker must be running or those messages stay in `jobs`. Dynamic SMTP, when enabled in the admin panel, is applied when each queued job starts.
 
 **Administration → Queue monitor** (`/lg-admin`) shows backlog, failed jobs, retry/forget/flush/clear actions, and matches the scheduled `queue:monitor` health check. Optional `QUEUE_MONITOR_ALERT_MAIL=true` sends a throttled ops email when the busy threshold is exceeded.
+
+**Administration → Website health** records read-only snapshots (site, database, storage, scheduler, queue, SSL, environment, recent errors). Manual checks run from the panel; history builds automatically when cron runs `schedule:run`.
 
 ---
 
