@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\NewsletterList;
+
 class NewsletterArchiveRedirect
 {
     public static function url(?string $previous = null): string
@@ -13,9 +15,15 @@ class NewsletterArchiveRedirect
         }
 
         $base = explode('#', $previous, 2)[0];
-        $path = parse_url($base, PHP_URL_PATH) ?? '';
-        $fragment = str_contains($path, '/case-studies') ? 'case-study-newsletter' : 'blog-newsletter';
+        $fragment = self::listFromPrevious($previous) === NewsletterList::CaseStudy
+            ? 'case-study-newsletter'
+            : 'blog-newsletter';
 
         return $base.'#'.$fragment;
+    }
+
+    public static function listFromPrevious(?string $previous = null): NewsletterList
+    {
+        return NewsletterList::fromPreviousUrl($previous);
     }
 }

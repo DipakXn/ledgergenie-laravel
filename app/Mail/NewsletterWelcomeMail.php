@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\NewsletterList;
 use App\Modules\Newsletter\Models\Subscriber;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -17,8 +18,10 @@ class NewsletterWelcomeMail extends Mailable
 
     public function envelope(): Envelope
     {
+        $list = $this->subscriber->newsletter_list ?? NewsletterList::Blog;
+
         return new Envelope(
-            subject: "You're subscribed to the LedgerGenie Blog",
+            subject: $list->welcomeSubject(),
         );
     }
 

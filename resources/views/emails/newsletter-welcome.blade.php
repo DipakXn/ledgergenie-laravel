@@ -1,8 +1,20 @@
+@php
+    $list = $subscriber->newsletter_list ?? \App\Enums\NewsletterList::Blog;
+    $subtitle = match ($list) {
+        \App\Enums\NewsletterList::CaseStudy => 'Thanks for subscribing to LedgerGenie case study updates.',
+        default => 'Thanks for subscribing to the LedgerGenie Blog.',
+    };
+    $intro = match ($list) {
+        \App\Enums\NewsletterList::CaseStudy => 'We will email you when new customer stories, rollout playbooks, and success highlights are published.',
+        default => 'We will email you when new posts and updates are published.',
+    };
+@endphp
+
 <x-emails.layout
     title="Subscribe Successfully!"
     badge="Newsletter"
-    subtitle="Thanks for subscribing to the LedgerGenie Blog."
-    intro="We will email you when new posts and updates are published."
+    :subtitle="$subtitle"
+    :intro="$intro"
     headerBgStart="#1B3A6B"
     headerBgEnd="#2563EB"
     badgeBg="rgba(255,255,255,0.2)"
@@ -24,6 +36,7 @@
     </p>
 
     <x-slot:meta>
+        <p style="margin: 0;">List: {{ $list->label() }}</p>
         <p style="margin: 0;">Subscribed: {{ optional($subscriber->subscribed_at)->format('D, d M Y \a\t H:i') ?? '—' }} UTC</p>
     </x-slot:meta>
 </x-emails.layout>

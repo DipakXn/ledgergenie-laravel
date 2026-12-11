@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\NewsletterList;
 use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Support\AdminUi;
 use App\Filament\Resources\SubscriberResource\Pages\ListSubscribers;
@@ -79,6 +80,11 @@ class SubscriberResource extends Resource
                         TextEntry::make('email')
                             ->label('Email')
                             ->copyable(),
+                        TextEntry::make('newsletter_list')
+                            ->label('Newsletter')
+                            ->badge()
+                            ->formatStateUsing(fn (?NewsletterList $state): string => $state?->label() ?? NewsletterList::Blog->label())
+                            ->color(fn (?NewsletterList $state): string => $state === NewsletterList::CaseStudy ? 'info' : 'primary'),
                         TextEntry::make('is_active')
                             ->label('Status')
                             ->badge()
@@ -117,6 +123,12 @@ class SubscriberResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->copyable(),
+                TextColumn::make('newsletter_list')
+                    ->label('Newsletter')
+                    ->badge()
+                    ->formatStateUsing(fn (?NewsletterList $state): string => $state?->label() ?? NewsletterList::Blog->label())
+                    ->color(fn (?NewsletterList $state): string => $state === NewsletterList::CaseStudy ? 'info' : 'primary')
+                    ->sortable(),
                 TextColumn::make('is_active')
                     ->label('Subscription')
                     ->badge()
@@ -146,6 +158,11 @@ class SubscriberResource extends Resource
                         '1' => 'Active',
                         '0' => 'Inactive',
                     ]),
+                SelectFilter::make('newsletter_list')
+                    ->label('Newsletter')
+                    ->options(collect(NewsletterList::cases())->mapWithKeys(
+                        fn (NewsletterList $list): array => [$list->value => $list->label()]
+                    )->all()),
             ])
             ->recordActions(AdminUi::recordActions([
                 ViewAction::make(),

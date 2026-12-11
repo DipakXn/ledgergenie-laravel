@@ -2,6 +2,7 @@
 
 namespace App\Modules\Blog\Http\Controllers;
 
+use App\Enums\NewsletterList;
 use App\Enums\NotificationKey;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubscribeNewsletterRequest;
@@ -116,9 +117,15 @@ class BlogController extends Controller
     public function subscribe(SubscribeNewsletterRequest $request): RedirectResponse
     {
         $email = $request->validated('email');
+        $newsletterList = NewsletterList::fromPreviousUrl();
         $existing = Subscriber::query()->where('email', $email)->first();
 
         if ($existing?->is_active) {
+            if ($existing->newsletter_list !== $newsletterList) {
+                $existing->newsletter_list = $newsletterList;
+                $existing->save();
+            }
+
             return redirect()->to($this->newsletterReturnUrl())
                 ->with('newsletter_status', 'This email address is already subscribed to our newsletter.');
         }
@@ -126,6 +133,7 @@ class BlogController extends Controller
         $reactivating = $existing !== null && ! $existing->is_active;
 
         $subscriber = $existing ?? new Subscriber(['email' => $email]);
+        $subscriber->newsletter_list = $newsletterList;
         $subscriber->is_active = true;
         $subscriber->subscribed_at = now();
         if ($reactivating) {

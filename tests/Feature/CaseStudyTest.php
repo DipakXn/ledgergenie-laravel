@@ -6,6 +6,9 @@ use App\Modules\Blog\Models\Article;
 use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Common\Models\Category;
 use App\Modules\Common\TaxonomyType;
+use App\Enums\NewsletterList;
+use App\Mail\NewsletterSubscriptionNotification;
+use App\Mail\NewsletterWelcomeMail;
 use App\Modules\Newsletter\Models\Subscriber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -151,7 +154,20 @@ class CaseStudyTest extends TestCase
         $this->assertDatabaseHas('subscribers', [
             'email' => 'reader@firm.com',
             'is_active' => true,
+            'newsletter_list' => NewsletterList::CaseStudy->value,
         ]);
         $this->assertSame(1, Subscriber::query()->count());
+
+        $subscriber = Subscriber::query()->where('email', 'reader@firm.com')->firstOrFail();
+        $welcomeMail = new NewsletterWelcomeMail($subscriber);
+        $welcomeHtml = $welcomeMail->render();
+        $this->assertSame("You're subscribed to LedgerGenie Case Studies", $welcomeMail->envelope()->subject);
+        $this->assertStringContainsString('case study updates', strtolower($welcomeHtml));
+        $this->assertStringContainsString('customer stories', strtolower($welcomeHtml));
+
+        $adminMail = new NewsletterSubscriptionNotification($subscriber);
+        $adminHtml = $adminMail->render();
+        $this->assertStringContainsString('New case study newsletter subscription', $adminMail->envelope()->subject);
+        $this->assertStringContainsString('case study digest', strtolower($adminHtml));
     }
 }

@@ -450,6 +450,7 @@ class BlogTest extends TestCase
         $this->assertDatabaseHas('subscribers', [
             'email' => 'ada@firm.com',
             'is_active' => true,
+            'newsletter_list' => 'blog',
         ]);
 
         $subscriber = Subscriber::query()->where('email', 'ada@firm.com')->firstOrFail();
@@ -458,6 +459,9 @@ class BlogTest extends TestCase
         $this->assertStringContainsString('ada@firm.com', $welcomeHtml);
         $this->assertStringContainsString('Subscribe Successfully!', $welcomeHtml);
         $this->assertStringContainsString('We will email you when new posts and updates are published.', $welcomeHtml);
+        $this->assertSame("You're subscribed to the LedgerGenie Blog", (new NewsletterWelcomeMail($subscriber))->envelope()->subject);
+        $this->assertStringContainsString('LedgerGenie Blog', $welcomeHtml);
+        $this->assertStringContainsString('New blog newsletter subscription', (new NewsletterSubscriptionNotification($subscriber))->envelope()->subject);
         $this->assertStringNotContainsString("You're on the list", $welcomeHtml);
         $this->assertStringNotContainsString('bookkeeping automation', $welcomeHtml);
 
@@ -517,6 +521,7 @@ class BlogTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
         Subscriber::query()->create([
             'email' => 'reader@firm.com',
+            'newsletter_list' => 'blog',
             'is_active' => true,
             'subscribed_at' => now(),
         ]);
@@ -526,6 +531,7 @@ class BlogTest extends TestCase
             ->assertSuccessful()
             ->assertSee('Newsletter')
             ->assertSee('reader@firm.com')
+            ->assertSee('Blog')
             ->assertSee('Active')
             ->assertSee('Unread');
     }
