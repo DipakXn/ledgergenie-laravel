@@ -161,7 +161,6 @@ class CaseStudyController extends Controller
         }
 
         return CaseStudyTemplates::render($caseStudy, [
-            'related' => $caseStudy->relatedCaseStudies(),
             'seoable' => $caseStudy,
             'seoOverrides' => $overrides,
             'isPreview' => $preview,

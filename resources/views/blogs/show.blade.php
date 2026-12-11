@@ -152,7 +152,26 @@
         <section class="py-12">
             <x-ui.container size="xl">
                 <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-                    <aside class="order-2 space-y-6 lg:sticky lg:top-28 lg:order-1 lg:col-span-4">
+                    <article class="order-1 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-card sm:p-10 lg:col-span-8 lg:p-12">
+                        @if(filled($article->content))
+                            <x-content.blocks :blocks="$article->content" :show-toc="false" />
+                        @endif
+
+                        @if($article->tags->isNotEmpty())
+                            <div class="mt-8 flex flex-wrap gap-2">
+                                @foreach($article->tags as $tag)
+                                    <a href="{{ route('blogs.index', ['tag' => $tag->slug]) }}" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#eef0fa] hover:text-brand-blue">{{ $tag->name }}</a>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        <div class="mt-10 flex items-center gap-5 border-t border-slate-200 pt-8">
+                            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-xl font-bold text-white ring-4 ring-[#eef0fa]">{{ $article->initials() }}</span>
+                            <p class="text-lg font-bold text-slate-900">{{ $article->byline() }}</p>
+                        </div>
+                    </article>
+
+                    <aside class="order-2 space-y-6 lg:sticky lg:top-28 lg:col-span-4">
                         @if($document->hasTableOfContents())
                             <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-card">
                                 <div class="mb-4 flex items-center gap-2.5">
@@ -226,42 +245,11 @@
                                 </li>
                             </ul>
                             <button type="button" @click="$dispatch('open-free-trial-modal')" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark">
-                                <span>Start 14-Day Free Trial</span>
+                                <span>Start Free Trial</span>
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                             </button>
                         </div>
                     </aside>
-
-                    <article class="order-1 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-card sm:p-10 lg:order-2 lg:col-span-8 lg:p-12">
-                        @if(filled($article->content))
-                            <x-content.blocks :blocks="$article->content" :show-toc="false" />
-                        @endif
-
-                        <div class="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
-                            <div>
-                                <span class="text-xs font-bold uppercase tracking-wider text-brand-green">See It On Your Own Ledger</span>
-                                <h2 class="mt-1 text-xl font-bold text-slate-900">Ready to eliminate manual bank reconciliation?</h2>
-                                <p class="mt-1 text-sm text-slate-600">Connect QuickBooks Online, Xero, or NetSuite in under 3 minutes.</p>
-                            </div>
-                            <div class="flex shrink-0 flex-wrap items-center gap-3">
-                                <button type="button" @click="$dispatch('open-book-demo-modal')" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-brand-blue transition-all hover:border-brand-blue">Book a Demo</button>
-                                <button type="button" @click="$dispatch('open-free-trial-modal')" class="rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark">Start Free Trial</button>
-                            </div>
-                        </div>
-
-                        @if($article->tags->isNotEmpty())
-                            <div class="mt-8 flex flex-wrap gap-2">
-                                @foreach($article->tags as $tag)
-                                    <a href="{{ route('blogs.index', ['tag' => $tag->slug]) }}" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition-colors hover:bg-[#eef0fa] hover:text-brand-blue">{{ $tag->name }}</a>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        <div class="mt-10 flex items-center gap-5 border-t border-slate-200 pt-8">
-                            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-xl font-bold text-white ring-4 ring-[#eef0fa]">{{ $article->initials() }}</span>
-                            <p class="text-lg font-bold text-slate-900">{{ $article->byline() }}</p>
-                        </div>
-                    </article>
                 </div>
             </x-ui.container>
         </section>

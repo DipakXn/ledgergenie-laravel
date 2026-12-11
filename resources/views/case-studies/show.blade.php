@@ -226,7 +226,7 @@
                                 </li>
                             </ul>
                             <button type="button" @click="$dispatch('open-free-trial-modal')" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark">
-                                <span>Start 14-Day Free Trial</span>
+                                <span>Start Free Trial</span>
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                             </button>
                         </div>
@@ -236,18 +236,6 @@
                         @if(filled($caseStudy->content))
                             <x-content.blocks :blocks="$caseStudy->content" :show-toc="false" />
                         @endif
-
-                        <div class="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
-                            <div>
-                                <span class="text-xs font-bold uppercase tracking-wider text-brand-green">See It On Your Own Ledger</span>
-                                <h2 class="mt-1 text-xl font-bold text-slate-900">Ready to eliminate manual bank reconciliation?</h2>
-                                <p class="mt-1 text-sm text-slate-600">Connect QuickBooks Online, Xero, or NetSuite in under 3 minutes.</p>
-                            </div>
-                            <div class="flex shrink-0 flex-wrap items-center gap-3">
-                                <button type="button" @click="$dispatch('open-book-demo-modal')" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-brand-blue transition-all hover:border-brand-blue">Book a Demo</button>
-                                <button type="button" @click="$dispatch('open-free-trial-modal')" class="rounded-xl bg-brand-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark">Start Free Trial</button>
-                            </div>
-                        </div>
 
                         @if($caseStudy->tags->isNotEmpty())
                             <div class="mt-8 flex flex-wrap gap-2">
@@ -265,28 +253,5 @@
                 </div>
             </x-ui.container>
         </section>
-
-        @if($related->isNotEmpty())
-            <section class="border-t border-slate-200/80 bg-white py-14">
-                <x-ui.container size="xl">
-                    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <span class="text-xs font-bold uppercase tracking-wider text-brand-green">Continue Reading</span>
-                            <h2 class="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">Related Case Studies</h2>
-                        </div>
-                        <a href="{{ route('case-studies.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue transition-colors hover:text-brand-green">
-                            <span>View All Case Studies</span>
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                        </a>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-7 md:grid-cols-3">
-                        @foreach($related as $relatedStudy)
-                            <x-case-study.card :case-study="$relatedStudy" />
-                        @endforeach
-                    </div>
-                </x-ui.container>
-            </section>
-        @endif
     </div>
 @endsection
