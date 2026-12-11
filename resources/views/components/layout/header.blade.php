@@ -22,7 +22,7 @@
         'site-header--solid bg-white shadow-sm border-gray-200/80': ! isOverHero && ! $store.productMenu.open
     }"
     role="banner"
-    :class="{ 'overflow-visible': $store.productMenu.open }"
+    :class="{ 'overflow-visible': $store.productMenu.open || $store.resourcesMenu.open }"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-visible">
         <div class="flex items-center justify-between h-16 lg:h-20 overflow-visible">

@@ -3,14 +3,16 @@
      ============================================================ --}}
 @php
     $productItems = config('product-menu.items', []);
+    $resourcesItems = config('resources-menu.items', []);
     $homeUrl = route('home');
     $homeLink = ['label' => 'Home', 'route' => 'home', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'];
-    $mobileLinks = [
-        ['label' => 'Why Us',        'route' => 'why-us',   'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-        ['label' => 'Pricing',       'route' => 'pricing',  'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-        ['label' => 'Blog',          'route' => 'blogs.index', 'active' => ['blogs.index', 'blog.show'], 'icon' => 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v10a2 2 0 01-2 2z'],
-        ['label' => 'Contact Us',    'route' => 'contact',  'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
-        ['label' => 'Privacy Policy','route' => 'privacy',  'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
+    $mobileLinksBefore = [
+        ['label' => 'Why Us',  'route' => 'why-us',  'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
+        ['label' => 'Pricing', 'route' => 'pricing', 'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
+    ];
+    $mobileLinksAfter = [
+        ['label' => 'Contact Us',    'route' => 'contact', 'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
+        ['label' => 'Privacy Policy','route' => 'privacy', 'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
     ];
 @endphp
 
@@ -131,7 +133,73 @@
                     </ul>
                 </li>
 
-                @foreach($mobileLinks as $link)
+                @foreach($mobileLinksBefore as $link)
+                    @php
+                        $isActive = Request::routeIs(...($link['active'] ?? [$link['route']]));
+                    @endphp
+                    <li>
+                        <a
+                            href="{{ route($link['route']) }}"
+                            @click="$store.nav.close()"
+                            class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-colors {{ $isActive ? 'bg-brand-blue/5 text-brand-blue' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900' }}"
+                            @if($isActive) aria-current="page" @endif
+                        >
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $link['icon'] }}"/>
+                            </svg>
+                            {{ $link['label'] }}
+                        </a>
+                    </li>
+                @endforeach
+
+                {{-- Resources (collapsible) --}}
+                <li x-data="{ resourcesOpen: false }">
+                    <button
+                        type="button"
+                        @click="resourcesOpen = !resourcesOpen"
+                        :aria-expanded="resourcesOpen"
+                        aria-controls="mobile-resources-menu"
+                        class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+                    >
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                            </svg>
+                            Resources
+                        </span>
+                        <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': resourcesOpen }" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <ul
+                        id="mobile-resources-menu"
+                        x-show="resourcesOpen"
+                        x-collapse
+                        class="mt-1 space-y-1 pl-4"
+                        role="list"
+                    >
+                        @foreach($resourcesItems as $item)
+                            @php
+                                $itemActive = Request::routeIs(...($item['active'] ?? [$item['route']]));
+                            @endphp
+                            <li>
+                                <a
+                                    href="{{ route($item['route']) }}"
+                                    @click="$store.nav.close()"
+                                    class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $itemActive ? 'bg-brand-blue/5 text-brand-blue' : 'text-gray-600 hover:bg-brand-blue/5 hover:text-brand-blue' }}"
+                                    @if($itemActive) aria-current="page" @endif
+                                >
+                                    <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $item['icon'] }}"/>
+                                    </svg>
+                                    {{ $item['label'] }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </li>
+
+                @foreach($mobileLinksAfter as $link)
                     @php
                         $isActive = Request::routeIs(...($link['active'] ?? [$link['route']]));
                     @endphp

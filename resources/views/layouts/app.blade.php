@@ -68,7 +68,7 @@
 <body @class([
     'antialiased min-h-screen flex flex-col',
     'lg-with-frontend-admin-toolbar' => $showFrontendAdminToolbar ?? false,
-]) x-data="productSectionNav()" x-init="init()" @keydown.escape.window="$store.productMenu.open && $store.productMenu.close()">
+]) x-data="productSectionNav()" x-init="init()" @keydown.escape.window="$store.productMenu.close(); $store.resourcesMenu.close()">
     <x-layout.analytics-scripts position="body-start" />
 
     @if($showFrontendAdminToolbar ?? false)

@@ -315,6 +315,21 @@ body {
     box-shadow: none !important;
 }
 
+/* Resources compact dropdown (desktop) */
+@media (min-width: 1024px) {
+    .site-header {
+        overflow: visible;
+    }
+}
+
+.resources-nav-dropdown {
+    pointer-events: auto;
+}
+
+.resources-nav-dropdown__panel {
+    animation: fadeInUp 0.18s ease-out;
+}
+
 /* Product mega menu panel */
 .product-mega-menu__panel {
     animation: fadeInUp 0.22s ease-out;
