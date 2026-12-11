@@ -76,7 +76,7 @@ class SitemapService
 
     public function flushCache(): void
     {
-        foreach (['index', 'page', 'post', 'custom'] as $segment) {
+        foreach (['index', 'page', 'post', 'case_study', 'custom'] as $segment) {
             Cache::forget($this->cacheKey($segment));
         }
     }
@@ -136,6 +136,7 @@ class SitemapService
         $urls = match ($typeKey) {
             'page' => $this->mapEntriesForUrlset($this->urls->primaryAndPageEntries(), $type),
             'post' => $this->mapEntriesForUrlset($this->urls->articleEntries(), $type),
+            'case_study' => $this->mapEntriesForUrlset($this->urls->caseStudyEntries(), $type),
             'custom' => $this->customUrlEntries($type),
             default => [],
         };
@@ -199,6 +200,7 @@ class SitemapService
         $urls = match ($typeKey) {
             'page' => $this->mapEntriesForUrlset($this->urls->primaryAndPageEntries(), $type),
             'post' => $this->mapEntriesForUrlset($this->urls->articleEntries(), $type),
+            'case_study' => $this->mapEntriesForUrlset($this->urls->caseStudyEntries(), $type),
             'custom' => $this->customUrlEntries($type),
             default => [],
         };

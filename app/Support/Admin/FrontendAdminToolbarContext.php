@@ -3,10 +3,12 @@
 namespace App\Support\Admin;
 
 use App\Filament\Resources\ArticleResource;
+use App\Filament\Resources\CaseStudyResource;
 use App\Filament\Resources\PageResource;
 use App\Models\Page;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 
 class FrontendAdminToolbarContext
 {
@@ -25,6 +27,19 @@ class FrontendAdminToolbarContext
                 return [
                     'label' => 'Edit Post',
                     'url' => FilamentAdminPanel::url(fn () => ArticleResource::getUrl('edit', ['record' => $article])),
+                ];
+            }
+
+            return null;
+        }
+
+        if (in_array($routeName, ['case-study.show', 'case-study.preview'], true)) {
+            $caseStudy = $viewData['caseStudy'] ?? null;
+
+            if ($caseStudy instanceof CaseStudy && AdminCapabilities::allows($user, 'cms.case_studies')) {
+                return [
+                    'label' => 'Edit Case Study',
+                    'url' => FilamentAdminPanel::url(fn () => CaseStudyResource::getUrl('edit', ['record' => $caseStudy])),
                 ];
             }
 

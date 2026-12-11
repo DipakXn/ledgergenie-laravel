@@ -49,6 +49,21 @@ return [
             UserRole::Admin->value,
             UserRole::Author->value,
         ],
+        'cms.case_studies' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+            UserRole::Author->value,
+        ],
+        'cms.case_study_categories' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+            UserRole::Author->value,
+        ],
+        'cms.case_study_tags' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+            UserRole::Author->value,
+        ],
         'cms.categories' => [
             UserRole::SuperAdmin->value,
             UserRole::Admin->value,

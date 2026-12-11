@@ -94,7 +94,7 @@ class TrailingSlashUrlGenerator extends BaseUrlGenerator
 
         // Signed preview URLs must stay slash-free. Laravel validates signatures
         // against Request::url(), which trims a trailing slash.
-        if (preg_match('#^blog/[^/]+/preview$#', trim($path, '/')) === 1) {
+        if (preg_match('#^(blog|case-study)/[^/]+/preview$#', trim($path, '/')) === 1) {
             return rtrim($url, '/');
         }
 

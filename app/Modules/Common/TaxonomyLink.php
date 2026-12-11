@@ -3,6 +3,7 @@
 namespace App\Modules\Common;
 
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\KnowledgeBase\Models\KbArticle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
@@ -15,24 +16,48 @@ final class TaxonomyLink
     private const CATEGORY_OWNERS = [
         TaxonomyType::BLOG => Article::class,
         TaxonomyType::KNOWLEDGE_BASE => KbArticle::class,
+        TaxonomyType::CASE_STUDY => CaseStudy::class,
+    ];
+
+    /**
+     * @var array<string, class-string>
+     */
+    private const TAG_OWNERS = [
+        TaxonomyType::BLOG => Article::class,
+        TaxonomyType::CASE_STUDY => CaseStudy::class,
     ];
 
     public static function assertBlogExclusive(?Model $taxonomy, ?string $relatedType, string $field): void
     {
-        if (! $taxonomy) {
+        self::assertCompatibleTag($taxonomy, $relatedType, $field);
+    }
+
+    public static function assertCompatibleTag(?Model $tag, ?string $taggableType, string $field): void
+    {
+        if (! $tag) {
             return;
         }
 
-        $isBlogTaxonomy = ($taxonomy->getAttribute('type') === TaxonomyType::BLOG);
-        $isArticle = $relatedType === Article::class;
+        $type = $tag->getAttribute('type');
+        $expectedModel = self::TAG_OWNERS[$type] ?? null;
+        $registeredOwners = array_values(self::TAG_OWNERS);
+        $isRegisteredOwner = in_array($taggableType, $registeredOwners, true);
 
-        if ($isBlogTaxonomy === $isArticle) {
+        if ($expectedModel !== null) {
+            if ($taggableType !== $expectedModel) {
+                throw ValidationException::withMessages([
+                    $field => self::tagMismatchMessage($type),
+                ]);
+            }
+
             return;
         }
 
-        throw ValidationException::withMessages([
-            $field => 'Blog categories and tags can only be used on blog posts.',
-        ]);
+        if ($isRegisteredOwner) {
+            throw ValidationException::withMessages([
+                $field => self::tagMismatchMessage($type),
+            ]);
+        }
     }
 
     public static function assertCompatibleCategory(?Model $category, ?string $categorizableType, string $field): void
@@ -73,6 +98,23 @@ final class TaxonomyLink
             return 'Knowledge base categories can only be used on knowledge base articles.';
         }
 
+        if ($type === TaxonomyType::CASE_STUDY) {
+            return 'Case study categories can only be used on case studies.';
+        }
+
         return 'Categories can only be used on matching content types.';
+    }
+
+    private static function tagMismatchMessage(mixed $type): string
+    {
+        if ($type === TaxonomyType::BLOG) {
+            return 'Blog categories and tags can only be used on blog posts.';
+        }
+
+        if ($type === TaxonomyType::CASE_STUDY) {
+            return 'Case study tags can only be used on case studies.';
+        }
+
+        return 'Tags can only be used on matching content types.';
     }
 }

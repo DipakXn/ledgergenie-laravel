@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\UrlRedirect;
 use App\Models\UrlRedirectSource;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
@@ -432,6 +433,12 @@ class UrlRedirectValidator
             if (preg_match('#^blog/([a-z0-9]+(?:-[a-z0-9]+)*)$#', $slug, $matches) === 1) {
                 if (Article::published()->where('slug', $matches[1])->exists()) {
                     return 'That URL is already served by a published article.';
+                }
+            }
+
+            if (preg_match('#^case-study/([a-z0-9]+(?:-[a-z0-9]+)*)$#', $slug, $matches) === 1) {
+                if (CaseStudy::published()->where('slug', $matches[1])->exists()) {
+                    return 'That URL is already served by a published case study.';
                 }
             }
         }

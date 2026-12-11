@@ -13,4 +13,6 @@ final class TaxonomyType
     public const BLOG = 'blog';
 
     public const KNOWLEDGE_BASE = 'knowledge_base';
+
+    public const CASE_STUDY = 'case_study';
 }

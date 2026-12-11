@@ -4,6 +4,7 @@ namespace App\Modules\Common\Models;
 
 use App\Models\Concerns\HasAutoSlug;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Common\TaxonomyType;
 use Database\Factories\TagFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,9 +66,19 @@ class Tag extends Model
         return $query->where($query->getModel()->getTable().'.type', TaxonomyType::BLOG);
     }
 
+    public function scopeForCaseStudy(Builder $query): Builder
+    {
+        return $query->where($query->getModel()->getTable().'.type', TaxonomyType::CASE_STUDY);
+    }
+
     public function articles(): MorphToMany
     {
         return $this->morphedByMany(Article::class, 'taggable')->using(Taggable::class);
+    }
+
+    public function caseStudies(): MorphToMany
+    {
+        return $this->morphedByMany(CaseStudy::class, 'taggable')->using(Taggable::class);
     }
 
 }

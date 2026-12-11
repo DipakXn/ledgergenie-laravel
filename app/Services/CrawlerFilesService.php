@@ -92,6 +92,8 @@ class CrawlerFilesService
         $publishedPages = [];
         $blogPosts = [];
         $blogIndexUrl = null;
+        $caseStudies = [];
+        $caseStudiesIndexUrl = null;
 
         foreach ($this->publicUrls->allPublicUrlEntries() as $entry) {
             $link = [
@@ -106,10 +108,17 @@ class CrawlerFilesService
                 continue;
             }
 
+            if (($entry['slug'] ?? null) === 'case-studies') {
+                $caseStudiesIndexUrl = $entry['loc'];
+
+                continue;
+            }
+
             match ($entry['group']) {
                 'primary' => $primaryPages[] = $link,
                 'page' => $publishedPages[] = $link,
                 'article' => $blogPosts[] = $link,
+                'case_study' => $caseStudies[] = $link,
                 default => null,
             };
         }
@@ -124,6 +133,8 @@ class CrawlerFilesService
             'publishedPages' => $publishedPages,
             'blogPosts' => $blogPosts,
             'blogIndexUrl' => $blogIndexUrl,
+            'caseStudies' => $caseStudies,
+            'caseStudiesIndexUrl' => $caseStudiesIndexUrl,
             'sitemapUrl' => url('/sitemap.xml'),
             'robotsUrl' => url('/robots.txt'),
         ])->render();

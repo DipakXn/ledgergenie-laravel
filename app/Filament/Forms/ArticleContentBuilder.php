@@ -5,6 +5,7 @@ namespace App\Filament\Forms;
 use App\Filament\Forms\MediaLibraryPicker;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Support\Content\ContentBlocks;
 use App\Support\Content\HtmlToContentBlocks;
 use App\Support\HtmlSanitizer;
@@ -39,7 +40,7 @@ class ArticleContentBuilder
                 Section::make('Additional CSS & JavaScript')
                     ->description('Optional page-level CSS and JavaScript for this record only. These are not stored in content blocks and are never output on listing or archive pages.')
                     ->collapsed()
-                    ->visible(fn (?Article $record): bool => self::canEditPageAssets($record))
+                    ->visible(fn (Article|CaseStudy|null $record): bool => self::canEditPageAssets($record))
                     ->schema([
                         Textarea::make('additional_css')
                             ->label('CSS')
@@ -665,7 +666,7 @@ class ArticleContentBuilder
         return $key === '' ? null : $key;
     }
 
-    private static function canEditPageAssets(?Article $record): bool
+    private static function canEditPageAssets(Article|CaseStudy|null $record): bool
     {
         $user = auth()->user();
 

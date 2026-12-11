@@ -4,10 +4,12 @@ namespace App\Modules\Media\Services;
 
 use App\Filament\Pages\ManageWebsiteSettings;
 use App\Filament\Resources\ArticleResource;
+use App\Filament\Resources\CaseStudyResource;
 use App\Filament\Resources\PageResource;
 use App\Models\Page;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Media\Models\MediaAsset;
 use App\Modules\Media\Models\MediaFolder;
 use App\Modules\Media\Models\MediaUsage;
@@ -187,7 +189,7 @@ class MediaCatalog
                 return 'This file is used by website settings and cannot be deleted.';
             }
 
-            if (($model instanceof Page || $model instanceof Article) && $model->isPublished()) {
+            if (($model instanceof Page || $model instanceof Article || $model instanceof CaseStudy) && $model->isPublished()) {
                 return 'This file is used by published content and cannot be deleted.';
             }
         }
@@ -402,6 +404,56 @@ class MediaCatalog
             ->delete();
     }
 
+    public function syncCaseStudyContent(CaseStudy $caseStudy): void
+    {
+        if (! Schema::hasTable('media_assets')) {
+            return;
+        }
+
+        $keep = [];
+
+        foreach (ContentBlocks::referencedFiles($caseStudy->content) as $reference) {
+            $path = $reference['path'];
+            $disk = ContentBlocks::diskName();
+
+            if (! Storage::disk($disk)->exists($path)) {
+                continue;
+            }
+
+            $asset = $this->assetForPath($disk, $path);
+            $usage = MediaUsage::query()->updateOrCreate(
+                [
+                    'media_asset_id' => $asset->id,
+                    'usable_type' => CaseStudy::class,
+                    'usable_id' => $caseStudy->id,
+                    'context' => $reference['context'],
+                ],
+                [],
+            );
+            $keep[] = $usage->id;
+        }
+
+        MediaUsage::query()
+            ->where('usable_type', CaseStudy::class)
+            ->where('usable_id', $caseStudy->id)
+            ->where('context', 'like', 'content.%')
+            ->when($keep !== [], fn ($query) => $query->whereNotIn('id', $keep))
+            ->delete();
+    }
+
+    public function forgetCaseStudyContent(CaseStudy $caseStudy): void
+    {
+        if (! Schema::hasTable('media_usages')) {
+            return;
+        }
+
+        MediaUsage::query()
+            ->where('usable_type', CaseStudy::class)
+            ->where('usable_id', $caseStudy->id)
+            ->where('context', 'like', 'content.%')
+            ->delete();
+    }
+
     public function indexExisting(): int
     {
         Media::query()->orderBy('id')->chunkById(100, function ($mediaItems): void {
@@ -413,6 +465,12 @@ class MediaCatalog
         Article::query()->select(['id', 'content'])->orderBy('id')->chunkById(100, function ($articles): void {
             foreach ($articles as $article) {
                 $this->syncArticleContent($article);
+            }
+        });
+
+        CaseStudy::query()->select(['id', 'content'])->orderBy('id')->chunkById(100, function ($caseStudies): void {
+            foreach ($caseStudies as $caseStudy) {
+                $this->syncCaseStudyContent($caseStudy);
             }
         });
 
@@ -481,6 +539,14 @@ class MediaCatalog
             }
         });
 
+        CaseStudy::query()->select(['id', 'content'])->orderBy('id')->chunkById(100, function ($caseStudies) use (&$referenced): void {
+            foreach ($caseStudies as $caseStudy) {
+                foreach (ContentBlocks::filePaths($caseStudy->content) as $path) {
+                    $referenced[$path] = true;
+                }
+            }
+        });
+
         $orphans = [];
 
         foreach ($disk->allFiles(ContentBlocks::DIRECTORY) as $path) {
@@ -514,6 +580,13 @@ class MediaCatalog
                 $links[] = [
                     'label' => 'Blog: '.$model->title,
                     'url' => ArticleResource::getUrl('edit', ['record' => $model]),
+                    'context' => $usage->context,
+                    'published' => $model->isPublished(),
+                ];
+            } elseif ($model instanceof CaseStudy) {
+                $links[] = [
+                    'label' => 'Case study: '.$model->title,
+                    'url' => CaseStudyResource::getUrl('edit', ['record' => $model]),
                     'context' => $usage->context,
                     'published' => $model->isPublished(),
                 ];
@@ -582,7 +655,7 @@ class MediaCatalog
         foreach ($asset->usages as $usage) {
             $model = $usage->usable;
 
-            if (! $model instanceof Article || ! str_starts_with($usage->context, 'content.')) {
+            if (! ($model instanceof Article || $model instanceof CaseStudy) || ! str_starts_with($usage->context, 'content.')) {
                 continue;
             }
 

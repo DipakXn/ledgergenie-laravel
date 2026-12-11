@@ -27,6 +27,17 @@ class SitemapSettingsTest extends TestCase
         $this->assertTrue($types['page']['enabled']);
     }
 
+    public function test_registry_includes_case_study_content_type(): void
+    {
+        $this->assertArrayHasKey('case_study', config('sitemap.content_types', []));
+
+        $types = app(SitemapSettings::class)->contentTypes();
+
+        $this->assertArrayHasKey('case_study', $types);
+        $this->assertTrue($types['case_study']['enabled']);
+        $this->assertSame('case-study-sitemap.xml', $types['case_study']['filename']);
+    }
+
     public function test_resolve_toggle_value_handles_common_false_representations(): void
     {
         $this->assertFalse(SitemapSettings::resolveToggleValue(false, true));

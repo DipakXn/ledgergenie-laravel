@@ -37,6 +37,16 @@ Contact email: {{ $contactEmail }}@if($contactUrl !== '') — [Contact us]({{ $c
 @endforeach
 
 @endif
+@if(count($caseStudies) > 0 || ($caseStudiesIndexUrl ?? null) !== null)
+## Case studies
+@if(($caseStudiesIndexUrl ?? null) !== null)
+- [Case studies]({{ $caseStudiesIndexUrl }}): Customer success stories
+@endif
+@foreach ($caseStudies as $caseStudy)
+- [{{ $caseStudy['title'] }}]({{ $caseStudy['loc'] }}): {{ $caseStudy['description'] }}
+@endforeach
+
+@endif
 ## Site resources
 - [Sitemap]({{ $sitemapUrl }}): XML URL list
 - [Robots]({{ $robotsUrl }}): Crawler directives

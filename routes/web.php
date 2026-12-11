@@ -9,6 +9,7 @@ use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\SitemapController;
 use App\Modules\Blog\Http\Controllers\BlogController;
+use App\Modules\CaseStudies\Http\Controllers\CaseStudyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 // Crawler files — custom admin/public content overrides dynamic generation
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/{type}-sitemap.xml', [SitemapController::class, 'segment'])
-    ->where('type', 'page|post|custom')
+    ->where('type', 'page|post|custom|case_study|case-study')
     ->name('sitemap.segment');
 Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
 Route::get('/llms.txt', [LlmsController::class, 'index'])->name('llms');
@@ -60,6 +61,15 @@ Route::get('/blog/{slug}/preview/', [BlogController::class, 'preview'])
 Route::get('/blog/{slug}/', [BlogController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('blog.show');
+
+Route::get('/case-studies/', [CaseStudyController::class, 'index'])->name('case-studies.index');
+Route::get('/case-study/{slug}/preview/', [CaseStudyController::class, 'preview'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->middleware('signed')
+    ->name('case-study.preview');
+Route::get('/case-study/{slug}/', [CaseStudyController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('case-study.show');
 
 // Fallback catch-all route for any new CMS pages created via Filament
 Route::get('/{slug}/', [PageController::class, 'show'])

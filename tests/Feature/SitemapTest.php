@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Page;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Services\Sitemap\SitemapService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -32,6 +33,7 @@ class SitemapTest extends TestCase
         $this->assertStringContainsString('<sitemapindex', $content);
         $this->assertStringContainsString('page-sitemap.xml', $content);
         $this->assertStringContainsString('post-sitemap.xml', $content);
+        $this->assertStringContainsString('case-study-sitemap.xml', $content);
     }
 
     public function test_page_sitemap_contains_core_and_cms_urls(): void
@@ -51,8 +53,9 @@ class SitemapTest extends TestCase
         $this->assertStringContainsString('/pricing/', $response->getContent());
         $this->assertStringContainsString('/why-us/', $response->getContent());
         $this->assertStringContainsString('/contact-us/', $response->getContent());
-        $this->assertStringContainsString('/custom-feature/', $response->getContent());
+        $this->assertStringContainsString('/custom-feature-page/', $response->getContent());
         $this->assertStringContainsString('/blogs/', $response->getContent());
+        $this->assertStringContainsString('/case-studies/', $response->getContent());
     }
 
     public function test_post_sitemap_contains_published_posts_only(): void
@@ -69,6 +72,21 @@ class SitemapTest extends TestCase
         $response->assertSee('/blog/sitemap-post/', false);
         $this->assertStringNotContainsString('/blogs/', $response->getContent());
         $this->assertStringNotContainsString('/pricing/', $response->getContent());
+    }
+
+    public function test_case_study_sitemap_contains_published_case_studies_only(): void
+    {
+        CaseStudy::factory()->published()->create([
+            'title' => 'Sitemap case study',
+            'slug' => 'sitemap-case-study',
+            'content' => '<p>Listed.</p>',
+        ]);
+
+        $response = $this->get('/case-study-sitemap.xml');
+
+        $response->assertOk();
+        $response->assertSee('/case-study/sitemap-case-study/', false);
+        $this->assertStringNotContainsString('/case-studies/', $response->getContent());
     }
 
     public function test_custom_sitemap_xml_overrides_dynamic_generation(): void

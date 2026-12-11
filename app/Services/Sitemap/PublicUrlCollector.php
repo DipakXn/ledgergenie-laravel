@@ -4,6 +4,7 @@ namespace App\Services\Sitemap;
 
 use App\Models\Page;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 
 class PublicUrlCollector
 {
@@ -17,6 +18,7 @@ class PublicUrlCollector
         return array_merge(
             $this->primaryAndPageEntries(),
             $this->articleEntries(),
+            $this->caseStudyEntries(),
         );
     }
 
@@ -100,6 +102,16 @@ class PublicUrlCollector
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
             ],
+            [
+                'group' => 'primary',
+                'title' => 'Case Studies',
+                'slug' => 'case-studies',
+                'loc' => url('/case-studies/'),
+                'description' => 'Customer success stories',
+                'lastmod' => $now,
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ],
         ];
 
         $coreSlugs = $this->coreSlugs();
@@ -140,6 +152,29 @@ class PublicUrlCollector
                     'loc' => route('blog.show', ['slug' => $article->slug]),
                     'description' => 'Blog article',
                     'lastmod' => ($article->updated_at ?? $article->published_at ?? now())->toAtomString(),
+                    'changefreq' => 'weekly',
+                    'priority' => '0.6',
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array{group: string, title: string, loc: string, description: string, lastmod: string, changefreq: string, priority: string}>
+     */
+    public function caseStudyEntries(): array
+    {
+        return CaseStudy::published()
+            ->get(['id', 'title', 'slug', 'status', 'published_at', 'updated_at', 'robots_meta'])
+            ->reject(fn (CaseStudy $caseStudy) => $this->isNoIndex($caseStudy->robots_meta))
+            ->map(function (CaseStudy $caseStudy) {
+                return [
+                    'group' => 'case_study',
+                    'title' => $caseStudy->title,
+                    'loc' => route('case-study.show', ['slug' => $caseStudy->slug]),
+                    'description' => 'Case study',
+                    'lastmod' => ($caseStudy->updated_at ?? $caseStudy->published_at ?? now())->toAtomString(),
                     'changefreq' => 'weekly',
                     'priority' => '0.6',
                 ];

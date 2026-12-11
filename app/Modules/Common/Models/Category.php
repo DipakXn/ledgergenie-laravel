@@ -5,6 +5,7 @@ namespace App\Modules\Common\Models;
 use App\Models\Concerns\HasAutoSlug;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\TaxonomyType;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\KnowledgeBase\Models\KbArticle;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,6 +73,11 @@ class Category extends Model
         return $query->where($query->getModel()->getTable().'.type', TaxonomyType::KNOWLEDGE_BASE);
     }
 
+    public function scopeForCaseStudy(Builder $query): Builder
+    {
+        return $query->where($query->getModel()->getTable().'.type', TaxonomyType::CASE_STUDY);
+    }
+
     public function articles(): MorphToMany
     {
         return $this->morphedByMany(Article::class, 'categorizable')->using(Categorizable::class);
@@ -80,6 +86,11 @@ class Category extends Model
     public function kbArticles(): MorphToMany
     {
         return $this->morphedByMany(KbArticle::class, 'categorizable')->using(Categorizable::class);
+    }
+
+    public function caseStudies(): MorphToMany
+    {
+        return $this->morphedByMany(CaseStudy::class, 'categorizable')->using(Categorizable::class);
     }
 
 }

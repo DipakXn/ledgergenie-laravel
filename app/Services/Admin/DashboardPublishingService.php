@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Filament\Pages\MediaLibrary;
 use App\Filament\Resources\ArticleResource;
+use App\Filament\Resources\CaseStudyResource;
 use App\Filament\Resources\CategoryResource;
 use App\Filament\Resources\PageResource;
 use App\Filament\Resources\TagResource;
@@ -11,6 +12,7 @@ use App\Filament\Resources\UserResource;
 use App\Models\Page;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Common\Models\Category;
 use App\Modules\Common\Models\Tag;
 use App\Modules\Media\Models\MediaAsset;
@@ -50,6 +52,11 @@ class DashboardPublishingService
             $total += Article::query()->count();
         }
 
+        if (AdminCapabilities::allows($user, 'cms.case_studies')) {
+            $published += CaseStudy::query()->published()->count();
+            $total += CaseStudy::query()->count();
+        }
+
         if (AdminCapabilities::allows($user, 'cms.pages')) {
             $published += Page::query()->published()->count();
             $total += Page::query()->count();
@@ -82,6 +89,19 @@ class DashboardPublishingService
                 'sublabel' => $published.' published post'.($published === 1 ? '' : 's'),
                 'sublabel_tone' => 'primary',
                 'url' => ArticleResource::getUrl('index'),
+            ];
+        }
+
+        if (AdminCapabilities::allows($user, 'cms.case_studies')) {
+            $published = CaseStudy::query()->published()->count();
+            $metrics[] = [
+                'key' => 'case_studies',
+                'label' => 'Case studies',
+                'icon' => 'heroicon-o-briefcase',
+                'count' => $published,
+                'sublabel' => $published.' published case stud'.($published === 1 ? 'y' : 'ies'),
+                'sublabel_tone' => 'primary',
+                'url' => CaseStudyResource::getUrl('index'),
             ];
         }
 

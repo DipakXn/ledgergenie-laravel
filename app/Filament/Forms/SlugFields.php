@@ -159,7 +159,7 @@ final class SlugFields
   /**
      * @return list<\Filament\Forms\Components\Component>
      */
-    public static function taxonomyCreateOptionSchema(): array
+    public static function taxonomyCreateOptionSchema(string $taxonomyType = TaxonomyType::BLOG): array
     {
         return [
             TextInput::make('name')
@@ -182,8 +182,12 @@ final class SlugFields
                     self::markLockedWhenCustom((string) $state, (string) $get('name'), $set, false);
                 })
                 ->unique(
-                    modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', TaxonomyType::BLOG),
+                    modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('type', $taxonomyType),
                 ),
+
+            Hidden::make('type')
+                ->default($taxonomyType)
+                ->dehydrated(),
         ];
     }
 
@@ -239,6 +243,13 @@ final class SlugFields
         $slug = trim((string) $get('slug'));
 
         return 'Public URL: '.url('/blog/'.ltrim($slug, '/').'/');
+    }
+
+    public static function caseStudyPublicUrlLabel(Get $get): string
+    {
+        $slug = trim((string) $get('slug'));
+
+        return 'Public URL: '.url('/case-study/'.ltrim($slug, '/').'/');
     }
 
 }
