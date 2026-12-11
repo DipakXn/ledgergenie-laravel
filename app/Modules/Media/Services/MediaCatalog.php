@@ -149,6 +149,22 @@ class MediaCatalog
         return $asset->refresh();
     }
 
+    public function replaceAtPath(string $disk, string $path, UploadedFile $file): MediaAsset
+    {
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+
+        if ($path === '') {
+            throw ValidationException::withMessages([
+                'file' => 'The original file is missing from storage.',
+            ]);
+        }
+
+        $asset = MediaAsset::query()->where('disk', $disk)->where('path', $path)->first()
+            ?? $this->assetForPath($disk, $path);
+
+        return $this->replace($asset, $file);
+    }
+
     public function replaceAttachedMedia(Media $media, UploadedFile $file): void
     {
         $this->assertCanManage();

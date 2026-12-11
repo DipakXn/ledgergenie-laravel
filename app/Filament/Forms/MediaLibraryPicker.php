@@ -13,6 +13,7 @@ use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -67,7 +68,7 @@ class MediaLibraryPicker
         $statePath = $component->getStatePath();
 
         return self::replaceAction('replace_library_'.$collection.'_'.md5($statePath))
-            ->visible(fn (): bool => self::resolveAssetForSpatieUpload($component, $collection) !== null)
+            ->visible(fn (): bool => self::canReplaceSpatieCollection($component, $collection))
             ->action(function (array $data) use ($component, $collection): void {
                 $record = $component->getRecord();
                 $media = ($record && $record->exists) ? $record->getFirstMedia($collection) : null;
@@ -101,11 +102,20 @@ class MediaLibraryPicker
         $statePath = $component->getStatePath();
 
         return self::replaceAction('replace_upload_'.md5($statePath))
-            ->visible(fn (): bool => self::resolveAssetForUploadState($component->getState()) !== null)
+            ->visible(fn (): bool => self::hasReplaceableUploadState($component->getState()))
             ->action(function (array $data) use ($component): void {
-                $asset = self::resolveAssetForUploadState($component->getState());
+                $state = $component->getState();
+                $asset = self::resolveAssetForUploadState($state);
 
-                if (! $asset) {
+                if ($asset) {
+                    self::runReplace($asset, $data['file'] ?? null);
+
+                    return;
+                }
+
+                $path = self::pathFromUploadState($state);
+
+                if ($path === null) {
                     Notification::make()
                         ->title('No image is selected to replace.')
                         ->warning()
@@ -114,7 +124,7 @@ class MediaLibraryPicker
                     return;
                 }
 
-                self::runReplace($asset, $data['file'] ?? null);
+                self::runReplaceAtPath(ContentBlocks::diskName(), $path, $data['file'] ?? null);
             });
     }
 
@@ -148,6 +158,32 @@ class MediaLibraryPicker
                     ->storeFiles(false)
                     ->maxSize(4096),
             ]);
+    }
+
+    private static function runReplaceAtPath(string $disk, string $path, mixed $file): void
+    {
+        try {
+            app(MediaCatalog::class)->replaceAtPath($disk, $path, self::toUploadedFile($file));
+        } catch (ValidationException $exception) {
+            Notification::make()
+                ->title($exception->validator->errors()->first('file') ?: 'The image could not be replaced.')
+                ->danger()
+                ->send();
+
+            return;
+        } catch (Throwable) {
+            Notification::make()
+                ->title('The image could not be replaced.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        Notification::make()
+            ->title('Image replaced.')
+            ->success()
+            ->send();
     }
 
     private static function runReplaceAttachedMedia(Media $media, mixed $file): void
@@ -212,7 +248,65 @@ class MediaLibraryPicker
         $record = $component->getRecord();
 
         if ($record && $record->exists && $record->hasMedia($collection)) {
-            return self::resolveAssetForMedia($record->getFirstMedia($collection));
+            $media = $record->getFirstMedia($collection);
+            $catalogAssetId = (int) ($media?->getCustomProperty(MediaCatalog::CATALOG_ASSET_PROPERTY) ?? 0);
+
+            if ($catalogAssetId > 0) {
+                return MediaAsset::query()->find($catalogAssetId);
+            }
+
+            return self::resolveAssetForMedia($media);
+        }
+
+        return null;
+    }
+
+    private static function canReplaceSpatieCollection(SpatieMediaLibraryFileUpload $component, string $collection): bool
+    {
+        if (self::resolveAssetForSpatieUpload($component, $collection) !== null) {
+            return true;
+        }
+
+        $record = $component->getRecord();
+
+        return (bool) ($record && $record->exists && $record->hasMedia($collection));
+    }
+
+    private static function hasReplaceableUploadState(mixed $state): bool
+    {
+        if (self::resolveAssetForUploadState($state) !== null) {
+            return true;
+        }
+
+        $path = self::pathFromUploadState($state);
+
+        return $path !== null && Storage::disk(ContentBlocks::diskName())->exists($path);
+    }
+
+    private static function pathFromUploadState(mixed $state): ?string
+    {
+        if (is_array($state)) {
+            foreach (array_keys($state) as $key) {
+                if (LibraryFieldState::assetId((string) $key) !== null) {
+                    continue;
+                }
+
+                $path = self::managedPath((string) $key);
+
+                if ($path !== null) {
+                    return $path;
+                }
+            }
+
+            $value = array_values($state)[0] ?? null;
+
+            if (is_string($value)) {
+                return self::managedPath($value);
+            }
+        }
+
+        if (is_string($state)) {
+            return self::managedPath($state);
         }
 
         return null;

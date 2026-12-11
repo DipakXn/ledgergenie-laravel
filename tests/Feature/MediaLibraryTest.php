@@ -105,6 +105,19 @@ class MediaLibraryTest extends TestCase
         app(MediaCatalog::class)->store($this->image('hero.png'), null, null);
     }
 
+    public function test_content_builder_path_without_catalog_row_can_be_replaced_at_path(): void
+    {
+        $disk = ContentBlocks::diskName();
+        $path = ContentBlocks::DIRECTORY.'/inline-replace.png';
+        Storage::disk($disk)->put($path, 'original');
+
+        $asset = app(MediaCatalog::class)->replaceAtPath($disk, $path, $this->image('inline-replace.png'));
+
+        $this->assertSame($path, $asset->path);
+        Storage::disk($disk)->assertExists($path);
+        $this->assertDatabaseHas('media_assets', ['id' => $asset->id, 'path' => $path]);
+    }
+
     public function test_usage_links_list_every_case_study_sharing_a_library_featured_image(): void
     {
         $catalog = app(MediaCatalog::class);
