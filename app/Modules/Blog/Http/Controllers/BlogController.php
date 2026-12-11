@@ -15,6 +15,7 @@ use App\Services\Mail\MailErrorSanitizer;
 use App\Services\Mail\NotificationRecipientResolver;
 use App\Services\Mail\OutboundMail;
 use App\Support\BlogTemplates;
+use App\Support\NewsletterArchiveRedirect;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -206,15 +207,7 @@ class BlogController extends Controller
 
     protected function newsletterReturnUrl(): string
     {
-        $previous = url()->previous();
-
-        if (! str_starts_with($previous, url('/'))) {
-            $previous = route('blogs.index');
-        }
-
-        $base = explode('#', $previous, 2)[0];
-
-        return $base.'#blog-newsletter';
+        return NewsletterArchiveRedirect::url();
     }
 
     protected function articleQuery(): Builder

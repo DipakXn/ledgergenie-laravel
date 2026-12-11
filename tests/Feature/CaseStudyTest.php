@@ -6,8 +6,10 @@ use App\Modules\Blog\Models\Article;
 use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Common\Models\Category;
 use App\Modules\Common\TaxonomyType;
+use App\Modules\Newsletter\Models\Subscriber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -122,5 +124,34 @@ class CaseStudyTest extends TestCase
         $this->expectException(ValidationException::class);
 
         $caseStudy->categories()->attach($category);
+    }
+
+    public function test_archive_includes_newsletter_form(): void
+    {
+        $response = $this->get('/case-studies/');
+
+        $response->assertOk();
+        $response->assertSee('id="case-study-newsletter"', false);
+        $response->assertSee('Subscribe Free');
+        $response->assertSee('The Autonomous Ledger Digest');
+    }
+
+    public function test_newsletter_subscribe_from_case_studies_archive_returns_to_case_study_anchor(): void
+    {
+        config(['mail.admin_address' => 'admin@example.com']);
+        Queue::fake();
+
+        $response = $this->from('/case-studies/')
+            ->post('/blogs/subscribe/', ['email' => 'reader@firm.com']);
+
+        $response->assertRedirect();
+        $this->assertStringEndsWith('/case-studies/#case-study-newsletter', (string) $response->headers->get('Location'));
+        $response->assertSessionHas('newsletter_status');
+
+        $this->assertDatabaseHas('subscribers', [
+            'email' => 'reader@firm.com',
+            'is_active' => true,
+        ]);
+        $this->assertSame(1, Subscriber::query()->count());
     }
 }

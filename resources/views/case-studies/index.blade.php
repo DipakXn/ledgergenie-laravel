@@ -43,7 +43,7 @@
             <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                 <div class="max-w-2xl">
                     <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[44px] lg:leading-tight">
-                        Customer Success Stories
+                        Case Studies
                     </h1>
                     <p class="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
                         Real results from CPA firms and finance teams that automated reconciliation, close workflows, and client delivery with LedgerGenie.
@@ -126,13 +126,7 @@
                         $featuredCategory = $featured->categories->first();
                     @endphp
                     <a href="{{ route('case-study.show', ['slug' => $featured->slug]) }}" class="group grid grid-cols-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-card transition-all duration-300 hover:shadow-card-hover lg:grid-cols-12">
-                        <div class="relative min-h-[260px] overflow-hidden bg-slate-100 sm:min-h-[320px] lg:col-span-6">
-                            @if($featuredImage)
-                                <img src="{{ $featuredImage }}" alt="{{ $featured->title }}" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" width="960" height="580" decoding="async">
-                            @endif
-                        </div>
-
-                        <div class="flex flex-col justify-center p-7 sm:p-10 lg:col-span-6">
+                        <div class="flex flex-col justify-center p-7 sm:p-10 lg:order-1 lg:col-span-6">
                             <div class="mb-4 flex flex-wrap items-center gap-3 text-xs font-semibold">
                                 @if($featuredCategory)
                                     <span class="rounded-full bg-[#eef0fa] px-3 py-1 text-brand-blue">{{ $featuredCategory->name }}</span>
@@ -169,6 +163,19 @@
                                 </span>
                             </div>
                         </div>
+
+                        <div class="relative min-h-[260px] overflow-hidden bg-[#191f52] sm:min-h-[320px] lg:order-2 lg:col-span-6">
+                            @if($featuredImage)
+                                <img
+                                    src="{{ $featuredImage }}"
+                                    alt="{{ $featured->title }}"
+                                    class="absolute inset-0 h-full w-full object-contain object-center"
+                                    width="960"
+                                    height="580"
+                                    decoding="async"
+                                >
+                            @endif
+                        </div>
                     </a>
                 </x-ui.container>
             </section>
@@ -192,7 +199,7 @@
                 @elseif($studies->isNotEmpty())
                     <div class="mb-7 flex flex-wrap items-end justify-between gap-2">
                         <div>
-                            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Client Success Stories</h2>
+                            <h2 class="text-xl font-bold text-slate-900 sm:text-2xl">Case Study Directory</h2>
                             <p class="mt-0.5 text-sm text-slate-500">
                                 Showing {{ $studies->firstItem() }}–{{ $studies->lastItem() }} of {{ $studies->total() }} {{ $studies->total() === 1 ? 'case study' : 'case studies' }}
                             </p>
@@ -213,9 +220,9 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+                    <div class="flex flex-col gap-7">
                         @foreach($studies as $study)
-                            <x-case-study.card :case-study="$study" />
+                            <x-case-study.row-card :case-study="$study" />
                         @endforeach
                     </div>
 
@@ -224,6 +231,10 @@
             </x-ui.container>
         </section>
 
-        <div class="pb-12"></div>
+        <x-newsletter.archive-cta
+            section-id="case-study-newsletter"
+            email-input-id="case-study-newsletter-email"
+            honeypot-input-id="case_study_newsletter_website"
+        />
     </div>
 @endsection

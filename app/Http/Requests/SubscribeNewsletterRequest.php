@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\NewsletterArchiveRedirect;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SubscribeNewsletterRequest extends FormRequest
@@ -49,14 +50,6 @@ class SubscribeNewsletterRequest extends FormRequest
 
     protected function getRedirectUrl(): string
     {
-        $previous = url()->previous();
-
-        if (! str_starts_with($previous, url('/'))) {
-            $previous = route('blogs.index');
-        }
-
-        $base = explode('#', $previous, 2)[0];
-
-        return $base.'#blog-newsletter';
+        return NewsletterArchiveRedirect::url();
     }
 }
