@@ -127,8 +127,8 @@
             <section class="pt-10">
                 <x-ui.container size="xl">
                     <figure class="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-[#161b47] shadow-card-hover">
-                        <div class="relative aspect-video w-full overflow-hidden sm:aspect-[21/9]">
-                            <img src="{{ $image }}" alt="{{ $caseStudy->title }}" class="h-full w-full object-cover" width="1400" height="600" decoding="async">
+                        <div class="relative w-full">
+                            <img src="{{ $image }}" alt="{{ $caseStudy->title }}" class="block h-auto w-full" width="1400" height="600" decoding="async">
                             <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#0a0e29]/85 via-[#191f52]/25 to-transparent p-6 sm:p-10">
                                 <div class="flex flex-wrap items-center justify-between gap-4">
                                     <div class="flex items-center gap-3">
