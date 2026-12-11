@@ -52,9 +52,11 @@
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-blue text-sm font-bold text-white">{{ $caseStudy->initials() }}</span>
                 <span class="truncate text-sm font-semibold text-slate-900">{{ $caseStudy->byline() }}</span>
             </div>
-            <span class="inline-flex items-center gap-2 text-sm font-semibold text-brand-blue transition-colors group-hover:text-brand-green">
-                <span>Read Case Study</span>
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            <span
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eef0fa] text-brand-blue transition-all group-hover:bg-brand-green group-hover:text-white"
+                aria-hidden="true"
+            >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
             </span>
         </div>
     </div>

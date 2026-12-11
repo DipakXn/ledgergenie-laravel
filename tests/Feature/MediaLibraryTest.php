@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Media\Models\MediaAsset;
 use App\Modules\Media\Services\MediaCatalog;
 use App\Modules\Media\Support\MediaUploadValidator;
@@ -376,6 +377,70 @@ class MediaLibraryTest extends TestCase
         } finally {
             File::deleteDirectory($root);
         }
+    }
+
+    public function test_removing_content_block_library_image_keeps_the_library_asset(): void
+    {
+        $catalog = app(MediaCatalog::class);
+        $asset = $catalog->store($this->image('inline-keep.png'), null, $this->admin->id);
+        $article = Article::factory()->create([
+            'content' => [
+                ['type' => 'image', 'data' => ['image' => $asset->path, 'alt' => 'Inline', 'caption' => '']],
+            ],
+        ]);
+
+        $article->update(['content' => []]);
+        app(MediaCatalog::class)->syncArticleContent($article->fresh());
+
+        $this->assertDatabaseHas('media_assets', ['id' => $asset->id]);
+        Storage::disk($asset->disk)->assertExists($asset->path);
+        $this->assertFalse($asset->fresh()->usages()->exists());
+    }
+
+    public function test_removing_featured_image_from_a_page_keeps_the_library_asset(): void
+    {
+        $catalog = app(MediaCatalog::class);
+        $original = $catalog->store($this->image('keep-me.png'), null, $this->admin->id);
+        $originalId = $original->id;
+
+        $page = Page::query()->create([
+            'title' => 'Detach Test',
+            'slug' => 'detach-test',
+            'status' => 'draft',
+        ]);
+
+        $catalog->copyOnto($page, 'featured_image', $originalId);
+        $page->refresh();
+        $pageMedia = $page->getFirstMedia('featured_image');
+        $this->assertNotNull($pageMedia);
+
+        $page->clearMediaCollection('featured_image');
+        $page->refresh();
+
+        $this->assertFalse($page->hasMedia('featured_image'));
+        $this->assertDatabaseHas('media_assets', ['id' => $originalId]);
+        Storage::disk($original->disk)->assertExists($original->fresh()->path);
+        $this->assertSame($original->path, $original->fresh()->path);
+    }
+
+    public function test_removing_case_study_featured_image_keeps_a_previewable_library_copy(): void
+    {
+        $caseStudy = CaseStudy::factory()->create();
+        $media = $caseStudy->addMedia($this->image('case-study-3.png'))
+            ->usingFileName('case-study-3.png')
+            ->toMediaCollection('featured_image');
+
+        $asset = MediaAsset::query()->where('spatie_media_id', $media->id)->firstOrFail();
+        $assetId = $asset->id;
+
+        $caseStudy->clearMediaCollection('featured_image');
+
+        $asset->refresh();
+        $this->assertDatabaseHas('media_assets', ['id' => $assetId]);
+        $this->assertStringStartsWith('media-library/', str_replace('\\', '/', $asset->path));
+        Storage::disk($asset->disk)->assertExists($asset->path);
+        $this->assertNotNull($asset->previewUrl());
+        $this->assertStringContainsString('case-study-3', $asset->publicUrl());
     }
 
     public function test_clearing_a_library_selection_does_not_attach_it_on_create(): void

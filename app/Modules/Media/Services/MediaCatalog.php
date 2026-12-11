@@ -328,6 +328,10 @@ class MediaCatalog
                 $payload['original_name'] = $media->name ?: $media->file_name;
             }
 
+            if ($this->isLibraryStoragePath($asset->path) && $media->model_type !== MediaAsset::class) {
+                unset($payload['spatie_media_id']);
+            }
+
             $asset->fill($payload)->save();
         } else {
             $asset = MediaAsset::query()->create($payload + [
@@ -340,17 +344,86 @@ class MediaCatalog
         return $asset->refresh();
     }
 
+    public function retainCatalogAssetFile(Media $media): void
+    {
+        if (! Schema::hasTable('media_assets')) {
+            return;
+        }
+
+        if ($media->model_type === MediaAsset::class && MediaAsset::query()->whereKey($media->model_id)->exists()) {
+            return;
+        }
+
+        $relative = ltrim(str_replace('\\', '/', $media->getPathRelativeToRoot()), '/');
+
+        if ($relative === '') {
+            return;
+        }
+
+        $diskName = $media->disk;
+        $asset = MediaAsset::query()->where('spatie_media_id', $media->id)->first()
+            ?? MediaAsset::query()
+                ->where('disk', $diskName)
+                ->where('path', $relative)
+                ->first();
+
+        if (! $asset) {
+            return;
+        }
+
+        $disk = Storage::disk($diskName);
+
+        if (! $disk->exists($relative)) {
+            return;
+        }
+
+        $targetPath = $this->retainedLibraryPath($asset);
+
+        if ($targetPath === $relative) {
+            $targetPath = $this->retainedLibraryPathSibling($asset, $relative);
+        }
+
+        if (! $disk->exists($targetPath)) {
+            $disk->copy($relative, $targetPath);
+        }
+
+        [$width, $height] = $this->dimensions($diskName, $targetPath);
+
+        $asset->update([
+            'path' => $targetPath,
+            'spatie_media_id' => null,
+            'width' => $width,
+            'height' => $height,
+            'size' => (int) $disk->size($targetPath),
+        ]);
+    }
+
     public function forgetMedia(Media $media): void
     {
         if (! Schema::hasTable('media_assets')) {
             return;
         }
 
+        if ($media->model !== null) {
+            MediaUsage::query()
+                ->where('usable_type', $media->model_type)
+                ->where('usable_id', $media->model_id)
+                ->where('context', $media->collection_name)
+                ->delete();
+        }
+
         $assets = MediaAsset::query()->where('spatie_media_id', $media->id)->get();
 
         foreach ($assets as $asset) {
-            $asset->usages()->delete();
-            MediaAsset::query()->whereKey($asset->id)->delete();
+            if ($media->model_type === MediaAsset::class && (int) $media->model_id === (int) $asset->id) {
+                $asset->usages()->delete();
+                MediaAsset::query()->whereKey($asset->id)->delete();
+
+                continue;
+            }
+
+            $asset->update(['spatie_media_id' => null]);
+            $this->relinkCanonicalSpatieMedia($asset);
         }
     }
 
@@ -608,6 +681,74 @@ class MediaCatalog
         }
 
         return $links;
+    }
+
+    private function isLibraryStoragePath(string $path): bool
+    {
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+
+        return str_starts_with($path, 'media-library/');
+    }
+
+    private function retainedLibraryPath(MediaAsset $asset): string
+    {
+        $folderSlug = trim((string) ($asset->folder?->slug ?? 'library'), '/') ?: 'library';
+        $name = $asset->file_name !== '' ? $asset->file_name : basename($asset->path);
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $base = pathinfo($name, PATHINFO_FILENAME);
+        $candidate = 'media-library/'.$folderSlug.'/'.$name;
+        $suffix = 2;
+
+        while (
+            MediaAsset::query()
+                ->where('disk', $asset->disk)
+                ->where('path', $candidate)
+                ->whereKeyNot($asset->id)
+                ->exists()
+        ) {
+            $candidate = $extension !== ''
+                ? "media-library/{$folderSlug}/{$base}-{$suffix}.{$extension}"
+                : "media-library/{$folderSlug}/{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $candidate;
+    }
+
+    private function retainedLibraryPathSibling(MediaAsset $asset, string $avoid): string
+    {
+        $folderSlug = trim((string) ($asset->folder?->slug ?? 'library'), '/') ?: 'library';
+        $name = $asset->file_name !== '' ? $asset->file_name : basename($asset->path);
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $base = pathinfo($name, PATHINFO_FILENAME);
+        $suffix = 2;
+
+        do {
+            $candidate = $extension !== ''
+                ? "media-library/{$folderSlug}/{$base}-{$suffix}.{$extension}"
+                : "media-library/{$folderSlug}/{$base}-{$suffix}";
+            $suffix++;
+        } while (
+            $candidate === $avoid
+            || MediaAsset::query()
+                ->where('disk', $asset->disk)
+                ->where('path', $candidate)
+                ->whereKeyNot($asset->id)
+                ->exists()
+        );
+
+        return $candidate;
+    }
+
+    private function relinkCanonicalSpatieMedia(MediaAsset $asset): void
+    {
+        $canonical = $asset->getFirstMedia('file');
+
+        if (! $canonical) {
+            return;
+        }
+
+        $asset->update(['spatie_media_id' => $canonical->id]);
     }
 
     private function syncMediaUsage(MediaAsset $asset, Media $media): void

@@ -492,7 +492,7 @@ class ArticleContentBuilder
             ->directory(ContentBlocks::DIRECTORY)
             ->visibility('public')
             ->required()
-            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
+            ->hintActions(MediaLibraryPicker::hintActionsForField())
             ->columnSpanFull();
     }
 

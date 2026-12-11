@@ -181,7 +181,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('logo')
                                             ->label('Website Logo (Spatie Media Library)')
-                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
+                                            ->hintActions(MediaLibraryPicker::hintActionsForField())
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/logo')
@@ -203,7 +203,7 @@ class ManageWebsiteSettings extends Page
                                     ->schema([
                                         FileUpload::make('favicon')
                                             ->label('Favicon (.ico, .png, .svg)')
-                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
+                                            ->hintActions(MediaLibraryPicker::hintActionsForField())
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/favicon')
@@ -213,7 +213,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('apple_touch_icon')
                                             ->label('Apple Touch Icon (180x180 PNG)')
-                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
+                                            ->hintActions(MediaLibraryPicker::hintActionsForField())
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/apple_touch_icon')
@@ -377,7 +377,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('og_image')
                                             ->label('Default Open Graph Image (1200x630)')
-                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
+                                            ->hintActions(MediaLibraryPicker::hintActionsForField())
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/og_image')
@@ -413,7 +413,7 @@ class ManageWebsiteSettings extends Page
 
                                         FileUpload::make('twitter_image')
                                             ->label('Default Twitter Share Image')
-                                            ->hintAction(fn (FileUpload $component): Action => MediaLibraryPicker::forField($component))
+                                            ->hintActions(MediaLibraryPicker::hintActionsForField())
                                             ->image()
                                             ->disk(config('media-library.disk_name', 'media'))
                                             ->directory('settings/twitter_image')

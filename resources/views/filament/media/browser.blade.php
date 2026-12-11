@@ -406,40 +406,38 @@
                     @endif
                 </div>
 
-                @if ($picker)
-                    <div class="ml-section">
+                <div class="ml-section">
+                    <p class="ml-section-title">Actions</p>
+                    <p class="ml-replace-hint">Replace keeps the same public URL when the extension matches.</p>
+                    <div class="ml-actions">
+                        <input type="file" wire:model="replacement" accept="{{ $acceptTypes }}" aria-label="Replacement file">
+                        <span class="ml-uploading" wire:loading wire:target="replacement">Uploading file…</span>
+                        <div class="ml-actions-row">
+                            <button
+                                type="button"
+                                class="ml-primary"
+                                wire:click="replaceSelected"
+                                wire:loading.attr="disabled"
+                                wire:target="replacement, replaceSelected"
+                                @disabled(! $replacement)
+                            >
+                                Replace image
+                            </button>
+                        </div>
+                    </div>
+                    @error('replacement') <p class="ml-error">{{ $message }}</p> @enderror
+                    @if ($picker)
                         <button type="button" class="ml-use" wire:click="useSelected">Use this file</button>
                         @error('selectedId') <p class="ml-error">{{ $message }}</p> @enderror
-                    </div>
-                @else
-                    <div class="ml-section">
-                        <p class="ml-section-title">Actions</p>
-                        <p class="ml-replace-hint">Replace keeps the same public URL when the extension matches.</p>
-                        <div class="ml-actions">
-                            <input type="file" wire:model="replacement" accept="{{ $acceptTypes }}" aria-label="Replacement file">
-                            <span class="ml-uploading" wire:loading wire:target="replacement">Uploading file…</span>
-                            <div class="ml-actions-row">
-                                <button
-                                    type="button"
-                                    class="ml-primary"
-                                    wire:click="replaceSelected"
-                                    wire:loading.attr="disabled"
-                                    wire:target="replacement, replaceSelected"
-                                    @disabled(! $replacement)
-                                >
-                                    Replace file
-                                </button>
-                            </div>
-                        </div>
-                        @error('replacement') <p class="ml-error">{{ $message }}</p> @enderror
+                    @else
                         @error('delete') <p class="ml-error">{{ $message }}</p> @enderror
                         @if ($blockReason)
                             <p class="ml-warn" style="display:block;margin-top:0.5rem;">{{ $blockReason }}</p>
                         @else
                             <button type="button" class="ml-danger" wire:click="deleteSelected" wire:confirm="Delete this file? Draft references will be removed.">Delete file</button>
                         @endif
-                    </div>
-                @endif
+                    @endif
+                </div>
             @endif
         </div>
     </aside>
