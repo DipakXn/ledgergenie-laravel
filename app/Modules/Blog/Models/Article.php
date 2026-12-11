@@ -103,6 +103,8 @@ class Article extends Model implements CategorizableInterface, HasMedia, Publish
         });
 
         static::saved(function (Article $article): void {
+            app(MediaCatalog::class)->syncAttachedMediaUsages($article);
+
             if (! $article->wasRecentlyCreated && ! $article->wasChanged('content')) {
                 return;
             }

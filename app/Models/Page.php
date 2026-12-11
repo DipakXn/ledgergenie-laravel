@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasAutoSlug;
+use App\Modules\Media\Services\MediaCatalog;
 use App\Modules\Common\Contracts\PublishableInterface;
 use App\Services\Cms\Scaffold\PageAssetScaffolder;
 use App\Support\PageTemplates;
@@ -108,7 +109,10 @@ class Page extends Model implements HasMedia, PublishableInterface, SeoableInter
      */
     protected static function booted(): void
     {
-        static::saved(fn () => app(\App\Services\Sitemap\SitemapService::class)->flushCache());
+        static::saved(function (Page $page): void {
+            app(\App\Services\Sitemap\SitemapService::class)->flushCache();
+            app(MediaCatalog::class)->syncAttachedMediaUsages($page);
+        });
         static::deleted(fn () => app(\App\Services\Sitemap\SitemapService::class)->flushCache());
 
         static::saving(function (Page $page) {

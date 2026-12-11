@@ -6,6 +6,7 @@ use App\Filament\Concerns\SelectsLibraryMedia;
 use App\Filament\Forms\MediaLibraryPicker;
 use App\Models\WebsiteSetting;
 use App\Modules\Media\Models\MediaAsset;
+use App\Modules\Media\Services\MediaCatalog;
 use App\Services\Calendly\CalendlySettings;
 use App\Services\MediaHelper;
 use App\Services\Sitemap\SitemapService;
@@ -881,8 +882,14 @@ class ManageWebsiteSettings extends Page
                     $record->clearMediaCollection($key);
                     $adder = $record->addMediaFromDisk($input, $mediaDisk)->usingFileName($uniqueName);
 
-                    if (MediaAsset::query()->where('disk', $mediaDisk)->where('path', $input)->exists()) {
-                        $adder->preservingOriginal();
+                    $libraryAsset = MediaAsset::query()
+                        ->where('disk', $mediaDisk)
+                        ->where('path', $input)
+                        ->first();
+
+                    if ($libraryAsset) {
+                        $adder->preservingOriginal()
+                            ->withCustomProperties([MediaCatalog::CATALOG_ASSET_PROPERTY => $libraryAsset->id]);
                     }
 
                     $adder->toMediaCollection($key);

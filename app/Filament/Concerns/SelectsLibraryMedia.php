@@ -27,7 +27,9 @@ trait SelectsLibraryMedia
         $record = $this->getRecord();
 
         if ($record && $record->exists) {
-            $media = app(MediaCatalog::class)->copyOnto($record, $collection, $assetId);
+            $catalog = app(MediaCatalog::class);
+            $media = $catalog->copyOnto($record, $collection, $assetId);
+            $catalog->syncAttachedMediaUsages($record);
 
             if (property_exists($this, 'record') && $this->record !== null) {
                 $this->record->refresh();

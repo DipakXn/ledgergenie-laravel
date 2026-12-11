@@ -102,6 +102,8 @@ class CaseStudy extends Model implements CategorizableInterface, HasMedia, Publi
         });
 
         static::saved(function (CaseStudy $caseStudy): void {
+            app(MediaCatalog::class)->syncAttachedMediaUsages($caseStudy);
+
             if (! $caseStudy->wasRecentlyCreated && ! $caseStudy->wasChanged('content')) {
                 return;
             }

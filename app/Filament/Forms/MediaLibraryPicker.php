@@ -16,6 +16,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Throwable;
 
 class MediaLibraryPicker
 {
@@ -68,6 +69,18 @@ class MediaLibraryPicker
         return self::replaceAction('replace_library_'.$collection.'_'.md5($statePath))
             ->visible(fn (): bool => self::resolveAssetForSpatieUpload($component, $collection) !== null)
             ->action(function (array $data) use ($component, $collection): void {
+                $record = $component->getRecord();
+                $media = ($record && $record->exists) ? $record->getFirstMedia($collection) : null;
+
+                if ($media) {
+                    self::runReplaceAttachedMedia($media, $data['file'] ?? null);
+
+                    $record->refresh();
+                    $record->load('media');
+
+                    return;
+                }
+
                 $asset = self::resolveAssetForSpatieUpload($component, $collection);
 
                 if (! $asset) {
@@ -80,13 +93,6 @@ class MediaLibraryPicker
                 }
 
                 self::runReplace($asset, $data['file'] ?? null);
-
-                $record = $component->getRecord();
-
-                if ($record) {
-                    $record->refresh();
-                    $record->load('media');
-                }
             });
     }
 
@@ -142,6 +148,32 @@ class MediaLibraryPicker
                     ->storeFiles(false)
                     ->maxSize(4096),
             ]);
+    }
+
+    private static function runReplaceAttachedMedia(Media $media, mixed $file): void
+    {
+        try {
+            app(MediaCatalog::class)->replaceAttachedMedia($media, self::toUploadedFile($file));
+        } catch (ValidationException $exception) {
+            Notification::make()
+                ->title($exception->validator->errors()->first('file') ?: 'The image could not be replaced.')
+                ->danger()
+                ->send();
+
+            return;
+        } catch (Throwable) {
+            Notification::make()
+                ->title('The image could not be replaced.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        Notification::make()
+            ->title('Image replaced.')
+            ->success()
+            ->send();
     }
 
     private static function runReplace(MediaAsset $asset, mixed $file): void
