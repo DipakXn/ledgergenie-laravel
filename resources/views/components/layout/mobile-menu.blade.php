@@ -3,7 +3,7 @@
      ============================================================ --}}
 @php
     $productItems = config('product-menu.items', []);
-    $resourcesItems = config('resources-menu.items', []);
+    $resourcesItems = \App\Support\Frontend\ResourcesMenu::items();
     $homeUrl = route('home');
     $homeLink = ['label' => 'Home', 'route' => 'home', 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'];
     $mobileLinksBefore = [
@@ -189,10 +189,15 @@
                                     class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $itemActive ? 'bg-brand-blue/5 text-brand-blue' : 'text-gray-600 hover:bg-brand-blue/5 hover:text-brand-blue' }}"
                                     @if($itemActive) aria-current="page" @endif
                                 >
-                                    <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $item['icon'] }}"/>
-                                    </svg>
-                                    {{ $item['label'] }}
+                                    <span @class([
+                                        'product-mega-menu__icon flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center',
+                                        'product-mega-menu__icon--blue' => ($item['tone'] ?? 'blue') === 'blue',
+                                        'product-mega-menu__icon--green' => ($item['tone'] ?? 'blue') === 'green',
+                                        'product-mega-menu__icon--purple' => ($item['tone'] ?? 'blue') === 'purple',
+                                    ])>
+                                        @include('components.layout.partials.product-menu-icon', ['icon' => $item['icon'], 'size' => 'sm'])
+                                    </span>
+                                    {{ $item['title'] }}
                                 </a>
                             </li>
                         @endforeach

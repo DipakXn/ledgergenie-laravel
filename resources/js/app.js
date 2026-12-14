@@ -51,25 +51,13 @@ Alpine.store('productMenu', {
     },
 });
 
-// Global store for desktop Resources dropdown
+// Global store for desktop Resources menu (same pattern as productMenu)
 Alpine.store('resourcesMenu', {
     open: false,
-    panelStyle: '',
-
-    syncPanelPosition() {
-        const toggle = document.getElementById('resources-menu-toggle');
-        if (! toggle) {
-            return;
-        }
-
-        const rect = toggle.getBoundingClientRect();
-        this.panelStyle = `top: ${rect.bottom + 12}px; left: ${rect.left}px;`;
-    },
 
     openMenu() {
         Alpine.store('productMenu').close();
         this.open = true;
-        queueMicrotask(() => this.syncPanelPosition());
     },
 
     close() {
@@ -79,12 +67,8 @@ Alpine.store('resourcesMenu', {
     toggle() {
         if (! this.open) {
             Alpine.store('productMenu').close();
-            this.open = true;
-            queueMicrotask(() => this.syncPanelPosition());
-            return;
         }
-
-        this.close();
+        this.open = !this.open;
     },
 });
 
@@ -310,16 +294,6 @@ Alpine.data('stickyHeader', () => ({
 
 window.Alpine = Alpine;
 Alpine.start();
-
-function syncResourcesMenuPanelOnLayout() {
-    const menu = Alpine.store('resourcesMenu');
-    if (menu?.open) {
-        menu.syncPanelPosition();
-    }
-}
-
-window.addEventListener('resize', syncResourcesMenuPanelOnLayout, { passive: true });
-window.addEventListener('scroll', syncResourcesMenuPanelOnLayout, { passive: true });
 
 observePhoneInputs();
 observeRecaptcha();
