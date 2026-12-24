@@ -29,7 +29,7 @@
         <div class="flex items-center justify-between h-16 lg:h-20 overflow-visible">
 
             {{-- Logo: white on transparent over the hero; branded colors on the white header --}}
-            <div class="flex-shrink-0 w-44 sm:w-52 lg:w-60 flex items-center">
+            <div class="flex-shrink-0 w-44 sm:w-52 xl:w-60 flex items-center">
                 <a href="{{ route('home') }}" @click="$store.productMenu.close(); $store.resourcesMenu.close()" class="inline-flex items-center min-w-[150px] sm:min-w-[180px] lg:min-w-[200px] h-10 sm:h-12 lg:h-14 bg-transparent" aria-label="LedgerGenie Home">
                     @php
                         $logoUrl = setting('logo_url', '');
@@ -52,12 +52,12 @@
             </div>
 
             {{-- Desktop Navigation --}}
-            <div class="hidden lg:flex lg:items-center lg:justify-center flex-1">
+            <div class="hidden lg:flex lg:items-center lg:justify-center flex-1 min-w-0">
                 <x-layout.navigation />
             </div>
 
             {{-- Desktop CTAs --}}
-            <div class="hidden lg:flex items-center justify-end w-44 sm:w-52 lg:w-60">
+            <div class="hidden lg:flex items-center justify-end flex-shrink-0 xl:w-60">
                 <x-ui.button
                     type="button"
                     variant="primary"

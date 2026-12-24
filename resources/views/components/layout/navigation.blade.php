@@ -16,10 +16,10 @@
     ];
 @endphp
 
-<nav aria-label="Main navigation" class="px-2 xl:px-4">
-    <ul class="flex items-center gap-2 lg:gap-3 xl:gap-4" role="list">
+<nav aria-label="Main navigation" class="px-1 xl:px-4">
+    <ul class="flex flex-nowrap items-center gap-0.5 lg:gap-1 xl:gap-4" role="list">
         {{-- Product Mega Menu Toggle --}}
-        <li class="relative flex items-center">
+        <li class="relative flex shrink-0 items-center">
             <button
                 type="button"
                 id="product-menu-toggle"
@@ -27,7 +27,7 @@
                 :aria-expanded="$store.productMenu.open"
                 aria-controls="product-mega-menu"
                 aria-haspopup="true"
-                class="nav-link product-nav-toggle inline-flex items-center gap-1.5 rounded-xl border border-transparent text-sm font-semibold transition-all duration-200 lg:text-base"
+                class="nav-link product-nav-toggle inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent text-sm font-semibold transition-all duration-200 lg:text-base"
                 :class="{ 'product-nav-toggle--open': $store.productMenu.open }"
             >
                 Product
@@ -54,11 +54,11 @@
             @php
                 $isActive = Request::routeIs(...($link['active'] ?? [$link['route']]));
             @endphp
-            <li>
+            <li class="flex shrink-0 items-center">
                 <a
                     href="{{ route($link['route']) }}"
                     @click="$store.productMenu.close(); $store.resourcesMenu.close()"
-                    class="nav-link rounded-lg text-sm lg:text-base font-semibold {{ $isActive ? 'active' : '' }} transition-colors duration-200"
+                    class="nav-link inline-flex items-center whitespace-nowrap rounded-lg border border-transparent text-sm lg:text-base font-semibold {{ $isActive ? 'active' : '' }} transition-colors duration-200"
                     @if($isActive) aria-current="page" @endif
                 >
                     {{ $link['label'] }}
@@ -67,7 +67,7 @@
         @endforeach
 
         {{-- Resources Menu Toggle --}}
-        <li class="relative flex items-center">
+        <li class="relative flex shrink-0 items-center">
             <button
                 type="button"
                 id="resources-menu-toggle"
@@ -75,7 +75,7 @@
                 :aria-expanded="$store.resourcesMenu.open"
                 aria-controls="resources-nav-menu"
                 aria-haspopup="true"
-                class="nav-link product-nav-toggle inline-flex items-center gap-1.5 rounded-xl border border-transparent text-sm font-semibold transition-all duration-200 lg:text-base {{ $isResourcesActive ? 'active' : '' }}"
+                class="nav-link product-nav-toggle inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent text-sm font-semibold transition-all duration-200 lg:text-base {{ $isResourcesActive ? 'active' : '' }}"
                 :class="{ 'product-nav-toggle--open': $store.resourcesMenu.open }"
             >
                 Resources
@@ -102,11 +102,11 @@
             @php
                 $isActive = Request::routeIs(...($link['active'] ?? [$link['route']]));
             @endphp
-            <li>
+            <li class="flex shrink-0 items-center">
                 <a
                     href="{{ route($link['route']) }}"
                     @click="$store.productMenu.close(); $store.resourcesMenu.close()"
-                    class="nav-link rounded-lg text-sm lg:text-base font-semibold {{ $isActive ? 'active' : '' }} transition-colors duration-200"
+                    class="nav-link inline-flex items-center whitespace-nowrap rounded-lg border border-transparent text-sm lg:text-base font-semibold {{ $isActive ? 'active' : '' }} transition-colors duration-200"
                     @if($isActive) aria-current="page" @endif
                 >
                     {{ $link['label'] }}
