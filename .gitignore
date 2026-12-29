@@ -4,6 +4,7 @@
 /public/hot
 /public/hot.bak
 deploy-config.sh
+/wireframes/*
 
 /.phpunit.cache
 /database/*.sqlite
