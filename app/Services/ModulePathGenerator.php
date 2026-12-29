@@ -9,6 +9,7 @@ use App\Models\SignInRequest;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Media\Models\MediaAsset;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\MediaLibrary\Support\PathGenerator\PathGenerator;
@@ -148,9 +149,16 @@ class ModulePathGenerator implements PathGenerator
             return 'media-library/'.$slug;
         }
 
-        // 8. Future Modules (Case Studies, White Papers, etc.)
-        if (str_contains($modelType, 'CaseStudy')) {
-            return 'case-studies';
+        // 8. Case studies
+        if (is_a($modelType, CaseStudy::class, true)) {
+            $caseStudy = $media->model;
+            $slug = ($caseStudy && ! empty($caseStudy->slug)) ? trim($caseStudy->slug, '/') : 'general';
+
+            return match ($collection) {
+                'og_image' => "case-studies/{$slug}/seo",
+                'featured_image' => "case-studies/{$slug}",
+                default => "case-studies/{$slug}",
+            };
         }
         if (str_contains($modelType, 'WhitePaper')) {
             return 'white-papers';

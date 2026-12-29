@@ -32,7 +32,12 @@ class SitemapController extends Controller
      */
     public function segment(string $type): Response
     {
-        $content = $this->crawlerFiles->sitemapSegment($type);
+        $typeKey = match ($type) {
+            'case-study' => 'case_study',
+            default => $type,
+        };
+
+        $content = $this->crawlerFiles->sitemapSegment($typeKey);
 
         if ($content === null) {
             abort(404);

@@ -17,6 +17,15 @@ class SyncMediaAssetObserver
         app(MediaCatalog::class)->syncFromMedia($media);
     }
 
+    public function deleting(Media $media): void
+    {
+        if (! Schema::hasTable('media_assets')) {
+            return;
+        }
+
+        app(MediaCatalog::class)->retainCatalogAssetFile($media);
+    }
+
     public function deleted(Media $media): void
     {
         if (! Schema::hasTable('media_assets')) {

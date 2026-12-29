@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\BookDemoRequest;
 use App\Models\WebsiteSetting;
+use App\Services\Calendly\CalendlyCompletionToken;
 use App\Services\Calendly\CalendlySettings;
 use App\Services\Mail\OutboundMail;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -41,6 +43,7 @@ class BookDemoCalendlyImportTest extends TestCase
         $this->assertIsolatedMemoryDatabase();
 
         Http::preventStrayRequests();
+        $this->withoutMiddleware(ThrottleRequests::class);
         $this->logEvents = [];
         Log::listen(function (object $event): void {
             $this->logEvents[] = $event;
@@ -86,14 +89,41 @@ class BookDemoCalendlyImportTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_calendly_token_endpoint_returns_a_signed_token(): void
+    {
+        $response = $this->getJson(route('book-demo.calendly-token'));
+
+        $response->assertOk()
+            ->assertJsonPath('success', true);
+
+        $token = $response->json('token');
+        $this->assertIsString($token);
+        $this->assertTrue(app(CalendlyCompletionToken::class)->verify($token));
+    }
+
+    public function test_calendly_completion_rejects_an_invalid_token_before_calling_the_api(): void
+    {
+        $this->mock(OutboundMail::class, function ($mock): void {
+            $mock->shouldReceive('queue')->never();
+        });
+
+        $response = $this->postJson(route('book-demo.calendly'), $this->validCalendlyPayload([
+            'completion_token' => 'not-a-valid-token',
+        ]));
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['completion_token']);
+
+        $this->assertSame(0, BookDemoRequest::query()->count());
+        Http::assertNothingSent();
+    }
+
     public function test_a_completed_calendly_booking_is_saved_from_the_api_response(): void
     {
         $this->expectAdminNotification();
         $this->fakeCalendlyBooking();
 
-        $response = $this->postJson(route('book-demo.calendly'), [
-            'event_uri' => $this->eventUri,
-            'invitee_uri' => $this->inviteeUri,
+        $response = $this->postJson(route('book-demo.calendly'), $this->validCalendlyPayload([
             'name' => 'Browser Name',
             'email' => 'browser@example.com',
             'region' => 'Browser Region',
@@ -103,7 +133,7 @@ class BookDemoCalendlyImportTest extends TestCase
             'message' => 'Browser message',
             'preferred_date' => '2020-01-01',
             'preferred_time' => '1:00 AM - 1:30 AM',
-        ]);
+        ]));
 
         $response->assertOk()->assertJsonPath('success', true);
 
@@ -134,10 +164,7 @@ class BookDemoCalendlyImportTest extends TestCase
         $this->expectAdminNotification();
         $this->fakeCalendlyBooking();
 
-        $this->postJson(route('book-demo.calendly'), [
-            'event_uri' => $this->eventUri,
-            'invitee_uri' => $this->inviteeUri,
-        ])->assertOk();
+        $this->postJson(route('book-demo.calendly'), $this->validCalendlyPayload())->assertOk();
 
         $lead = BookDemoRequest::query()->firstOrFail();
 
@@ -154,10 +181,7 @@ class BookDemoCalendlyImportTest extends TestCase
         $this->expectAdminNotification();
         $this->fakeCalendlyBooking();
 
-        $payload = [
-            'event_uri' => $this->eventUri,
-            'invitee_uri' => $this->inviteeUri,
-        ];
+        $payload = $this->validCalendlyPayload();
 
         $this->postJson(route('book-demo.calendly'), $payload)->assertOk();
         $this->postJson(route('book-demo.calendly'), $payload)->assertOk();
@@ -168,15 +192,12 @@ class BookDemoCalendlyImportTest extends TestCase
     public function test_a_booking_for_a_different_event_type_is_not_saved(): void
     {
         $this->mock(OutboundMail::class, function ($mock): void {
-            $mock->shouldReceive('send')->never();
+            $mock->shouldReceive('queue')->never();
         });
 
         $this->fakeCalendlyBooking('https://calendly.com/officemailit01/other');
 
-        $response = $this->postJson(route('book-demo.calendly'), [
-            'event_uri' => $this->eventUri,
-            'invitee_uri' => $this->inviteeUri,
-        ]);
+        $response = $this->postJson(route('book-demo.calendly'), $this->validCalendlyPayload());
 
         $response->assertStatus(422)->assertJsonPath('success', false);
         $this->assertSame(0, BookDemoRequest::query()->count());
@@ -185,17 +206,14 @@ class BookDemoCalendlyImportTest extends TestCase
     public function test_a_missing_api_token_does_not_create_a_lead(): void
     {
         $this->mock(OutboundMail::class, function ($mock): void {
-            $mock->shouldReceive('send')->never();
+            $mock->shouldReceive('queue')->never();
         });
 
         WebsiteSetting::query()->where('key', 'calendly_api_token')->delete();
         WebsiteSetting::flushSettingsCache('calendly_api_token');
         $this->fakeCalendlyBooking();
 
-        $response = $this->postJson(route('book-demo.calendly'), [
-            'event_uri' => $this->eventUri,
-            'invitee_uri' => $this->inviteeUri,
-        ]);
+        $response = $this->postJson(route('book-demo.calendly'), $this->validCalendlyPayload());
 
         $response->assertStatus(503)->assertJsonPath('success', false);
         $this->assertSame(0, BookDemoRequest::query()->count());
@@ -204,11 +222,12 @@ class BookDemoCalendlyImportTest extends TestCase
     public function test_a_missing_invitee_uri_does_not_call_calendly_or_create_a_lead(): void
     {
         $this->mock(OutboundMail::class, function ($mock): void {
-            $mock->shouldReceive('send')->never();
+            $mock->shouldReceive('queue')->never();
         });
 
         $response = $this->postJson(route('book-demo.calendly'), [
             'event_uri' => $this->eventUri,
+            'completion_token' => CalendlyCompletionToken::TEST_BYPASS_TOKEN,
         ]);
 
         $response->assertStatus(422)->assertJsonValidationErrors(['invitee_uri']);
@@ -253,10 +272,7 @@ class BookDemoCalendlyImportTest extends TestCase
 
         $this->fakeCalendlyBooking();
 
-        $this->postJson(route('book-demo.calendly'), [
-            'event_uri' => $this->eventUri,
-            'invitee_uri' => $this->inviteeUri,
-        ])->assertOk();
+        $this->postJson(route('book-demo.calendly'), $this->validCalendlyPayload())->assertOk();
 
         $existing->refresh();
 
@@ -299,17 +315,14 @@ class BookDemoCalendlyImportTest extends TestCase
     private function assertApiFailureDoesNotCreateALead(int $calendlyStatus, int $responseStatus): void
     {
         $this->mock(OutboundMail::class, function ($mock): void {
-            $mock->shouldReceive('send')->never();
+            $mock->shouldReceive('queue')->never();
         });
 
         Http::fake([
             $this->inviteeUri => Http::response(['title' => 'Error', 'message' => 'secret body', 'token' => 'test-token'], $calendlyStatus),
         ]);
 
-        $response = $this->postJson(route('book-demo.calendly'), [
-            'event_uri' => $this->eventUri,
-            'invitee_uri' => $this->inviteeUri,
-        ]);
+        $response = $this->postJson(route('book-demo.calendly'), $this->validCalendlyPayload());
 
         $response->assertStatus($responseStatus)
             ->assertJsonPath('success', false)
@@ -336,10 +349,23 @@ class BookDemoCalendlyImportTest extends TestCase
         $this->assertNotNull($match);
     }
 
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function validCalendlyPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'event_uri' => $this->eventUri,
+            'invitee_uri' => $this->inviteeUri,
+            'completion_token' => CalendlyCompletionToken::TEST_BYPASS_TOKEN,
+        ], $overrides);
+    }
+
     private function expectAdminNotification(): void
     {
         $this->mock(OutboundMail::class, function ($mock): void {
-            $mock->shouldReceive('send')->once();
+            $mock->shouldReceive('queue')->once();
         });
     }
 

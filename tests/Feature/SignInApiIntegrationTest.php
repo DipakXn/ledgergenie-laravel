@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\SignInRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -20,6 +21,7 @@ class SignInApiIntegrationTest extends TestCase
         Mail::fake();
         Cache::flush();
         Http::preventStrayRequests();
+        $this->withoutMiddleware(ThrottleRequests::class);
 
         config([
             'ledgergenie.api_base_url'       => 'https://us.ledgergenie.ai/api',
@@ -96,6 +98,7 @@ class SignInApiIntegrationTest extends TestCase
             'phone'     => '+14155552671',
             'consent'   => '1',
             'website'   => '',
+            'g-recaptcha-response' => 'dev-bypassed-token',
         ], $overrides);
     }
 
@@ -332,13 +335,41 @@ class SignInApiIntegrationTest extends TestCase
         $this->assertSame(1, SignInRequest::count());
     }
 
-    public function test_sign_in_requires_core_fields_but_not_recaptcha_or_trial_cta(): void
+    public function test_sign_in_requires_core_fields_and_recaptcha_but_not_trial_cta(): void
     {
         $response = $this->postJson('/sign-in/', []);
 
         $response->assertStatus(422)
-            ->assertJsonValidationErrors(['region', 'user_type', 'plan', 'name', 'email', 'company', 'consent'])
-            ->assertJsonMissingValidationErrors(['start_trial', 'g-recaptcha-response', 'phone', 'preferred_date']);
+            ->assertJsonValidationErrors(['region', 'user_type', 'plan', 'name', 'email', 'company', 'consent', 'g-recaptcha-response'])
+            ->assertJsonMissingValidationErrors(['start_trial', 'phone', 'preferred_date']);
+    }
+
+    public function test_sign_in_rejects_invalid_recaptcha_without_creating_a_request(): void
+    {
+        $this->fakePlans();
+
+        config(['services.recaptcha.secret_key' => 'production-secret']);
+
+        Http::fake([
+            'https://us.ledgergenie.ai/api/public/plans*' => Http::response([
+                'success' => true,
+                'data'    => [['plan_code' => 'cpa_monthly', 'plan_name' => 'CPA Monthly', 'billing_cycle' => 'monthly', 'amount' => '15.00', 'currency' => 'USD', 'trial_enabled' => true]],
+            ], 200),
+            config('services.recaptcha.verify_url') => Http::response(['success' => false], 200),
+        ]);
+
+        $response = $this->postJson('/sign-in/', $this->basePayload([
+            'g-recaptcha-response' => 'bad-token',
+        ]));
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['g-recaptcha-response']);
+
+        $this->assertSame(0, SignInRequest::count());
+
+        Http::assertNotSent(function ($request) {
+            return str_contains($request->url(), '/public/signup/');
+        });
     }
 
     public function test_generic_paid_signup_omits_start_trial_when_flag_absent(): void

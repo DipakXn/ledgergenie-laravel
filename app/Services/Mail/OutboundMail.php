@@ -2,6 +2,7 @@
 
 namespace App\Services\Mail;
 
+use App\Jobs\Mail\SendOutboundMailJob;
 use App\Mail\BookDemoRequestNotification;
 use App\Mail\ContactLeadNotification;
 use App\Mail\NewsletterSubscriptionNotification;
@@ -32,6 +33,11 @@ class OutboundMail
             $this->logs->recordFailure($e);
             throw $e;
         }
+    }
+
+    public function queue(string|array $to, MailableContract $mailable): void
+    {
+        SendOutboundMailJob::dispatch($to, $mailable);
     }
 
     /**

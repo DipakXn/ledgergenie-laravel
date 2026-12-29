@@ -121,7 +121,7 @@ The application runs on **Laravel 12** with a **Filament v5** admin panel and a 
 
 All marketing pages share `layouts/app.blade.php` with global Header, Mobile Menu, Sign In Modal, Free Trial Modal, Enterprise Sales Modal, Book Demo Modal, Footer, and public-only analytics scripts.
 
-> **Hybrid page resolution:** Core routes are registered in `routes/web.php`. `PageController` loads the matching published `Page` record. `PageTemplates` renders the Blade view selected on that record (`config/page-templates.php`). Marketing copy lives in the view, not in the database. If no template is stored, the previous slug-to-view mapping is used. Unknown published slugs fall through the `/{slug}/` catch-all and 404 when no view exists.
+> **Hybrid page resolution:** Core routes are registered in `routes/web.php`. `PageController` loads the matching published `Page` record. `PageTemplates` renders the Blade view for that record. The six marketing pages use `config/page-templates.php` and `resources/css/app.css`. A page created in the CMS stores its slug as the template key once, then renders `resources/views/pages/{template}.blade.php` and can load `resources/css/pages/{template}.css`. If no template is stored, the previous slug-to-view mapping is used. Unknown published slugs fall through the `/{slug}/` catch-all and 404 when no view exists.
 
 ### Lead Capture Popups
 
@@ -141,7 +141,11 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Sign In Requests | CRM | Sign-in submission management |
 | Book Demo Requests | CRM | Demo requests with CSV export; **Source** is Calendly or Website form |
 | Pages | CMS | Page CMS with template, SEO, media, slug, and status |
-| Website Settings | Administration | General, SEO, Open Graph, robots & custom crawler files, analytics, branding, **Book a Demo** (Calendly URL and API token); **Clear Cache** and **Clear Compiled Views** |
+| Website Settings | Administration | General, SEO, Open Graph, robots & custom crawler files, analytics, branding, **Book a Demo** (Calendly URL and API token) |
+| Cache Management | Administration | Read-only cache status; clear sitemap, application, view, route, config, or all application caches (`admin.website_settings_maintenance`) |
+| Maintenance Mode | Administration | Public website maintenance toggle (`admin.website_settings_maintenance`) |
+| Queue monitor | Administration | Database queue backlog, failed jobs, maintenance actions, `queue:monitor` health (`admin.queue_monitor`) |
+| Website health | Administration | Read-only snapshots of site, database, storage, scheduler, queue, SSL, and recent errors (`admin.website_health`) |
 | SMTP Settings | Administration | Cluster: SMTP configuration, per-form admin recipients, Test SMTP, Email Logs |
 | System Logs | Administration | Log viewer with search/filters/download/clear (**super admin only**) |
 | Users | Administration | Admin user management with roles |
@@ -151,42 +155,81 @@ Filament v5 panel is served at **`/lg-admin`** (custom path for security through
 | Role | Access |
 |---|---|
 | `super_admin` | Full panel access, Users module (all roles), System Logs |
-| `admin` | CRM, CMS (including Pages), Website Settings, SMTP (Users module is **super admin only**) |
+| `admin` | CRM, CMS (including Pages), Website Settings, Website health, Queue monitor, Cache/Maintenance, SMTP (Users module is **super admin only**) |
 | `author` | CMS content only: Blog Posts, Categories, Tags, Media Library (no Pages, CRM, Administration, or Users) |
 
 Panel access is enforced in `User::canAccessPanel()` (active accounts only). Resource and page authorization uses `config/admin-capabilities.php` and `App\Support\Admin\AdminCapabilities` — navigation hiding is not sufficient on its own.
 
-### Admin — Cache Maintenance (Website Settings)
+### Admin — Cache Management
 
-Two **separate** header actions on **Administration → Website Settings**. Each requires confirmation and is audited on success.
+**Administration → Cache Management** (`admin.website_settings_maintenance`) shows read-only status (cache store, configuration cache, route cache) and six confirmed clear actions. Each successful action is audited in `maintenance_action_logs`.
 
-| Action | Who can use it | What it clears | What it does **not** clear |
-|---|---|---|---|
-| **Clear Cache** | `admin`, `super_admin` | Application cache (`cache` DB table via `Cache::flush()`) | Sessions, jobs, `cache_locks`, CMS data, route/config/view caches |
-| **Clear Compiled Views** | `admin`, `super_admin` (when paths are writable) | Compiled Blade files (`view:clear` → `storage/framework/views/`) | Application cache, routes, config, events, Filament caches |
+| Action | Who can use it | What it clears |
+|---|---|---|
+| **Clear Sitemap Cache** | `admin`, `super_admin` | Sitemap segment keys in the application cache store |
+| **Clear Application Cache** | `admin`, `super_admin` | All entries in the configured cache store (`Cache::flush()`) |
+| **Clear View Cache** | `admin`, `super_admin` (writable paths) | Compiled Blade files (`view:clear`) |
+| **Clear Route Cache** | `admin`, `super_admin` (writable `bootstrap/cache/`) | Cached route file (`route:clear`) |
+| **Clear Configuration Cache** | `admin`, `super_admin` (writable `bootstrap/cache/`) | Cached config file (`config:clear`) |
+| **Clear All Application Cache** | `admin`, `super_admin` (all path guards) | Config, route, view, then application cache (in that order; not full `optimize:clear`) |
 
-**Audit trail:** After a successful clear, the app attempts to record the action in `maintenance_action_logs` (user, email, action, environment, IP, timestamp).
+**Audit trail:** After a successful clear, the app attempts to record the action in `maintenance_action_logs` (user, email, action, environment, IP, timestamp). Clear-all logs one row (`clear_all_application_cache`).
 
-**Prerequisite migration:** The audit table is created by `2026_09_16_000001_create_maintenance_action_logs_table.php`. Run `php artisan migrate` on each environment (local, staging, production) before using these buttons. Verify with `php artisan migrate:status`.
+**Prerequisite migration:** The audit table is created by `2026_09_16_000001_create_maintenance_action_logs_table.php`. Run `php artisan migrate` on each environment before using these actions. Verify with `php artisan migrate:status`.
 
-**Resilient behaviour:** Cache and view clears succeed even if the audit table is missing or the audit insert fails. A warning is written to `storage/logs/laravel.log` instead; the admin still sees a success notification for the clear itself.
+**Resilient behaviour:** Clears succeed even if the audit table is missing or the audit insert fails. A warning is written to `storage/logs/laravel.log` instead; the admin still sees a success notification for the clear itself.
 
-**Filesystem guard:** **Clear Compiled Views** is hidden unless the web user can write to `storage/framework/views/` and `bootstrap/cache/` (common cPanel requirement).
+**Filesystem guards:** View and clear-all actions require a writable `storage/framework/views/` and `bootstrap/cache/`. Route, config, and clear-all require writable `bootstrap/cache/` (common cPanel requirement).
 
-**CLI / ops only (not in admin UI):** Route cache (`route:clear`), configuration cache (`config:clear`), and compiled services/packages are handled via Artisan during deploy or cron — see [Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md). Config, route, and services clears are **super-admin ops tasks** when run manually on the server.
+**CLI / deploy:** `optimize:clear`, `event:clear`, and rebuild commands (`config:cache`, `route:cache`, etc.) remain deploy/cron tasks — see [Laravel_Cron_Jobs.md](doc/Laravel_Cron_Jobs.md). Admin clear-all does not replace post-deploy optimization.
 
 > The `cache` table must be dedicated to this application. `Cache::flush()` removes all rows in the configured default cache store; `CACHE_PREFIX` does not limit flush scope.
+
+### Admin — Website health
+
+**Administration → Website health** (`admin.website_health`) shows read-only snapshots of the public site, database, storage, disk space, scheduler and queue signals, SSL certificate (HTTPS URLs), environment details, and recent log errors. Use **Run check** for an on-demand snapshot (throttled). Scheduled checks run every five minutes via `website-health:run` when server cron executes `schedule:run`. History is pruned daily (`website-health:prune`) according to `WEBSITE_HEALTH_HISTORY_RETENTION_DAYS` (default 30). Optional env: `WEBSITE_HEALTH_URL` (defaults to `APP_URL`), `WEBSITE_HEALTH_CHECK_SSL=false` for local dev.
+
+**Prerequisite migration:** `2026_12_10_000000_create_website_health_checks_table.php`. Run `php artisan migrate` on each environment before relying on history. Until migrated, the module UI loads but **Run check** will fail when saving a snapshot.
+
+### Admin — Public maintenance mode
+
+**Administration → Maintenance Mode** (`admin.website_settings_maintenance`) toggles Laravel’s native maintenance flag (`down` / `up`), the same flag deploy scripts use. Enabling asks for confirmation. Visitors see the branded 503 page. **`/lg-admin` (including login), Livewire (`livewire/*` and `livewire-*`), and the emergency bypass path** stay available so admins can sign in and use the panel. Users with **`admin.website_settings_maintenance`** receive a bypass cookie on enable/login and an emergency bypass URL in the success notification; use **Regenerate bypass URL** only when you need a new link (re-saving while already enabled keeps the same secret). Successful enable/disable actions are audited in `maintenance_action_logs` when that table exists.
 
 ### CMS — Page Management
 
 `PageResource` provides:
 
-- **General** — Title, auto-slug from title, **template** (Home, Pricing, Why Us, Contact, Privacy, Terms), status (`draft` / `published` / `scheduled`), `published_at`
+- **General** — Title, auto-slug from title, read-only template key, Blade and CSS file status, draft / published / scheduled
 - **SEO** — Meta title/description, canonical URL, robots meta, Open Graph image (Spatie Media Library), JSON-LD schema
-- **Media** — Featured image upload
+- **Media** — Featured image for SEO, social sharing, and listings. It is not the in-page hero
 - **Published scope** — Includes `status = published` and `status = scheduled` where `published_at <= now()`
 
-Templates are registered in `config/page-templates.php` and rendered by `App\Support\PageTemplates`. To add one: create `resources/views/pages/{name}.blade.php`, register it in that config, then select it on the Page in Filament. Frontend copy stays in Blade.
+**New page workflow**
+
+1. Create the page in **CMS → Pages**. The first save writes `resources/views/pages/{template}.blade.php` and `resources/css/pages/{template}.css`. The template key is the slug at that moment.
+2. Customize those files in Cursor. The starter Blade extends `layouts.app` and prints the page title. The starter CSS is a comment. Global styles still come from `resources/css/app.css`.
+3. Restart `npm run dev` so Vite picks up the new CSS file, or run `npm run build` before deploy.
+4. Publish the page. A new page cannot be published until both files exist. On production and staging it also needs the CSS entry in `public/build/manifest.json`.
+
+**Template and slug**
+
+The template key is the file name. The slug is the public URL. They start as the same value and then stay independent. Renaming a draft slug does not rename or regenerate the files. Published and scheduled slugs stay locked until the page is set back to draft.
+
+Deleting a page does not delete its Blade or CSS files. Pages are not soft-deleted, so there is no restore step. A later page that gets the same template key reuses the files and does not overwrite them.
+
+**Existing marketing pages**
+
+Home, Pricing, Why Us, Contact, Privacy, and Terms keep their current Blade files and template keys (`home`, `pricing`, `why-us`, `contact`, `privacy`, `terms`). They do not get a generated page CSS file. They keep using `resources/css/app.css`. The admin shows CSS as **Missing** for those pages, with a note that the global stylesheet is enough. Saving or publishing them does not require a page CSS file.
+
+**Missing files**
+
+If the Blade file for a new page is missing, the public URL 404s and **View on site** is disabled. Put the file back at the original template path, or leave the page as a draft. Do not rename the files when the slug changes.
+
+**Deployment**
+
+Commit the generated Blade and CSS files with the app. Run `npm run build` after a new CSS file is added and deploy `public/build`. Blade is read by PHP. Clear compiled views on deploy when view cache is enabled. Creating a page on the server needs the PHP user to be able to write `resources/views/pages` and `resources/css/pages`. The intended path is to create the page locally, edit the files, build, and deploy.
+
+Slugs may contain only lowercase letters, numbers, and hyphens. `/` remains the homepage slug. New pages cannot use slugs reserved for existing templates, marketing URLs, or system routes such as `blog`, `contact`, or `lg-admin`. An existing page can keep its current slug.
 
 ### CMS — SEO System
 
@@ -639,7 +682,7 @@ Outgoing mail uses `.env` `MAIL_*` until an admin turns on **Dynamic SMTP**. Whe
 
 Tables: `smtp_settings`, `notification_recipient_settings`, `email_logs` (migrations dated `2026_09_13` and `2026_09_15`). Passwords are stored encrypted. `MailServiceProvider` registers the `dynamic_smtp` transport and writes email logs on send.
 
-Lead emails are still queued (`QUEUE_CONNECTION=database`). A queue worker must be running or those messages stay in `jobs`.
+Lead and newsletter notifications are queued through `SendOutboundMailJob` (`QUEUE_CONNECTION=database`). A queue worker must be running or those messages stay in `jobs`. Test SMTP in the admin panel is never queued.
 
 ---
 
@@ -725,12 +768,13 @@ Admin panel: **`/lg-admin`** — navigation groups **CRM**, **CMS**, and **Admin
 ### CMS Group
 | Resource | Features |
 |---|---|
-| Pages | Title, slug, template, draft/published/scheduled, SEO tab, featured image |
+| Pages | Title, slug, template key, Blade/CSS file status, draft/published/scheduled, SEO tab, featured image |
 
 ### Administration Group
 | Page | Description |
 |---|---|
-| Website Settings | General, SEO defaults, Open Graph, robots & custom crawler files, analytics IDs, branding, Calendly meeting URL and API token; **Clear Cache** / **Clear Compiled Views** |
+| Website Settings | General, SEO defaults, Open Graph, robots & custom crawler files, analytics IDs, branding, Calendly meeting URL and API token |
+| Cache Management | Cache status + sitemap, application, view, route, config, and clear-all maintenance actions |
 | SMTP Settings | Dynamic SMTP, notification recipients, test send, email logs |
 | System Logs | Searchable log viewer (super admin only) |
 | Users | Name, email, password, role (`super_admin` / `admin` / `author`), active toggle |
@@ -830,14 +874,18 @@ If a required operation could modify or delete existing data, **stop and get exp
 `SetPerformanceCacheHeaders` applies:
 
 - Static assets: `Cache-Control: public, max-age=31536000, immutable`
-- Public Blade pages: `public, max-age=3600, s-maxage=86400, must-revalidate`
+- Public Blade pages (guests): `public, max-age=3600, s-maxage=86400, must-revalidate`
+- Public Blade pages (authenticated panel users): `private, no-store` so personalized markup (frontend admin toolbar, session) is not stored at the edge
+- `Vary: Accept-Encoding, Cookie` on HTML responses
+
+**Cloudflare / CDN check:** After deploy, confirm logged-in HTML returns `Cache-Control: private, no-store` and `CF-Cache-Status` is `BYPASS` or `DYNAMIC` when the session cookie is present. Avoid cache-everything rules on HTML without bypassing on the Laravel session cookie.
 
 ### Database Efficiency
 - Dashboard stats cached **5 minutes**
 - Settings cached **1 hour** via `setting()`
 - Visitor dedupe cache **15 minutes** per IP + path
 - Visitor tracking post-response — no TTFB impact
-- Admins can invalidate application cache and compiled views from **Website Settings** (see [Admin — Cache Maintenance](#admin--cache-maintenance-website-settings))
+- Admins can manage caches from **Cache Management** (see [Admin — Cache Management](#admin--cache-management))
 
 ### Accessibility
 - Skip-to-content link

@@ -23,6 +23,11 @@ class SetPerformanceCacheHeaders
             $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
             $response->headers->set('Vary', 'Accept-Encoding');
         } else {
+            // Redirect and gone responses carry their own cache policy.
+            if (in_array($response->getStatusCode(), [301, 302, 307, 410, 451], true)) {
+                return $response;
+            }
+
             // Public Blade pages. Signed blog previews must not be stored by a shared cache.
             if ($request->routeIs('blog.preview')) {
                 $response->headers->set('Cache-Control', 'private, no-store');
@@ -32,7 +37,13 @@ class SetPerformanceCacheHeaders
             }
 
             if ($request->isMethod('GET') && ! str_starts_with($path, 'admin') && ! str_starts_with($path, 'lg-admin')) {
-                $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=86400, must-revalidate');
+                if ($request->user() !== null) {
+                    $response->headers->set('Cache-Control', 'private, no-store');
+                    $response->headers->set('Pragma', 'no-cache');
+                } else {
+                    $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=86400, must-revalidate');
+                }
+
                 $response->headers->set('Vary', 'Accept-Encoding, Cookie');
             }
         }

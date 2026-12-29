@@ -4,17 +4,20 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\ManageWebsiteSettings;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
+use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Livewire\MediaLibraryBrowser;
 use App\Models\Page;
 use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Media\Models\MediaAsset;
 use App\Modules\Media\Services\MediaCatalog;
 use App\Modules\Media\Support\MediaUploadValidator;
 use App\Support\Content\ContentBlocks;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -102,6 +105,37 @@ class MediaLibraryTest extends TestCase
         app(MediaCatalog::class)->store($this->image('hero.png'), null, null);
     }
 
+    public function test_content_builder_path_without_catalog_row_can_be_replaced_at_path(): void
+    {
+        $disk = ContentBlocks::diskName();
+        $path = ContentBlocks::DIRECTORY.'/inline-replace.png';
+        Storage::disk($disk)->put($path, 'original');
+
+        $asset = app(MediaCatalog::class)->replaceAtPath($disk, $path, $this->image('inline-replace.png'));
+
+        $this->assertSame($path, $asset->path);
+        Storage::disk($disk)->assertExists($path);
+        $this->assertDatabaseHas('media_assets', ['id' => $asset->id, 'path' => $path]);
+    }
+
+    public function test_usage_links_list_every_case_study_sharing_a_library_featured_image(): void
+    {
+        $catalog = app(MediaCatalog::class);
+        $asset = $catalog->store($this->image('shared-case-study.png'), null, $this->admin->id);
+        $first = CaseStudy::factory()->create(['title' => 'Case Study Two']);
+        $second = CaseStudy::factory()->create(['title' => 'Case Study Four']);
+
+        $catalog->copyOnto($first, 'featured_image', $asset->id);
+        $catalog->copyOnto($second, 'featured_image', $asset->id);
+
+        $links = $catalog->usageLinks($asset->fresh());
+        $labels = array_column($links, 'label');
+
+        $this->assertContains('Case study: Case Study Two', $labels);
+        $this->assertContains('Case study: Case Study Four', $labels);
+        $this->assertCount(2, $links);
+    }
+
     public function test_choose_from_library_keeps_the_original_and_featured_url(): void
     {
         $catalog = app(MediaCatalog::class);
@@ -117,6 +151,9 @@ class MediaLibraryTest extends TestCase
         $this->assertStringContainsString('blogs/', $featured);
         $this->assertStringContainsString('media-library/', $original->fresh()->publicUrl());
         $this->assertNotSame($original->fresh()->path, $article->getFirstMedia('featured_image')->getPathRelativeToRoot());
+        $this->assertSame(1, MediaAsset::query()->count());
+        $this->assertTrue($original->fresh()->usages()->where('context', 'featured_image')->exists());
+        $this->assertNull(MediaAsset::query()->where('spatie_media_id', $article->getFirstMedia('featured_image')->id)->first());
     }
 
     public function test_content_block_can_reuse_a_library_path(): void
@@ -142,15 +179,15 @@ class MediaLibraryTest extends TestCase
         $catalog->copyOnto($article, 'featured_image', $original->id);
         $article->refresh();
 
-        $copy = MediaAsset::query()->where('spatie_media_id', $article->getFirstMedia('featured_image')->id)->firstOrFail();
+        $media = $article->getFirstMedia('featured_image');
         $url = $article->getFeaturedImageUrl();
-        $path = $copy->path;
+        $path = ltrim(str_replace('\\', '/', $media->getPathRelativeToRoot()), '/');
 
-        $catalog->replace($copy, $this->image('hero.png'));
+        $catalog->replaceAttachedMedia($media, $this->image('hero.png'));
 
-        $this->assertSame($path, $copy->fresh()->path);
+        $this->assertSame($path, ltrim(str_replace('\\', '/', $media->fresh()->getPathRelativeToRoot()), '/'));
         $this->assertSame($url, $article->fresh()->getFeaturedImageUrl());
-        Storage::disk($copy->disk)->assertExists($path);
+        Storage::disk($media->disk)->assertExists($path);
     }
 
     public function test_replace_with_a_different_extension_is_rejected(): void
@@ -183,23 +220,22 @@ class MediaLibraryTest extends TestCase
         $this->assertContains($asset->path, ContentBlocks::filePaths($article->fresh()->content));
 
         $page = Page::query()->create([
-            'title' => 'Pricing',
-            'slug' => 'pricing',
+            'title' => 'Library Page',
+            'slug' => 'library-page',
             'status' => 'published',
             'published_at' => now()->subDay(),
         ]);
         $catalog->copyOnto($page, 'featured_image', $asset->id);
         $pageMedia = $page->fresh()->getFirstMedia('featured_image');
-        $pageAsset = MediaAsset::query()->where('spatie_media_id', $pageMedia->id)->firstOrFail();
 
         try {
-            $catalog->delete($pageAsset);
+            $catalog->delete($asset->fresh());
             $this->fail('A published page should block deletion.');
         } catch (ValidationException) {
             $this->assertTrue(true);
         }
 
-        Storage::disk($pageAsset->disk)->assertExists($pageAsset->path);
+        Storage::disk($asset->disk)->assertExists($pageMedia->getPathRelativeToRoot());
     }
 
     public function test_unused_file_can_be_deleted(): void
@@ -218,13 +254,13 @@ class MediaLibraryTest extends TestCase
     {
         $catalog = app(MediaCatalog::class);
         $article = Article::factory()->create();
-        $asset = $catalog->store($this->image('hero.png'), null, $this->admin->id);
-        $catalog->copyOnto($article, 'featured_image', $asset->id);
-        $media = $article->fresh()->getFirstMedia('featured_image');
+        $media = $article->addMedia($this->image('hero.png'))
+            ->usingFileName('hero.png')
+            ->toMediaCollection('featured_image');
         $media->update(['model_id' => 999999]);
 
-        $copy = MediaAsset::query()->where('spatie_media_id', $media->id)->firstOrFail();
-        $this->assertTrue($catalog->isOrphan($copy));
+        $orphanAsset = MediaAsset::query()->where('spatie_media_id', $media->id)->firstOrFail();
+        $this->assertTrue($catalog->isOrphan($orphanAsset));
 
         Storage::disk(ContentBlocks::diskName())->put('content-blocks/lonely.png', 'png');
         $this->assertContains('content-blocks/lonely.png', $catalog->orphanDiskPaths());
@@ -319,6 +355,161 @@ class MediaLibraryTest extends TestCase
         $this->assertTrue($article->fresh()->hasMedia('featured_image'));
         $this->assertSame($mediaUuid, $article->fresh()->getFirstMedia('featured_image')?->uuid);
         Storage::disk($asset->disk)->assertExists($asset->path);
+
+        $field = $component->instance()->form->getComponentByStatePath('featured_image', withHidden: true);
+        $preview = $field?->getUploadedFiles();
+
+        $this->assertNotSame('', $preview[$mediaUuid]['url'] ?? '');
+        $this->assertSame('image/png', $preview[$mediaUuid]['type'] ?? null);
+    }
+
+    public function test_new_page_previews_a_library_image_and_saves_a_real_filename(): void
+    {
+        $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lg-library-page-'.uniqid();
+        File::makeDirectory($root.'/resources/views/pages', 0777, true);
+        File::makeDirectory($root.'/resources/css/pages', 0777, true);
+
+        config([
+            'cms.scaffold.pages.views' => $root.'/resources/views/pages',
+            'cms.scaffold.pages.css' => $root.'/resources/css/pages',
+            'cms.scaffold.require_built_assets' => false,
+        ]);
+
+        try {
+            $asset = app(MediaCatalog::class)->store($this->image('hero.png'), null, $this->admin->id);
+            $token = 'library:'.$asset->id;
+
+            $component = Livewire::actingAs($this->admin)
+                ->test(CreatePage::class)
+                ->fillForm([
+                    'title' => 'Library Preview',
+                    'slug' => 'library-preview',
+                    'status' => 'draft',
+                ], 'form')
+                ->call('chooseLibraryFile', $asset->id, 'featured_image')
+                ->assertSet('data.featured_image', [$token => $token]);
+
+            $field = $component->instance()->form->getComponentByStatePath('featured_image', withHidden: true);
+            $preview = $field?->getUploadedFiles();
+
+            $this->assertNotSame('', $preview[$token]['url'] ?? '');
+            $this->assertSame('image/png', $preview[$token]['type'] ?? null);
+            $this->assertSame($asset->original_name, $preview[$token]['name'] ?? null);
+
+            $component->call('create')->assertHasNoFormErrors();
+
+            $page = Page::query()->where('slug', 'library-preview')->first();
+            $this->assertNotNull($page);
+
+            $media = $page->getFirstMedia('featured_image');
+            $this->assertNotNull($media);
+            $this->assertSame('hero', $media->name);
+            $this->assertTrue(mb_check_encoding((string) $media->name, 'UTF-8'));
+            $this->assertSame($asset->file_name, $media->file_name);
+            Storage::disk($asset->disk)->assertExists($asset->path);
+        } finally {
+            File::deleteDirectory($root);
+        }
+    }
+
+    public function test_removing_content_block_library_image_keeps_the_library_asset(): void
+    {
+        $catalog = app(MediaCatalog::class);
+        $asset = $catalog->store($this->image('inline-keep.png'), null, $this->admin->id);
+        $article = Article::factory()->create([
+            'content' => [
+                ['type' => 'image', 'data' => ['image' => $asset->path, 'alt' => 'Inline', 'caption' => '']],
+            ],
+        ]);
+
+        $article->update(['content' => []]);
+        app(MediaCatalog::class)->syncArticleContent($article->fresh());
+
+        $this->assertDatabaseHas('media_assets', ['id' => $asset->id]);
+        Storage::disk($asset->disk)->assertExists($asset->path);
+        $this->assertFalse($asset->fresh()->usages()->exists());
+    }
+
+    public function test_removing_featured_image_from_a_page_keeps_the_library_asset(): void
+    {
+        $catalog = app(MediaCatalog::class);
+        $original = $catalog->store($this->image('keep-me.png'), null, $this->admin->id);
+        $originalId = $original->id;
+
+        $page = Page::query()->create([
+            'title' => 'Detach Test',
+            'slug' => 'detach-test',
+            'status' => 'draft',
+        ]);
+
+        $catalog->copyOnto($page, 'featured_image', $originalId);
+        $page->refresh();
+        $pageMedia = $page->getFirstMedia('featured_image');
+        $this->assertNotNull($pageMedia);
+
+        $page->clearMediaCollection('featured_image');
+        $page->refresh();
+
+        $this->assertFalse($page->hasMedia('featured_image'));
+        $this->assertDatabaseHas('media_assets', ['id' => $originalId]);
+        Storage::disk($original->disk)->assertExists($original->fresh()->path);
+        $this->assertSame($original->path, $original->fresh()->path);
+    }
+
+    public function test_removing_case_study_featured_image_keeps_a_previewable_library_copy(): void
+    {
+        $caseStudy = CaseStudy::factory()->create();
+        $media = $caseStudy->addMedia($this->image('case-study-3.png'))
+            ->usingFileName('case-study-3.png')
+            ->toMediaCollection('featured_image');
+
+        $asset = MediaAsset::query()->where('spatie_media_id', $media->id)->firstOrFail();
+        $assetId = $asset->id;
+
+        $caseStudy->clearMediaCollection('featured_image');
+
+        $asset->refresh();
+        $this->assertDatabaseHas('media_assets', ['id' => $assetId]);
+        $this->assertStringStartsWith('media-library/', str_replace('\\', '/', $asset->path));
+        Storage::disk($asset->disk)->assertExists($asset->path);
+        $this->assertNotNull($asset->previewUrl());
+        $this->assertStringContainsString('case-study-3', $asset->publicUrl());
+    }
+
+    public function test_clearing_a_library_selection_does_not_attach_it_on_create(): void
+    {
+        $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lg-library-page-'.uniqid();
+        File::makeDirectory($root.'/resources/views/pages', 0777, true);
+        File::makeDirectory($root.'/resources/css/pages', 0777, true);
+
+        config([
+            'cms.scaffold.pages.views' => $root.'/resources/views/pages',
+            'cms.scaffold.pages.css' => $root.'/resources/css/pages',
+            'cms.scaffold.require_built_assets' => false,
+        ]);
+
+        try {
+            $asset = app(MediaCatalog::class)->store($this->image('hero.png'), null, $this->admin->id);
+
+            Livewire::actingAs($this->admin)
+                ->test(CreatePage::class)
+                ->fillForm([
+                    'title' => 'Library Cleared',
+                    'slug' => 'library-cleared',
+                    'status' => 'draft',
+                ], 'form')
+                ->call('chooseLibraryFile', $asset->id, 'featured_image')
+                ->set('data.featured_image', [])
+                ->call('create')
+                ->assertHasNoFormErrors();
+
+            $page = Page::query()->where('slug', 'library-cleared')->first();
+            $this->assertNotNull($page);
+            $this->assertFalse($page->hasMedia('featured_image'));
+            Storage::disk($asset->disk)->assertExists($asset->path);
+        } finally {
+            File::deleteDirectory($root);
+        }
     }
 
     public function test_website_settings_can_reuse_a_library_file_without_removing_it(): void

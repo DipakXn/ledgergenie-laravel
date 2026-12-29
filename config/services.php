@@ -41,4 +41,9 @@ return [
         'verify_url' => 'https://www.google.com/recaptcha/api/siteverify',
     ],
 
+    'calendly' => [
+        'completion_secret' => env('CALENDLY_COMPLETION_SECRET'),
+        'completion_ttl_seconds' => (int) env('CALENDLY_COMPLETION_TTL', 14400),
+    ],
+
 ];

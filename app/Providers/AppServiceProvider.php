@@ -2,13 +2,23 @@
 
 namespace App\Providers;
 
+use App\Http\View\Composers\FrontendAdminToolbarComposer;
+use App\Listeners\Queue\LogQueueBusy;
+use App\Listeners\Queue\UpdateQueueWorkerHeartbeat;
 use App\Models\User;
 use App\Modules\Media\Observers\SyncMediaAssetObserver;
 use App\Policies\UserPolicy;
 use App\Services\TrailingSlashUrlGenerator;
+use App\Support\Maintenance\MaintenanceBypass;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Queue\Events\JobProcessed;
+use Illuminate\Queue\Events\QueueBusy;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -52,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(User::class, UserPolicy::class);
 
+        View::composer('layouts.app', FrontendAdminToolbarComposer::class);
+
         date_default_timezone_set(config('app.timezone'));
 
         $publicPath = config('app.public_path');
@@ -74,5 +86,12 @@ class AppServiceProvider extends ServiceProvider
             return [];
         });
 
+        Event::listen(Login::class, function (Login $event): void {
+            MaintenanceBypass::queueCookieIfEligible($event->user instanceof User ? $event->user : null);
+        });
+
+        Event::listen(QueueBusy::class, LogQueueBusy::class);
+        Event::listen(JobProcessed::class, UpdateQueueWorkerHeartbeat::class);
+        Event::listen(JobFailed::class, UpdateQueueWorkerHeartbeat::class);
     }
 }

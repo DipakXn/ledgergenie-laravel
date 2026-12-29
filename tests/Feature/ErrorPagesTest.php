@@ -23,7 +23,6 @@ class ErrorPagesTest extends TestCase
             419 => ['Page Expired', 'session expired'],
             429 => ['Too Many Requests', 'too many requests'],
             500 => ['Server Error', 'Something went wrong on our side'],
-            503 => ['Service Unavailable', 'temporarily unavailable'],
         ];
 
         foreach ($pages as $status => [$heading, $snippet]) {
@@ -41,6 +40,27 @@ class ErrorPagesTest extends TestCase
             $response->assertSee($heading.' | LedgerGenie', false);
             $response->assertSee('noindex, nofollow', false);
         }
+    }
+
+    /**
+     * Maintenance mode uses a standalone layout without site chrome.
+     */
+    public function test_service_unavailable_page_uses_scheduled_maintenance_design(): void
+    {
+        $response = $this->renderHttpError(503);
+
+        $response->assertStatus(503);
+        $response->assertSee('Be Back Soon!');
+        $response->assertSee('Scheduled maintenance', false);
+        $response->assertSee('performing scheduled maintenance to improve your experience');
+        $response->assertSee('maintenance-card', false);
+        $response->assertSee('maintenance-page', false);
+        $response->assertSee('Scheduled Maintenance | LedgerGenie', false);
+        $response->assertSee('noindex, nofollow', false);
+        $response->assertDontSee('site-header', false);
+        $response->assertDontSee('Back to Home');
+        $response->assertDontSee('Or explore popular pages');
+        $response->assertDontSee('bg-grid-pattern', false);
     }
 
     /**

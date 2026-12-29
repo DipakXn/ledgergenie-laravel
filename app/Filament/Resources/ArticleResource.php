@@ -10,6 +10,7 @@ use App\Filament\Forms\MediaLibraryPicker;
 use App\Filament\Resources\ArticleResource\Pages\CreateArticle;
 use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ArticleResource\Pages\ListArticles;
+use App\Filament\Support\AdminUi;
 use App\Filament\Support\SeoSpatieMediaUpload;
 use App\Modules\Blog\Models\Article;
 use App\Modules\Common\TaxonomyType;
@@ -120,7 +121,7 @@ class ArticleResource extends Resource
                                             SpatieMediaLibraryFileUpload::make('featured_image')
                                                 ->label('Featured Image')
                                                 ->collection('featured_image')
-                                                ->hintAction(MediaLibraryPicker::forCollection('featured_image'))
+                                                ->hintActions(MediaLibraryPicker::hintActionsForCollection('featured_image'))
                                                 ->image()
                                                 ->responsiveImages()
                                                 ->imageEditor()
@@ -230,7 +231,7 @@ class ArticleResource extends Resource
                                             SpatieMediaLibraryFileUpload::make('og_image')
                                                 ->label('Open Graph (Social Share) Image Override')
                                                 ->collection('og_image')
-                                                ->hintAction(MediaLibraryPicker::forCollection('og_image'))
+                                                ->hintActions(MediaLibraryPicker::hintActionsForCollection('og_image'))
                                                 ->image()
                                                 ->responsiveImages()
                                                 ->imageEditor()
@@ -302,12 +303,12 @@ class ArticleResource extends Resource
                     ->label('Author')
                     ->relationship('author', 'name', fn (Builder $query): Builder => $query->whereIn('role', UserRole::values())),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 EditAction::make(),
                 static::viewAction(),
                 static::previewAction(),
                 DeleteAction::make(),
-            ])
+            ]))
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

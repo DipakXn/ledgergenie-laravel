@@ -3,11 +3,19 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Tests\TestCase;
 
 class FormSubmissionTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutMiddleware(ThrottleRequests::class);
+    }
 
     public function test_contact_form_requires_valid_data(): void
     {
@@ -31,7 +39,7 @@ class FormSubmissionTest extends TestCase
         $response = $this->postJson('/sign-in/', []);
 
         $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['region', 'user_type', 'plan', 'name', 'email', 'company', 'consent']);
-        $response->assertJsonMissingValidationErrors(['preferred_date', 'start_trial', 'g-recaptcha-response', 'phone']);
+        $response->assertJsonValidationErrors(['region', 'user_type', 'plan', 'name', 'email', 'company', 'consent', 'g-recaptcha-response']);
+        $response->assertJsonMissingValidationErrors(['preferred_date', 'start_trial', 'phone']);
     }
 }

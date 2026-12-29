@@ -14,7 +14,7 @@ class Categorizable extends MorphPivot
     protected static function booted(): void
     {
         static::creating(function (Categorizable $link): void {
-            TaxonomyLink::assertBlogExclusive(
+            TaxonomyLink::assertCompatibleCategory(
                 Category::query()->find($link->category_id),
                 $link->categorizable_type,
                 'categories',

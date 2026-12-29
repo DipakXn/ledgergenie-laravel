@@ -1,4 +1,5 @@
 <div
+    id="free-trial-modal"
     x-data="freeTrialModal()"
     x-show="open"
     x-cloak
@@ -335,6 +336,15 @@
                         </template>
                     </div>
 
+                    @if(config('services.recaptcha.site_key'))
+                        <div>
+                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                            <template x-if="errors['g-recaptcha-response']">
+                                <p class="mt-1.5 text-xs text-red-600 break-words break-all" x-text="errors['g-recaptcha-response'][0]"></p>
+                            </template>
+                        </div>
+                    @endif
+
                     {{-- Step 2 Buttons (Back & Submit) --}}
                     <div class="flex items-center gap-3 pt-2">
                         <button
@@ -410,10 +420,13 @@
     </div>
 </div>
 
+@include('partials.lg-recaptcha-modal-helpers')
+
 <script>
 function freeTrialModal() {
     return {
         open: false,
+        recaptchaEnabled: @json(filled(config('services.recaptcha.site_key'))),
         step: 1,
         loading: false,
         redirecting: false,
@@ -489,6 +502,16 @@ function freeTrialModal() {
         goToStep2() {
             if (this.canGoNext) {
                 this.step = 2;
+                this.$nextTick(async () => {
+                    if (!this.recaptchaEnabled) {
+                        return;
+                    }
+
+                    const root = document.getElementById('free-trial-modal');
+                    if (root && typeof window.lgReadRecaptchaToken === 'function') {
+                        await window.lgReadRecaptchaToken(root);
+                    }
+                });
             }
         },
 
@@ -545,6 +568,13 @@ function freeTrialModal() {
                 payload.preferred_date = this.form.preferredDate;
             }
 
+            const trialRoot = document.getElementById('free-trial-modal');
+            if (this.recaptchaEnabled) {
+                payload['g-recaptcha-response'] = trialRoot && typeof window.lgReadRecaptchaToken === 'function'
+                    ? await window.lgReadRecaptchaToken(trialRoot)
+                    : '';
+            }
+
             try {
                 const response = await fetch('{{ route("sign-in.store") }}', {
                     method: 'POST',
@@ -573,6 +603,11 @@ function freeTrialModal() {
                     this.errors = data.errors || {};
                     if (this.errors.region || this.errors.user_type || this.errors.start_trial) {
                         this.step = 1;
+                    }
+                    if (this.errors['g-recaptcha-response'] && trialRoot) {
+                        if (typeof window.lgResetRecaptchaToken === 'function') {
+                            window.lgResetRecaptchaToken(trialRoot);
+                        }
                     }
                     if (Object.keys(this.errors).length === 0 && data.message) {
                         this.serverError = data.message;

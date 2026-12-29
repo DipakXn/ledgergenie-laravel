@@ -4,10 +4,12 @@ namespace App\Modules\Media\Services;
 
 use App\Filament\Pages\ManageWebsiteSettings;
 use App\Filament\Resources\ArticleResource;
+use App\Filament\Resources\CaseStudyResource;
 use App\Filament\Resources\PageResource;
 use App\Models\Page;
 use App\Models\WebsiteSetting;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Modules\Media\Models\MediaAsset;
 use App\Modules\Media\Models\MediaFolder;
 use App\Modules\Media\Models\MediaUsage;
@@ -28,6 +30,8 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class MediaCatalog
 {
+    public const CATALOG_ASSET_PROPERTY = 'catalog_asset_id';
+
     /**
      * @var list<string>
      */
@@ -145,6 +149,57 @@ class MediaCatalog
         return $asset->refresh();
     }
 
+    public function replaceAtPath(string $disk, string $path, UploadedFile $file): MediaAsset
+    {
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+
+        if ($path === '') {
+            throw ValidationException::withMessages([
+                'file' => 'The original file is missing from storage.',
+            ]);
+        }
+
+        $asset = MediaAsset::query()->where('disk', $disk)->where('path', $path)->first()
+            ?? $this->assetForPath($disk, $path);
+
+        return $this->replace($asset, $file);
+    }
+
+    public function replaceAttachedMedia(Media $media, UploadedFile $file): void
+    {
+        $this->assertCanManage();
+        MediaUploadValidator::validate($file);
+
+        $current = strtolower(pathinfo($media->file_name, PATHINFO_EXTENSION));
+        $incoming = MediaUploadValidator::extension($file);
+
+        if ($current === '' || $current !== $incoming) {
+            throw ValidationException::withMessages([
+                'file' => 'Choose a file with the same extension, or upload it as a new file.',
+            ]);
+        }
+
+        $path = ltrim(str_replace('\\', '/', $media->getPathRelativeToRoot()), '/');
+        $disk = Storage::disk($media->disk);
+
+        if ($path === '' || ! $disk->exists($path)) {
+            throw ValidationException::withMessages([
+                'file' => 'The original file is missing from storage.',
+            ]);
+        }
+
+        $disk->put($path, (string) file_get_contents($file->getRealPath()));
+
+        $media->mime_type = MediaUploadValidator::mime($file);
+        $media->size = (int) $disk->size($path);
+        $media->save();
+
+        if (str_starts_with(strtolower((string) $media->mime_type), 'image/')) {
+            $this->clearDerivedFiles($media);
+            app(FileManipulator::class)->createDerivedFiles($media);
+        }
+    }
+
     public function delete(MediaAsset $asset): void
     {
         $this->assertCanManage();
@@ -187,7 +242,7 @@ class MediaCatalog
                 return 'This file is used by website settings and cannot be deleted.';
             }
 
-            if (($model instanceof Page || $model instanceof Article) && $model->isPublished()) {
+            if (($model instanceof Page || $model instanceof Article || $model instanceof CaseStudy) && $model->isPublished()) {
                 return 'This file is used by published content and cannot be deleted.';
             }
         }
@@ -232,6 +287,7 @@ class MediaCatalog
 
         return $model->addMedia($disk->path($asset->path))
             ->preservingOriginal()
+            ->withCustomProperties([self::CATALOG_ASSET_PROPERTY => $asset->id])
             ->usingFileName($asset->file_name)
             ->usingName(pathinfo($asset->original_name, PATHINFO_FILENAME))
             ->toMediaCollection($collection);
@@ -295,6 +351,18 @@ class MediaCatalog
             return null;
         }
 
+        $catalogAssetId = $this->catalogAssetIdFromMedia($media);
+
+        if ($catalogAssetId !== null && $media->model_type !== MediaAsset::class) {
+            $asset = MediaAsset::query()->find($catalogAssetId);
+
+            if ($asset) {
+                $this->syncMediaUsage($asset, $media);
+
+                return $asset;
+            }
+        }
+
         $asset = MediaAsset::query()->where('spatie_media_id', $media->id)->first();
 
         if (! $asset && $media->model_type === MediaAsset::class) {
@@ -326,6 +394,10 @@ class MediaCatalog
                 $payload['original_name'] = $media->name ?: $media->file_name;
             }
 
+            if ($this->isLibraryStoragePath($asset->path) && $media->model_type !== MediaAsset::class) {
+                unset($payload['spatie_media_id']);
+            }
+
             $asset->fill($payload)->save();
         } else {
             $asset = MediaAsset::query()->create($payload + [
@@ -338,17 +410,90 @@ class MediaCatalog
         return $asset->refresh();
     }
 
+    public function retainCatalogAssetFile(Media $media): void
+    {
+        if (! Schema::hasTable('media_assets')) {
+            return;
+        }
+
+        if ($media->model_type === MediaAsset::class && MediaAsset::query()->whereKey($media->model_id)->exists()) {
+            return;
+        }
+
+        if ($this->catalogAssetIdFromMedia($media) !== null) {
+            return;
+        }
+
+        $relative = ltrim(str_replace('\\', '/', $media->getPathRelativeToRoot()), '/');
+
+        if ($relative === '') {
+            return;
+        }
+
+        $diskName = $media->disk;
+        $asset = MediaAsset::query()->where('spatie_media_id', $media->id)->first()
+            ?? MediaAsset::query()
+                ->where('disk', $diskName)
+                ->where('path', $relative)
+                ->first();
+
+        if (! $asset) {
+            return;
+        }
+
+        $disk = Storage::disk($diskName);
+
+        if (! $disk->exists($relative)) {
+            return;
+        }
+
+        $targetPath = $this->retainedLibraryPath($asset);
+
+        if ($targetPath === $relative) {
+            $targetPath = $this->retainedLibraryPathSibling($asset, $relative);
+        }
+
+        if (! $disk->exists($targetPath)) {
+            $disk->copy($relative, $targetPath);
+        }
+
+        [$width, $height] = $this->dimensions($diskName, $targetPath);
+
+        $asset->update([
+            'path' => $targetPath,
+            'spatie_media_id' => null,
+            'width' => $width,
+            'height' => $height,
+            'size' => (int) $disk->size($targetPath),
+        ]);
+    }
+
     public function forgetMedia(Media $media): void
     {
         if (! Schema::hasTable('media_assets')) {
             return;
         }
 
+        if ($media->model !== null) {
+            MediaUsage::query()
+                ->where('usable_type', $media->model_type)
+                ->where('usable_id', $media->model_id)
+                ->where('context', $media->collection_name)
+                ->delete();
+        }
+
         $assets = MediaAsset::query()->where('spatie_media_id', $media->id)->get();
 
         foreach ($assets as $asset) {
-            $asset->usages()->delete();
-            MediaAsset::query()->whereKey($asset->id)->delete();
+            if ($media->model_type === MediaAsset::class && (int) $media->model_id === (int) $asset->id) {
+                $asset->usages()->delete();
+                MediaAsset::query()->whereKey($asset->id)->delete();
+
+                continue;
+            }
+
+            $asset->update(['spatie_media_id' => null]);
+            $this->relinkCanonicalSpatieMedia($asset);
         }
     }
 
@@ -402,6 +547,56 @@ class MediaCatalog
             ->delete();
     }
 
+    public function syncCaseStudyContent(CaseStudy $caseStudy): void
+    {
+        if (! Schema::hasTable('media_assets')) {
+            return;
+        }
+
+        $keep = [];
+
+        foreach (ContentBlocks::referencedFiles($caseStudy->content) as $reference) {
+            $path = $reference['path'];
+            $disk = ContentBlocks::diskName();
+
+            if (! Storage::disk($disk)->exists($path)) {
+                continue;
+            }
+
+            $asset = $this->assetForPath($disk, $path);
+            $usage = MediaUsage::query()->updateOrCreate(
+                [
+                    'media_asset_id' => $asset->id,
+                    'usable_type' => CaseStudy::class,
+                    'usable_id' => $caseStudy->id,
+                    'context' => $reference['context'],
+                ],
+                [],
+            );
+            $keep[] = $usage->id;
+        }
+
+        MediaUsage::query()
+            ->where('usable_type', CaseStudy::class)
+            ->where('usable_id', $caseStudy->id)
+            ->where('context', 'like', 'content.%')
+            ->when($keep !== [], fn ($query) => $query->whereNotIn('id', $keep))
+            ->delete();
+    }
+
+    public function forgetCaseStudyContent(CaseStudy $caseStudy): void
+    {
+        if (! Schema::hasTable('media_usages')) {
+            return;
+        }
+
+        MediaUsage::query()
+            ->where('usable_type', CaseStudy::class)
+            ->where('usable_id', $caseStudy->id)
+            ->where('context', 'like', 'content.%')
+            ->delete();
+    }
+
     public function indexExisting(): int
     {
         Media::query()->orderBy('id')->chunkById(100, function ($mediaItems): void {
@@ -413,6 +608,12 @@ class MediaCatalog
         Article::query()->select(['id', 'content'])->orderBy('id')->chunkById(100, function ($articles): void {
             foreach ($articles as $article) {
                 $this->syncArticleContent($article);
+            }
+        });
+
+        CaseStudy::query()->select(['id', 'content'])->orderBy('id')->chunkById(100, function ($caseStudies): void {
+            foreach ($caseStudies as $caseStudy) {
+                $this->syncCaseStudyContent($caseStudy);
             }
         });
 
@@ -481,6 +682,14 @@ class MediaCatalog
             }
         });
 
+        CaseStudy::query()->select(['id', 'content'])->orderBy('id')->chunkById(100, function ($caseStudies) use (&$referenced): void {
+            foreach ($caseStudies as $caseStudy) {
+                foreach (ContentBlocks::filePaths($caseStudy->content) as $path) {
+                    $referenced[$path] = true;
+                }
+            }
+        });
+
         $orphans = [];
 
         foreach ($disk->allFiles(ContentBlocks::DIRECTORY) as $path) {
@@ -494,11 +703,48 @@ class MediaCatalog
         return $orphans;
     }
 
+    public function syncAttachedMediaUsages(Model $model): void
+    {
+        if (! $model instanceof HasMedia || ! Schema::hasTable('media_usages')) {
+            return;
+        }
+
+        foreach ($model->media()->get() as $media) {
+            if (! $media instanceof Media) {
+                continue;
+            }
+
+            $catalogAssetId = $this->catalogAssetIdFromMedia($media);
+
+            if ($catalogAssetId === null) {
+                continue;
+            }
+
+            $asset = MediaAsset::query()->find($catalogAssetId);
+
+            if ($asset) {
+                $this->syncMediaUsage($asset, $media);
+            }
+        }
+    }
+
+    public function refreshUsagesFromAttachments(MediaAsset $asset): void
+    {
+        if (! Schema::hasTable('media_usages')) {
+            return;
+        }
+
+        foreach ($this->attachedMediaForCatalogAsset($asset) as $media) {
+            $this->syncMediaUsage($asset, $media);
+        }
+    }
+
     /**
      * @return list<array{label: string, url: ?string, context: string, published: bool}>
      */
     public function usageLinks(MediaAsset $asset): array
     {
+        $this->refreshUsagesFromAttachments($asset);
         $asset->loadMissing('usages.usable');
 
         if (Filament::getCurrentPanel() === null) {
@@ -514,6 +760,13 @@ class MediaCatalog
                 $links[] = [
                     'label' => 'Blog: '.$model->title,
                     'url' => ArticleResource::getUrl('edit', ['record' => $model]),
+                    'context' => $usage->context,
+                    'published' => $model->isPublished(),
+                ];
+            } elseif ($model instanceof CaseStudy) {
+                $links[] = [
+                    'label' => 'Case study: '.$model->title,
+                    'url' => CaseStudyResource::getUrl('edit', ['record' => $model]),
                     'context' => $usage->context,
                     'published' => $model->isPublished(),
                 ];
@@ -535,6 +788,94 @@ class MediaCatalog
         }
 
         return $links;
+    }
+
+    private function catalogAssetIdFromMedia(Media $media): ?int
+    {
+        $id = (int) $media->getCustomProperty(self::CATALOG_ASSET_PROPERTY);
+
+        return $id > 0 ? $id : null;
+    }
+
+    private function isLibraryStoragePath(string $path): bool
+    {
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+
+        return str_starts_with($path, 'media-library/');
+    }
+
+    private function retainedLibraryPath(MediaAsset $asset): string
+    {
+        $folderSlug = trim((string) ($asset->folder?->slug ?? 'library'), '/') ?: 'library';
+        $name = $asset->file_name !== '' ? $asset->file_name : basename($asset->path);
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $base = pathinfo($name, PATHINFO_FILENAME);
+        $candidate = 'media-library/'.$folderSlug.'/'.$name;
+        $suffix = 2;
+
+        while (
+            MediaAsset::query()
+                ->where('disk', $asset->disk)
+                ->where('path', $candidate)
+                ->whereKeyNot($asset->id)
+                ->exists()
+        ) {
+            $candidate = $extension !== ''
+                ? "media-library/{$folderSlug}/{$base}-{$suffix}.{$extension}"
+                : "media-library/{$folderSlug}/{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $candidate;
+    }
+
+    private function retainedLibraryPathSibling(MediaAsset $asset, string $avoid): string
+    {
+        $folderSlug = trim((string) ($asset->folder?->slug ?? 'library'), '/') ?: 'library';
+        $name = $asset->file_name !== '' ? $asset->file_name : basename($asset->path);
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $base = pathinfo($name, PATHINFO_FILENAME);
+        $suffix = 2;
+
+        do {
+            $candidate = $extension !== ''
+                ? "media-library/{$folderSlug}/{$base}-{$suffix}.{$extension}"
+                : "media-library/{$folderSlug}/{$base}-{$suffix}";
+            $suffix++;
+        } while (
+            $candidate === $avoid
+            || MediaAsset::query()
+                ->where('disk', $asset->disk)
+                ->where('path', $candidate)
+                ->whereKeyNot($asset->id)
+                ->exists()
+        );
+
+        return $candidate;
+    }
+
+    private function relinkCanonicalSpatieMedia(MediaAsset $asset): void
+    {
+        $canonical = $asset->getFirstMedia('file');
+
+        if (! $canonical) {
+            return;
+        }
+
+        $asset->update(['spatie_media_id' => $canonical->id]);
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, Media>
+     */
+    private function attachedMediaForCatalogAsset(MediaAsset $asset)
+    {
+        return Media::query()
+            ->where(function ($query) use ($asset): void {
+                $query->where('custom_properties->catalog_asset_id', $asset->id)
+                    ->orWhere('custom_properties->catalog_asset_id', (string) $asset->id);
+            })
+            ->get();
     }
 
     private function syncMediaUsage(MediaAsset $asset, Media $media): void
@@ -582,7 +923,7 @@ class MediaCatalog
         foreach ($asset->usages as $usage) {
             $model = $usage->usable;
 
-            if (! $model instanceof Article || ! str_starts_with($usage->context, 'content.')) {
+            if (! ($model instanceof Article || $model instanceof CaseStudy) || ! str_starts_with($usage->context, 'content.')) {
                 continue;
             }
 

@@ -23,6 +23,7 @@ final class ContentBlocks
         'media-library/',
         'pages/',
         'blogs/',
+        'case-studies/',
         'logos/',
         'seo/',
     ];
@@ -172,7 +173,7 @@ final class ContentBlocks
         return array_values(array_unique($paths));
     }
 
-    public static function deleteAbandonedFiles(mixed $before, mixed $after, ?int $exceptId = null): void
+    public static function deleteAbandonedFiles(mixed $before, mixed $after, ?int $exceptId = null, ?string $contentModel = null): void
     {
         $removed = array_diff(self::filePaths($before), self::filePaths($after));
 
@@ -187,7 +188,7 @@ final class ContentBlocks
                 continue;
             }
 
-            if ($exceptId !== null && self::anotherArticleUses($path, $exceptId)) {
+            if ($exceptId !== null && self::anotherContentRecordUses($path, $exceptId, $contentModel)) {
                 continue;
             }
 
@@ -636,13 +637,29 @@ final class ContentBlocks
         }
     }
 
-    private static function anotherArticleUses(string $path, int $exceptId): bool
+    private static function anotherContentRecordUses(string $path, int $exceptId, ?string $contentModel): bool
     {
         $like = '%'.addcslashes($path, '%_\\').'%';
 
-        return Article::query()
-            ->where('id', '!=', $exceptId)
-            ->where('content', 'like', $like)
-            ->exists();
+        $models = array_values(array_unique(array_filter([
+            $contentModel,
+            Article::class,
+            \App\Modules\CaseStudies\Models\CaseStudy::class,
+        ])));
+
+        foreach ($models as $model) {
+            if (! is_string($model) || ! is_subclass_of($model, \Illuminate\Database\Eloquent\Model::class)) {
+                continue;
+            }
+
+            if ($model::query()
+                ->where('id', '!=', $exceptId)
+                ->where('content', 'like', $like)
+                ->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

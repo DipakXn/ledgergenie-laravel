@@ -49,6 +49,21 @@ return [
             UserRole::Admin->value,
             UserRole::Author->value,
         ],
+        'cms.case_studies' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+            UserRole::Author->value,
+        ],
+        'cms.case_study_categories' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+            UserRole::Author->value,
+        ],
+        'cms.case_study_tags' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+            UserRole::Author->value,
+        ],
         'cms.categories' => [
             UserRole::SuperAdmin->value,
             UserRole::Admin->value,
@@ -72,6 +87,10 @@ return [
             UserRole::SuperAdmin->value,
             UserRole::Admin->value,
         ],
+        'admin.redirects' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+        ],
         'admin.website_settings_maintenance' => [
             UserRole::SuperAdmin->value,
             UserRole::Admin->value,
@@ -82,6 +101,14 @@ return [
         ],
         'admin.system_logs' => [
             UserRole::SuperAdmin->value,
+        ],
+        'admin.queue_monitor' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
+        ],
+        'admin.website_health' => [
+            UserRole::SuperAdmin->value,
+            UserRole::Admin->value,
         ],
         'admin.users' => [
             UserRole::SuperAdmin->value,

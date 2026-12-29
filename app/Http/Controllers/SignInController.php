@@ -281,7 +281,7 @@ class SignInController extends Controller
     protected function sendAdminNotification(SignInRequest $signInRequest, array $outcome): void
     {
         try {
-            app(OutboundMail::class)->send(
+            app(OutboundMail::class)->queue(
                 app(NotificationRecipientResolver::class)->admin(NotificationKey::SignIn),
                 new SignInRequestNotification($signInRequest, $outcome)
             );

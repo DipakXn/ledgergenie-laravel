@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\ManageCacheManagement;
 use App\Filament\Pages\ManageWebsiteSettings;
 use App\Models\MaintenanceActionLog;
 use App\Models\Page;
@@ -37,9 +38,9 @@ class ClearApplicationCacheTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->assertActionVisible('clearCache')
-            ->callAction('clearCache');
+            ->test(ManageCacheManagement::class)
+            ->assertActionVisible('clearApplicationCache')
+            ->callAction('clearApplicationCache');
 
         $this->assertSame(0, DB::table('cache')->count());
 
@@ -58,8 +59,8 @@ class ClearApplicationCacheTest extends TestCase
         $user = User::factory()->create(['role' => 'super_admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->callAction('clearCache');
+            ->test(ManageCacheManagement::class)
+            ->callAction('clearApplicationCache');
 
         $this->assertFalse(Cache::has('setting:site_name'));
     }
@@ -108,8 +109,8 @@ class ClearApplicationCacheTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->callAction('clearCache');
+            ->test(ManageCacheManagement::class)
+            ->callAction('clearApplicationCache');
 
         $this->assertSame(0, DB::table('cache')->count());
         $this->assertSame($countsBefore['sessions'], DB::table('sessions')->count());
@@ -125,16 +126,20 @@ class ClearApplicationCacheTest extends TestCase
     {
         Cache::put('setting:site_name', 'cached-site-name', 3600);
 
-        Livewire::test(ManageWebsiteSettings::class)
-            ->call('clearApplicationCache');
+        Livewire::test(ManageCacheManagement::class)
+            ->call('runClearApplicationCache');
 
         $this->assertTrue(Cache::has('setting:site_name'));
     }
 
     public function test_clear_cache_action_is_hidden_for_unauthorized_users(): void
     {
+        Livewire::test(ManageCacheManagement::class)
+            ->assertActionHidden('clearApplicationCache');
+
         Livewire::test(ManageWebsiteSettings::class)
-            ->assertActionHidden('clearCache');
+            ->assertActionVisible('saveSettings')
+            ->assertActionDoesNotExist('clearCache');
     }
 
     public function test_clear_cache_requires_confirmation_before_execution(): void
@@ -144,9 +149,9 @@ class ClearApplicationCacheTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->mountAction('clearCache')
-            ->assertActionMounted('clearCache');
+            ->test(ManageCacheManagement::class)
+            ->mountAction('clearApplicationCache')
+            ->assertActionMounted('clearApplicationCache');
 
         $this->assertTrue(Cache::has('setting:site_name'));
     }
@@ -159,8 +164,8 @@ class ClearApplicationCacheTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->callAction('clearCache')
+            ->test(ManageCacheManagement::class)
+            ->callAction('clearApplicationCache')
             ->assertNotified('Application cache cleared successfully');
 
         $this->assertFalse(Cache::has('setting:site_name'));
@@ -180,8 +185,8 @@ class ClearApplicationCacheTest extends TestCase
         $user = User::factory()->create(['role' => 'admin']);
 
         Livewire::actingAs($user)
-            ->test(ManageWebsiteSettings::class)
-            ->callAction('clearCache')
+            ->test(ManageCacheManagement::class)
+            ->callAction('clearApplicationCache')
             ->assertNotified('Failed to clear cache');
 
         $this->assertTrue(Cache::has('setting:site_name'));

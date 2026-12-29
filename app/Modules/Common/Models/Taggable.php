@@ -14,7 +14,7 @@ class Taggable extends MorphPivot
     protected static function booted(): void
     {
         static::creating(function (Taggable $link): void {
-            TaxonomyLink::assertBlogExclusive(
+            TaxonomyLink::assertCompatibleTag(
                 Tag::query()->find($link->tag_id),
                 $link->taggable_type,
                 'tags',

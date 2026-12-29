@@ -77,4 +77,26 @@ class PageTemplatesTest extends TestCase
 
         $this->assertNull(PageTemplates::resolveView($page));
     }
+
+    public function test_unregistered_template_resolves_when_its_blade_file_exists(): void
+    {
+        $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'lg-page-views-'.uniqid();
+        mkdir($root.DIRECTORY_SEPARATOR.'pages', 0777, true);
+        file_put_contents($root.DIRECTORY_SEPARATOR.'pages'.DIRECTORY_SEPARATOR.'about-us.blade.php', '<h1>About</h1>');
+        view()->addLocation($root);
+
+        $page = new Page([
+            'slug' => 'later-slug',
+            'template' => 'about-us',
+        ]);
+
+        $this->assertSame('pages.about-us', PageTemplates::resolveView($page));
+        $this->assertFalse(PageTemplates::isRegistryKey('about-us'));
+        $this->assertTrue(PageTemplates::isRegistryKey('home'));
+        $this->assertContains('contact', PageTemplates::reservedNewSlugs());
+        $this->assertContains('terms', PageTemplates::reservedNewSlugs());
+        $this->assertNotContains('terms-and-conditions', PageTemplates::reservedNewSlugs());
+        $this->assertNotContains('pricing', PageTemplates::reservedNewSlugs());
+        $this->assertNotContains('/', PageTemplates::reservedNewSlugs());
+    }
 }

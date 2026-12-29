@@ -30,7 +30,7 @@ class BookDemoCalendlyViewTest extends TestCase
         $this->assertStringContainsString('https:\\/\\/calendly.com\\/officemailit01\\/30min', $html);
         $this->assertStringContainsString('x-ref="calendlyEmbed"', $html);
         $this->assertStringContainsString('height:700px', $html);
-        $this->assertStringContainsString('max-w-[56rem]', $html);
+        $this->assertStringContainsString('max-w-[35rem]', $html);
         $this->assertStringNotContainsString('id="book_demo_region"', $html);
         $this->assertStringNotContainsString('id="book_demo_name"', $html);
         $this->assertStringNotContainsString('id="book_demo_plan"', $html);
@@ -41,12 +41,19 @@ class BookDemoCalendlyViewTest extends TestCase
 
         preg_match('/init\(\) \{([\s\S]*?)\n        \},/', $html, $init);
         $this->assertArrayHasKey(1, $init);
-        $this->assertStringContainsString('this.mountCalendly()', $init[1]);
         $this->assertStringContainsString('this.bindBookingListener()', $init[1]);
+
+        preg_match('/openModal\(\) \{([\s\S]*?)\n        \},/', $html, $openModal);
+        $this->assertArrayHasKey(1, $openModal);
+        $this->assertStringContainsString('this.mountCalendly()', $openModal[1]);
+        $this->assertStringContainsString('this.fetchCompletionToken()', $openModal[1]);
         $this->assertStringContainsString('calendly.event_scheduled', $html);
         $this->assertStringContainsString('book-demo\\/calendly', $html);
+        $this->assertStringContainsString('book-demo\\/calendly-token', $html);
         $this->assertStringContainsString('invitee_uri: inviteeUri', $html);
         $this->assertStringContainsString('event_uri: eventUri', $html);
+        $this->assertStringContainsString('completion_token:', $html);
+        $this->assertStringContainsString('fetchCompletionToken()', $html);
         $this->assertStringNotContainsString('calendly-token-must-not-appear', $html);
         $this->assertStringNotContainsString('CALENDLY_API_TOKEN', $html);
     }

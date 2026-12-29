@@ -28,4 +28,11 @@ class CategoryFactory extends Factory
             'description' => fake()->sentence(),
         ];
     }
+
+    public function knowledgeBase(): static
+    {
+        return $this->state(fn (): array => [
+            'type' => TaxonomyType::KNOWLEDGE_BASE,
+        ]);
+    }
 }

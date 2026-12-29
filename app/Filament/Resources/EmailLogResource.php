@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\EmailLogStatus;
 use App\Filament\Concerns\AuthorizesAdminModule;
 use App\Filament\Clusters\SmtpSettings\SmtpSettingsCluster;
+use App\Filament\Support\AdminUi;
 use App\Filament\Resources\EmailLogResource\Pages\ListEmailLogs;
 use App\Filament\Resources\EmailLogResource\Pages\ViewEmailLog;
 use App\Models\EmailLog;
@@ -165,7 +166,6 @@ class EmailLogResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
-            ->striped()
             ->searchPlaceholder('Search subject, recipient, or sender')
             ->paginated([10, 25, 50])
             ->defaultPaginationPageOption(25)
@@ -185,7 +185,7 @@ class EmailLogResource extends Resource
                             ->when($data['until'] ?? null, fn (Builder $inner, $date) => $inner->whereDate('created_at', '<=', $date));
                     }),
             ])
-            ->recordActions([
+            ->recordActions(AdminUi::recordActions([
                 ViewAction::make(),
                 Action::make('resend')
                     ->label('Resend')
@@ -217,7 +217,7 @@ class EmailLogResource extends Resource
                                 ->send();
                         }
                     }),
-            ]);
+            ]));
     }
 
     public static function getPages(): array

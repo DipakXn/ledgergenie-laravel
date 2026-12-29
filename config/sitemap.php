@@ -41,6 +41,13 @@ return [
             'default_priority' => '0.6',
             'default_enabled' => true,
         ],
+        'case_study' => [
+            'label' => 'Case studies',
+            'filename' => 'case-study-sitemap.xml',
+            'default_changefreq' => 'weekly',
+            'default_priority' => '0.6',
+            'default_enabled' => true,
+        ],
         'custom' => [
             'label' => 'Custom URLs',
             'filename' => 'custom-sitemap.xml',

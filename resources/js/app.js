@@ -1,7 +1,11 @@
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import focus from '@alpinejs/focus';
-import { observePhoneInputs, observeRecaptcha } from './integrations';
+import { ensureRecaptchaIn, observePhoneInputs, observeRecaptcha, resetRecaptchaIn } from './integrations';
+
+// Keep modal helpers on window for older Blade caches; imported so the bundle cannot tree-shake them away.
+window.ensureRecaptchaIn = ensureRecaptchaIn;
+window.resetRecaptchaIn = resetRecaptchaIn;
 
 // Register plugins
 Alpine.plugin(collapse);
@@ -31,6 +35,7 @@ Alpine.store('productMenu', {
     open: false,
 
     openMenu() {
+        Alpine.store('resourcesMenu').close();
         this.open = true;
     },
 
@@ -39,6 +44,30 @@ Alpine.store('productMenu', {
     },
 
     toggle() {
+        if (! this.open) {
+            Alpine.store('resourcesMenu').close();
+        }
+        this.open = !this.open;
+    },
+});
+
+// Global store for desktop Resources menu (same pattern as productMenu)
+Alpine.store('resourcesMenu', {
+    open: false,
+
+    openMenu() {
+        Alpine.store('productMenu').close();
+        this.open = true;
+    },
+
+    close() {
+        this.open = false;
+    },
+
+    toggle() {
+        if (! this.open) {
+            Alpine.store('productMenu').close();
+        }
         this.open = !this.open;
     },
 });
@@ -152,6 +181,7 @@ function navigateToProductSection(event) {
 
     event.preventDefault();
     Alpine.store('productMenu').close();
+    Alpine.store('resourcesMenu').close();
     Alpine.store('nav').close();
 
     if (isHomepage()) {
@@ -185,7 +215,9 @@ Alpine.data('productSectionNav', () => ({
 function readStickyHeaderMetrics() {
     const header = document.querySelector('.site-header');
     const hero = document.getElementById('site-hero');
-    const headerHeight = header?.offsetHeight || 80;
+    const toolbar = document.querySelector('.lg-frontend-admin-toolbar');
+    const toolbarHeight = toolbar?.offsetHeight || 0;
+    const headerHeight = (header?.offsetHeight || 80) + toolbarHeight;
     const heroBottom = hero ? hero.offsetTop + hero.offsetHeight : 0;
 
     return {
@@ -194,6 +226,7 @@ function readStickyHeaderMetrics() {
         headerHeight,
         heroBottom,
         scrolled: hero ? window.scrollY + headerHeight >= heroBottom : true,
+        toolbarHeight,
     };
 }
 
@@ -243,7 +276,9 @@ Alpine.data('stickyHeader', () => ({
     },
 
     measureHero() {
-        this._headerHeight = this.$el.offsetHeight || 80;
+        const toolbar = document.querySelector('.lg-frontend-admin-toolbar');
+        const toolbarHeight = toolbar?.offsetHeight || 0;
+        this._headerHeight = (this.$el.offsetHeight || 80) + toolbarHeight;
         this._heroBottom = this.hero ? this.hero.offsetTop + this.hero.offsetHeight : 0;
     },
 

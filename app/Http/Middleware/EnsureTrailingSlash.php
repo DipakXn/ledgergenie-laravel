@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Maintenance\PublicWebsiteMaintenanceService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -30,6 +31,10 @@ class EnsureTrailingSlash
         $cleanPath = ltrim($path, '/');
         // Strip any leading 'public/' or '/public/' prefixes introduced by cPanel / web server rewrites
         $relative = preg_replace('#^public/#i', '', $cleanPath);
+
+        if ($this->isMaintenanceBypassSecretPath($cleanPath) || $this->isMaintenanceBypassSecretPath($relative)) {
+            return $next($request);
+        }
 
         $isSitemapFile = (bool) preg_match('/^(?:page|post|custom)-sitemap\.xml$/i', $cleanPath)
             || (bool) preg_match('/^(?:page|post|custom)-sitemap\.xml$/i', $relative);
@@ -120,5 +125,20 @@ class EnsureTrailingSlash
         }
 
         return $next($request);
+    }
+
+    protected function isMaintenanceBypassSecretPath(string $path): bool
+    {
+        if (! app()->isDownForMaintenance()) {
+            return false;
+        }
+
+        $secret = PublicWebsiteMaintenanceService::maintenanceSecret();
+
+        if ($secret === null || $secret === '') {
+            return false;
+        }
+
+        return $path === $secret;
     }
 }

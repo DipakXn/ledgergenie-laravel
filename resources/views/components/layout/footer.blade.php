@@ -96,9 +96,11 @@
                 <p class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Quick Links</p>
                 <ul class="space-y-3" role="list">
                     @foreach([
-                        ['label' => 'Home',          'route' => 'home'],
+                        ['label' => 'Home',            'route' => 'home'],
                         ['label' => 'Why LedgerGenie', 'route' => 'why-us'],
-                        ['label' => 'Pricing',          'route' => 'pricing'],
+                        ['label' => 'Pricing',         'route' => 'pricing'],
+                        ['label' => 'Blog',            'route' => 'blogs.index'],
+                        ['label' => 'Case Studies',    'route' => 'case-studies.index'],
                     ] as $link)
                         <li>
                             <a href="{{ route($link['route']) }}"
@@ -115,7 +117,6 @@
                 <p class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Company</p>
                 <ul class="space-y-3" role="list">
                     @foreach([
-                        ['label' => 'Blog',                'route' => 'blogs.index'],
                         ['label' => 'Contact Us',          'route' => 'contact'],
                         ['label' => 'Privacy Policy',      'route' => 'privacy'],
                         ['label' => 'Terms & Conditions',  'route' => 'terms'],

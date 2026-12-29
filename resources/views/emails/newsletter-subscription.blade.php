@@ -1,7 +1,15 @@
+@php
+    $list = $subscriber->newsletter_list ?? \App\Enums\NewsletterList::Blog;
+    $subtitle = match ($list) {
+        \App\Enums\NewsletterList::CaseStudy => 'Someone subscribed to the LedgerGenie case study digest.',
+        default => 'Someone subscribed to the LedgerGenie blog digest.',
+    };
+@endphp
+
 <x-emails.layout
     title="New Newsletter Subscription"
     badge="Admin Notification"
-    subtitle="Someone subscribed to the LedgerGenie blog digest."
+    :subtitle="$subtitle"
     intro="Hi, you have a new newsletter subscription. Here are the submitted details:"
     headerBgStart="#1B3A6B"
     headerBgEnd="#2563EB"
@@ -30,7 +38,7 @@
                 Source
             </td>
             <td class="field-value-cell" style="padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.6; word-break: break-word; overflow-wrap: break-word; word-wrap: break-word; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-                Blog newsletter
+                {{ $list->adminSourceLabel() }}
             </td>
         </tr>
     </table>

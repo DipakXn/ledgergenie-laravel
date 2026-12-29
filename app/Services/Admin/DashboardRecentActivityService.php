@@ -3,10 +3,12 @@
 namespace App\Services\Admin;
 
 use App\Filament\Resources\ArticleResource;
+use App\Filament\Resources\CaseStudyResource;
 use App\Filament\Resources\PageResource;
 use App\Models\Page;
 use App\Models\User;
 use App\Modules\Blog\Models\Article;
+use App\Modules\CaseStudies\Models\CaseStudy;
 use App\Support\Admin\AdminCapabilities;
 class DashboardRecentActivityService
 {
@@ -30,6 +32,16 @@ class DashboardRecentActivityService
                     ->limit(self::LIMIT)
                     ->get()
                     ->map(fn (Article $article): array => $this->mapArticle($article))
+            );
+        }
+
+        if (AdminCapabilities::allows($user, 'cms.case_studies')) {
+            $items = $items->merge(
+                CaseStudy::query()
+                    ->orderByDesc('updated_at')
+                    ->limit(self::LIMIT)
+                    ->get()
+                    ->map(fn (CaseStudy $caseStudy): array => $this->mapCaseStudy($caseStudy))
             );
         }
 
@@ -73,6 +85,22 @@ class DashboardRecentActivityService
     /**
      * @return array{type: string, type_label: string, title: string, status: string, status_label: string, updated_human: string, url: string, _updated_at: string}
      */
+    protected function mapCaseStudy(CaseStudy $caseStudy): array
+    {
+        $status = (string) $caseStudy->status;
+
+        return [
+            'type' => 'case_study',
+            'type_label' => 'Case study',
+            'title' => $caseStudy->title,
+            'status' => $status,
+            'status_label' => ucfirst($status),
+            'updated_human' => $caseStudy->updated_at?->diffForHumans() ?? '',
+            'url' => CaseStudyResource::getUrl('edit', ['record' => $caseStudy]),
+            '_updated_at' => $caseStudy->updated_at?->toIso8601String() ?? '',
+        ];
+    }
+
     protected function mapPage(Page $page): array
     {
         $status = (string) $page->status;

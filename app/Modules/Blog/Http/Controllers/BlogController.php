@@ -2,6 +2,7 @@
 
 namespace App\Modules\Blog\Http\Controllers;
 
+use App\Enums\NewsletterList;
 use App\Enums\NotificationKey;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubscribeNewsletterRequest;
@@ -15,6 +16,7 @@ use App\Services\Mail\MailErrorSanitizer;
 use App\Services\Mail\NotificationRecipientResolver;
 use App\Services\Mail\OutboundMail;
 use App\Support\BlogTemplates;
+use App\Support\NewsletterArchiveRedirect;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -114,11 +116,29 @@ class BlogController extends Controller
 
     public function subscribe(SubscribeNewsletterRequest $request): RedirectResponse
     {
-        $subscriber = Subscriber::query()->firstOrNew([
-            'email' => $request->validated('email'),
-        ]);
+        $email = $request->validated('email');
+        $newsletterList = NewsletterList::fromPreviousUrl();
+        $existing = Subscriber::query()->where('email', $email)->first();
+
+        if ($existing?->is_active) {
+            if ($existing->newsletter_list !== $newsletterList) {
+                $existing->newsletter_list = $newsletterList;
+                $existing->save();
+            }
+
+            return redirect()->to($this->newsletterReturnUrl())
+                ->with('newsletter_status', 'This email address is already subscribed to our newsletter.');
+        }
+
+        $reactivating = $existing !== null && ! $existing->is_active;
+
+        $subscriber = $existing ?? new Subscriber(['email' => $email]);
+        $subscriber->newsletter_list = $newsletterList;
         $subscriber->is_active = true;
         $subscriber->subscribed_at = now();
+        if ($reactivating) {
+            $subscriber->is_read = false;
+        }
         $subscriber->save();
 
         $this->notifyNewsletterSubscription($subscriber);
@@ -130,7 +150,7 @@ class BlogController extends Controller
     protected function notifyNewsletterSubscription(Subscriber $subscriber): void
     {
         try {
-            app(OutboundMail::class)->send(
+            app(OutboundMail::class)->queue(
                 app(NotificationRecipientResolver::class)->admin(NotificationKey::Newsletter),
                 new NewsletterSubscriptionNotification($subscriber)
             );
@@ -142,7 +162,7 @@ class BlogController extends Controller
         }
 
         try {
-            app(OutboundMail::class)->send(
+            app(OutboundMail::class)->queue(
                 $subscriber->email,
                 new NewsletterWelcomeMail($subscriber)
             );
@@ -195,15 +215,7 @@ class BlogController extends Controller
 
     protected function newsletterReturnUrl(): string
     {
-        $previous = url()->previous();
-
-        if (! str_starts_with($previous, url('/'))) {
-            $previous = route('blogs.index');
-        }
-
-        $base = explode('#', $previous, 2)[0];
-
-        return $base.'#blog-newsletter';
+        return NewsletterArchiveRedirect::url();
     }
 
     protected function articleQuery(): Builder

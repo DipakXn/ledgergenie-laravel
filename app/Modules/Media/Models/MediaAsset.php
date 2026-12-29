@@ -103,17 +103,35 @@ class MediaAsset extends Model implements HasMedia
             return null;
         }
 
+        if ($this->fileExistsOnDisk()) {
+            $media = $this->matchingSpatieMedia();
+
+            if ($media?->hasGeneratedConversion('thumbnail')) {
+                return $media->getUrl('thumbnail');
+            }
+
+            return Storage::disk($this->disk)->url($this->path);
+        }
+
         $media = $this->spatieMedia;
 
-        if ($media && $media->hasGeneratedConversion('thumbnail')) {
+        if ($media?->hasGeneratedConversion('thumbnail')) {
             return $media->getUrl('thumbnail');
         }
 
-        return Storage::disk($this->disk)->url($this->path);
+        if ($media) {
+            return $media->getUrl();
+        }
+
+        return null;
     }
 
     public function publicUrl(): string
     {
+        if ($this->fileExistsOnDisk()) {
+            return Storage::disk($this->disk)->url($this->path);
+        }
+
         $media = $this->spatieMedia;
 
         if ($media) {
@@ -121,5 +139,26 @@ class MediaAsset extends Model implements HasMedia
         }
 
         return Storage::disk($this->disk)->url($this->path);
+    }
+
+    private function fileExistsOnDisk(): bool
+    {
+        $path = ltrim(str_replace('\\', '/', (string) $this->path), '/');
+
+        return $path !== '' && Storage::disk($this->disk)->exists($path);
+    }
+
+    private function matchingSpatieMedia(): ?Media
+    {
+        $media = $this->spatieMedia;
+
+        if (! $media) {
+            return null;
+        }
+
+        $relative = ltrim(str_replace('\\', '/', $media->getPathRelativeToRoot()), '/');
+        $path = ltrim(str_replace('\\', '/', (string) $this->path), '/');
+
+        return $relative === $path ? $media : null;
     }
 }

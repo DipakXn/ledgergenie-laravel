@@ -41,6 +41,7 @@
     RewriteCond %{REQUEST_URI} !^/sitemap\.xml$
     RewriteCond %{REQUEST_URI} !^/page-sitemap\.xml$
     RewriteCond %{REQUEST_URI} !^/post-sitemap\.xml$
+    RewriteCond %{REQUEST_URI} !^/case-study-sitemap\.xml$
     RewriteCond %{REQUEST_URI} !^/custom-sitemap\.xml$
     RewriteCond %{REQUEST_URI} !^/robots\.txt$
     RewriteCond %{REQUEST_URI} !^/favicon\.ico$

@@ -52,9 +52,11 @@
             $cssKeys[] = $routeName;
         }
 
+        $pageAssets = app(\App\Services\Cms\Scaffold\PageAssetScaffolder::class);
+
         foreach (array_unique($cssKeys) as $cssKey) {
-            $pageCss = "resources/css/pages/{$cssKey}.css";
-            if (is_file(base_path($pageCss))) {
+            $pageCss = $pageAssets->viteInputForKey($cssKey);
+            if (is_string($pageCss)) {
                 $viteAssets[] = $pageCss;
             }
         }
@@ -63,8 +65,15 @@
 
     <x-layout.analytics-scripts position="head-end" />
 </head>
-<body class="antialiased min-h-screen flex flex-col" x-data="productSectionNav()" x-init="init()" @keydown.escape.window="$store.productMenu.open && $store.productMenu.close()">
+<body @class([
+    'antialiased min-h-screen flex flex-col',
+    'lg-with-frontend-admin-toolbar' => $showFrontendAdminToolbar ?? false,
+]) x-data="productSectionNav()" x-init="init()" @keydown.escape.window="$store.productMenu.close(); $store.resourcesMenu.close()">
     <x-layout.analytics-scripts position="body-start" />
+
+    @if($showFrontendAdminToolbar ?? false)
+        <x-layout.frontend-admin-toolbar :toolbar="$frontendAdminToolbar" />
+    @endif
 
     {{-- Skip to main content (accessibility) --}}
     <a href="#main-content"
@@ -73,7 +82,7 @@
     </a>
 
     {{-- Global Header --}}
-    <x-layout.header />
+    <x-layout.header :show-frontend-admin-toolbar="$showFrontendAdminToolbar ?? false" />
 
     {{-- Mobile Menu --}}
     <x-layout.mobile-menu />

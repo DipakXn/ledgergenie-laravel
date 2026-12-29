@@ -39,6 +39,66 @@ final class PageTemplates
         return is_string($view) && $view !== '' ? $view : null;
     }
 
+    public static function isRegistryKey(?string $key): bool
+    {
+        return self::viewFor($key) !== null;
+    }
+
+    /**
+     * Slugs that a new page must not take. An existing page may keep its slug.
+     *
+     * @return list<string>
+     */
+    public static function reservedNewSlugs(): array
+    {
+        $reserved = config('slugs.system', []);
+        $reserved = is_array($reserved) ? $reserved : [];
+        $publicSlugs = [];
+
+        foreach (config('page-templates', []) as $template) {
+            if (! is_array($template)) {
+                continue;
+            }
+
+            foreach ($template['slugs'] ?? [] as $slug) {
+                if (! is_string($slug) || $slug === '' || $slug === '/') {
+                    continue;
+                }
+
+                $publicSlugs[] = trim($slug, '/');
+            }
+        }
+
+        foreach (config('page-templates', []) as $key => $template) {
+            if (is_string($key) && $key !== '' && ! in_array($key, $publicSlugs, true)) {
+                $reserved[] = $key;
+            }
+
+            if (! is_array($template)) {
+                continue;
+            }
+
+            $view = $template['view'] ?? null;
+
+            if (! is_string($view) || ! str_starts_with($view, 'pages.')) {
+                continue;
+            }
+
+            $stem = substr($view, strlen('pages.'));
+
+            if ($stem !== '' && ! in_array($stem, $publicSlugs, true)) {
+                $reserved[] = $stem;
+            }
+        }
+
+        $reserved = array_values(array_filter(
+            $reserved,
+            fn (mixed $slug): bool => is_string($slug) && $slug !== '' && $slug !== '/',
+        ));
+
+        return array_values(array_unique($reserved));
+    }
+
     public static function descriptionFor(?string $key): ?string
     {
         if (! filled($key)) {
@@ -59,10 +119,25 @@ final class PageTemplates
     public static function resolveView(Page $page): ?string
     {
         if (filled($page->template)) {
-            return self::existingView(self::viewFor($page->template));
+            $configured = self::viewFor($page->template);
+
+            if ($configured !== null) {
+                return self::existingView($configured);
+            }
+
+            return self::existingView(self::scaffoldViewName($page->template));
         }
 
         return self::existingView(self::legacyViewForSlug($page->slug));
+    }
+
+    public static function scaffoldViewName(?string $key): ?string
+    {
+        if (! is_string($key) || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $key)) {
+            return null;
+        }
+
+        return 'pages.'.$key;
     }
 
     public static function render(Page $page): View
